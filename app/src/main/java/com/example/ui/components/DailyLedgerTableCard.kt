@@ -877,38 +877,48 @@ private fun DailyLedgerDataRow(
                 }
             }
 
-            // 3. Transaction Amount bolded in ₹ INR (credit shown as +₹ in AuroraCyan; high-value debit in soft Coral)
-            Text(
-                text = if (isCredit) {
-                    "+${DailyLedgerHelper.formatLedgerAmount(row.amount)}"
-                } else {
-                    DailyLedgerHelper.formatLedgerAmount(row.amount)
-                },
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontFeatureSettings = "tnum"
-                ),
-                fontWeight = FontWeight.ExtraBold,
-                color = when {
-                    isCredit -> AuroraCyan
-                    isHighValue -> Rose500
-                    else -> MintTextPrimary
-                },
-                fontSize = 12.5.sp,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            // 3. Transaction Amount bolded in ₹ INR + always-visible compact UPI App badge underneath
+            Column(
                 modifier = Modifier
                     .width(ColAmountWidth)
-                    .padding(horizontal = 3.dp)
-            )
+                    .padding(horizontal = 3.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = if (isCredit) {
+                        "+${DailyLedgerHelper.formatLedgerAmount(row.amount)}"
+                    } else {
+                        DailyLedgerHelper.formatLedgerAmount(row.amount)
+                    },
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    fontWeight = FontWeight.ExtraBold,
+                    color = when {
+                        isCredit -> AuroraCyan
+                        isHighValue -> Rose500
+                        else -> MintTextPrimary
+                    },
+                    fontSize = 12.5.sp,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                UpiApp3DPillBadge(
+                    label = row.upiApp,
+                    compact = true,
+                    modifier = Modifier.testTag("daily_ledger_pinned_upi_badge_${row.sn}")
+                )
+            }
         }
 
         // Crisp vertical divider seam
         Box(
             modifier = Modifier
                 .width(1.dp)
-                .height(38.dp)
+                .height(46.dp)
                 .background(seamColor)
         )
 
@@ -1007,9 +1017,10 @@ private data class BadgePalette(
 )
 
 @Composable
-private fun UpiApp3DPillBadge(
+fun UpiApp3DPillBadge(
     label: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     val palette = remember(label) {
         when (label.lowercase(Locale.ROOT)) {
@@ -1049,11 +1060,102 @@ private fun UpiApp3DPillBadge(
                 borderTop = Amber300,
                 textColor = ObsidianDeep
             )
-            "cred" -> BadgePalette(
+            "cred", "cred upi" -> BadgePalette(
                 faceTop = Color(0xFFE2E8F0),
                 faceBottom = Color(0xFF94A3B8),
                 depthLip = Color(0xFF475569),
                 borderTop = Color.White,
+                textColor = ObsidianDeep
+            )
+            "whatsapp", "whatsapp pay" -> BadgePalette(
+                faceTop = Color(0xFF22C55E),
+                faceBottom = Color(0xFF15803D),
+                depthLip = Color(0xFF14532D),
+                borderTop = Color(0xFFBBF7D0),
+                textColor = Color.White
+            )
+            "mobikwik" -> BadgePalette(
+                faceTop = Color(0xFF0EA5E9),
+                faceBottom = Color(0xFF0369A1),
+                depthLip = Color(0xFF0C4A6E),
+                borderTop = Color(0xFFBAE6FD),
+                textColor = Color.White
+            )
+            "slice" -> BadgePalette(
+                faceTop = Color(0xFFA855F7),
+                faceBottom = Color(0xFFDB2777),
+                depthLip = Color(0xFF831843),
+                borderTop = Color(0xFFFBCFE8),
+                textColor = Color.White
+            )
+            "super.money" -> BadgePalette(
+                faceTop = Color(0xFF38BDF8),
+                faceBottom = Color(0xFF2563EB),
+                depthLip = Color(0xFF1E3A8A),
+                borderTop = Color(0xFFBAE6FD),
+                textColor = Color.White
+            )
+            "fampay", "pop upi" -> BadgePalette(
+                faceTop = Color(0xFFFACC15),
+                faceBottom = Color(0xFFCA8A04),
+                depthLip = Color(0xFF713F12),
+                borderTop = Color(0xFFFEF08A),
+                textColor = ObsidianDeep
+            )
+            "tata neu" -> BadgePalette(
+                faceTop = Color(0xFFC026D3),
+                faceBottom = Color(0xFF7E22CE),
+                depthLip = Color(0xFF581C87),
+                borderTop = Color(0xFFF5D0FE),
+                textColor = Color.White
+            )
+            "airtel pay" -> BadgePalette(
+                faceTop = Color(0xFFEF4444),
+                faceBottom = Color(0xFFB91C1C),
+                depthLip = Color(0xFF7F1D1D),
+                borderTop = Color(0xFFFECACA),
+                textColor = Color.White
+            )
+            "freecharge" -> BadgePalette(
+                faceTop = Color(0xFFFB923C),
+                faceBottom = Color(0xFFEA580C),
+                depthLip = Color(0xFF7C2D12),
+                borderTop = Color(0xFFFED7AA),
+                textColor = Color.White
+            )
+            "jiopay" -> BadgePalette(
+                faceTop = Color(0xFF2563EB),
+                faceBottom = Color(0xFF1E40AF),
+                depthLip = Color(0xFF1E3A8A),
+                borderTop = Color(0xFF93C5FD),
+                textColor = Color.White
+            )
+            "navi", "navi upi" -> BadgePalette(
+                faceTop = Color(0xFF2DD4BF),
+                faceBottom = Color(0xFF4F46E5),
+                depthLip = Color(0xFF312E81),
+                borderTop = Color(0xFF99F6E4),
+                textColor = Color.White
+            )
+            "jupiter" -> BadgePalette(
+                faceTop = Color(0xFFFB7185),
+                faceBottom = Color(0xFFE11D48),
+                depthLip = Color(0xFF881337),
+                borderTop = Color(0xFFFECDD3),
+                textColor = Color.White
+            )
+            "fi money" -> BadgePalette(
+                faceTop = Color(0xFF14B8A6),
+                faceBottom = Color(0xFF0F766E),
+                depthLip = Color(0xFF134E4A),
+                borderTop = Color(0xFF99F6E4),
+                textColor = Color.White
+            )
+            "groww pay" -> BadgePalette(
+                faceTop = Color(0xFF00D09C),
+                faceBottom = Color(0xFF059669),
+                depthLip = Color(0xFF064E3B),
+                borderTop = Color(0xFFA7F3D0),
                 textColor = ObsidianDeep
             )
             "cash" -> BadgePalette(
@@ -1077,6 +1179,13 @@ private fun UpiApp3DPillBadge(
                 borderTop = Color(0xFFFECDD3),
                 textColor = Color.White
             )
+            "upi" -> BadgePalette(
+                faceTop = Color(0xFF334155),
+                faceBottom = Color(0xFF1E293B),
+                depthLip = Color(0xFF0F172A),
+                borderTop = Color(0xFF94A3B8),
+                textColor = MintTextPrimary
+            )
             else -> BadgePalette(
                 faceTop = Emerald500,
                 faceBottom = Emerald700,
@@ -1091,14 +1200,14 @@ private fun UpiApp3DPillBadge(
     Box(
         modifier = modifier
             .shadow(
-                elevation = 5.dp,
+                elevation = if (compact) 2.dp else 5.dp,
                 shape = pillShape,
                 ambientColor = Color.Black,
                 spotColor = palette.faceTop.copy(alpha = 0.6f)
             )
             .clip(pillShape)
             .background(palette.depthLip)
-            .padding(bottom = 2.dp)
+            .padding(bottom = if (compact) 1.dp else 2.dp)
     ) {
         Box(
             modifier = Modifier
@@ -1107,7 +1216,6 @@ private fun UpiApp3DPillBadge(
                     brush = Brush.verticalGradient(listOf(palette.faceTop, palette.faceBottom))
                 )
                 .drawBehind {
-                    // Glossy top-half jewel dome sheen + highlight line
                     drawRoundRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(Color.White.copy(alpha = 0.28f), Color.Transparent),
@@ -1116,19 +1224,24 @@ private fun UpiApp3DPillBadge(
                         ),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
                     )
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.50f),
-                        start = Offset(9.dp.toPx(), 1.2.dp.toPx()),
-                        end = Offset(size.width - 9.dp.toPx(), 1.2.dp.toPx()),
-                        strokeWidth = 1.dp.toPx()
-                    )
+                    if (!compact) {
+                        drawLine(
+                            color = Color.White.copy(alpha = 0.50f),
+                            start = Offset(9.dp.toPx(), 1.2.dp.toPx()),
+                            end = Offset(size.width - 9.dp.toPx(), 1.2.dp.toPx()),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                    }
                 }
                 .border(
-                    width = 0.8.dp,
+                    width = if (compact) 0.6.dp else 0.8.dp,
                     brush = Brush.verticalGradient(listOf(palette.borderTop, Color.Transparent)),
                     shape = pillShape
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+                .padding(
+                    horizontal = if (compact) 6.dp else 10.dp,
+                    vertical = if (compact) 1.5.dp else 4.dp
+                ),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -1136,7 +1249,8 @@ private fun UpiApp3DPillBadge(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = palette.textColor,
-                fontSize = 10.sp,
+                fontSize = if (compact) 8.sp else 10.sp,
+                lineHeight = if (compact) 9.sp else 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

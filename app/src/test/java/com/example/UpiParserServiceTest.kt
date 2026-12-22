@@ -384,5 +384,28 @@ class UpiParserServiceTest {
         val manualResult = UpiDeduplicationHelper.deduplicateTransactions(listOf(manual1.toDomain(), manual2.toDomain()))
         assertEquals(2, manualResult.size)
     }
+
+    @Test
+    fun testDetectsAllUpiAppsFromHandlesSenderAndAvoidsCreditedFalsePositive() {
+        assertEquals("Paytm UPI", UpiParserService.parseUpiMessage("Rs.150 debited to tea@pthdfc Ref 112233445566")?.upiApp)
+        assertEquals("Google Pay", UpiParserService.parseUpiMessage("Rs.200 debited to chai@okbizaxis Ref 112233445566")?.upiApp)
+        assertEquals("PhonePe", UpiParserService.parseUpiMessage("Rs.90 debited to shop@ibl Ref 112233445566")?.upiApp)
+        assertEquals("WhatsApp Pay", UpiParserService.parseUpiMessage("Rs.300 debited to ramesh@waaxis Ref 112233445566")?.upiApp)
+        assertEquals("MobiKwik", UpiParserService.parseUpiMessage("Rs.80 debited to store@ikwik Ref 112233445566")?.upiApp)
+        assertEquals("Slice", UpiParserService.parseUpiMessage("Rs.120 debited to cafe@sliceaxis Ref 112233445566")?.upiApp)
+        assertEquals("super.money", UpiParserService.parseUpiMessage("Rs.60 debited to stall@superyes Ref 112233445566")?.upiApp)
+        assertEquals("Amazon Pay", UpiParserService.parseUpiMessage("Rs.450 debited to mart@yapl Ref 112233445566")?.upiApp)
+
+        // Sender ID fallback when SMS body omits the UPI app name
+        assertEquals("PhonePe", UpiParserService.parseUpiMessage("Rs.100 debited from A/c XX1234 to Chai Corner", "AD-PHONPE")?.upiApp)
+        assertEquals("Google Pay", UpiParserService.parseUpiMessage("Rs.100 debited from A/c XX1234 to Chai Corner", "VM-GPAYIN")?.upiApp)
+        assertEquals("Paytm UPI", UpiParserService.parseUpiMessage("Rs.100 debited from A/c XX1234 to Chai Corner", "JD-PAYTMB")?.upiApp)
+
+        // Word-boundary safety: "credited" must NEVER false-match "CRED"
+        assertEquals("UPI", UpiParserService.parseUpiMessage("Rs.500 credited to your A/c XX1234 by Rahul")?.upiApp)
+        assertNull(UpiParserService.detectSpecificUpiApp("Credited to account via bank transfer"))
+        assertEquals("CRED UPI", UpiParserService.detectSpecificUpiApp("Paid via CRED Ref 998877665544"))
+    }
 }
+
 

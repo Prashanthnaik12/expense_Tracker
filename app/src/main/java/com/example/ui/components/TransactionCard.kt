@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.engine.AnalyticsEngine
+import com.example.engine.DailyLedgerHelper
 import com.example.model.TransactionItem
 import com.example.service.AnomalyFlag
 import com.example.ui.theme.BevelBorderMint
@@ -73,6 +74,7 @@ fun TransactionCard(
     val timeStr = remember(transaction.timestamp) {
         Instant.ofEpochMilli(transaction.timestamp).atZone(zoneId).format(timeFormatter)
     }
+    val upiAppLabel = remember(transaction) { DailyLedgerHelper.extractUpiApp(transaction) }
 
     Glass3DCard(
         modifier = modifier
@@ -198,19 +200,11 @@ fun TransactionCard(
                         )
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Emerald500.copy(alpha = 0.12f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = transaction.paymentMethod.displayName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MintTextSecondary,
-                            fontSize = 10.sp
-                        )
-                    }
+                    UpiApp3DPillBadge(
+                        label = upiAppLabel,
+                        compact = true,
+                        modifier = Modifier.testTag("transaction_card_upi_badge_${transaction.id}")
+                    )
 
                     Text(
                         text = timeStr,

@@ -43,6 +43,14 @@ object UpiDeduplicationHelper {
         "via paytm",
         "via bhim",
         "via cred",
+        "via whatsapp",
+        "via amazon",
+        "via mobikwik",
+        "via slice",
+        "via super.money",
+        "via fampay",
+        "via navi",
+        "via jupiter",
         "ref:",
         "utr:"
     )
@@ -65,19 +73,7 @@ object UpiDeduplicationHelper {
 
     fun extractSpecificAppLabel(notes: String?): String? {
         if (notes.isNullOrBlank()) return null
-        val lower = notes.lowercase(Locale.ROOT)
-        return when {
-            "google pay" in lower || "gpay" in lower || "okhdfcbank" in lower || "okaxis" in lower || "oksbi" in lower || "okicici" in lower -> "Google Pay"
-            "phonepe" in lower || "phone pe" in lower || "@ybl" in lower || "@ibl" in lower || "@axl" in lower -> "PhonePe"
-            "paytm" in lower -> "Paytm"
-            "bhim" in lower -> "BHIM"
-            "cred" in lower -> "CRED"
-            "amazon pay" in lower || "@apl" in lower -> "Amazon Pay"
-            "whatsapp pay" in lower -> "WhatsApp Pay"
-            "navi" in lower -> "Navi"
-            "jupiter" in lower -> "Jupiter"
-            else -> null
-        }
+        return UpiParserService.detectSpecificUpiApp(notes)
     }
 
     private fun normalizeRef(ref: String?): String? {

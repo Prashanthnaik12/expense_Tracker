@@ -181,7 +181,7 @@ fun SmsTrackingPermissionCard(
                     hasPermission && hasNotifListener ->
                         "Both Bank SMS and UPI app notifications (GPay, PhonePe, Paytm) are automatically logged in real time."
                     hasPermission ->
-                        "New UPI debit SMS from Google Pay, PhonePe, Paytm, and your bank are automatically captured in real time."
+                        "Bank SMS are captured live. Enable Notification Capture below to tag the exact UPI app (GPay, PhonePe, Paytm, CRED) when bank SMS omits it."
                     hasNotifListener ->
                         "UPI payment notifications are automatically captured in real time with zero copy-paste."
                     else ->

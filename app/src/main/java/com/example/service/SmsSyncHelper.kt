@@ -388,14 +388,16 @@ object SmsSyncHelper {
                 cursor.use {
                     val bodyIdx = it.getColumnIndex(Telephony.Sms.BODY)
                     val dateIdx = it.getColumnIndex(Telephony.Sms.DATE)
+                    val addressIdx = it.getColumnIndex(Telephony.Sms.ADDRESS)
                     var count = 0
 
                     while (it.moveToNext() && count < maxCount) {
                         count++
                         val body = if (bodyIdx != -1) it.getString(bodyIdx) else null ?: continue
                         val date = if (dateIdx != -1) it.getLong(dateIdx) else System.currentTimeMillis()
+                        val address = if (addressIdx != -1) it.getString(addressIdx) else null
 
-                        val parsed = UpiParserService.parseUpiMessage(body)
+                        val parsed = UpiParserService.parseUpiMessage(body, address)
                         if (parsed != null && parsed.amount > 0.0) {
                             val dbMatchIdx = existingTxs.indexOfFirst { tx ->
                                 UpiDeduplicationHelper.isSameTransaction(

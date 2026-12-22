@@ -43,7 +43,8 @@ class UpiSmsReceiver : BroadcastReceiver() {
             }
         }
 
-        val parsed = UpiParserService.parseUpiMessage(fullBody) ?: return
+        val senderAddress = messages.firstOrNull()?.displayOriginatingAddress
+        val parsed = UpiParserService.parseUpiMessage(fullBody, senderAddress) ?: return
 
         // Only record transactions with valid positive amount
         if (parsed.amount <= 0.0) return

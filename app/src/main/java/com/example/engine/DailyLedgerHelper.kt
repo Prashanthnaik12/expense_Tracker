@@ -62,23 +62,38 @@ object DailyLedgerHelper {
         "Paytm",
         "BHIM",
         "Amazon Pay",
-        "CRED"
+        "CRED",
+        "WhatsApp Pay"
     )
 
     /**
      * Resolves a concise, standardized UPI App / Payment Badge label from a transaction.
+     * Uses word-boundary safe detection so words like "credited" never false-match "CRED".
      */
     fun extractUpiApp(transaction: TransactionItem): String {
-        val raw = transaction.notes?.lowercase(Locale.ROOT).orEmpty()
-        return when {
-            "google pay" in raw || "gpay" in raw || "okhdfcbank" in raw || "okaxis" in raw || "oksbi" in raw || "okicici" in raw -> "GPay"
-            "phonepe" in raw || "phone pe" in raw || "@ybl" in raw || "@ibl" in raw || "@axl" in raw -> "PhonePe"
-            "paytm" in raw -> "Paytm"
-            "bhim" in raw -> "BHIM"
-            "amazon pay" in raw || "amazon" in raw || "@apl" in raw -> "Amazon Pay"
-            "cred" in raw -> "CRED"
-            "navi" in raw -> "Navi"
-            "jupiter" in raw -> "Jupiter"
+        val raw = transaction.notes.orEmpty()
+        val detected = if (raw.isNotBlank()) com.example.service.UpiParserService.detectSpecificUpiApp(raw) else null
+        return when (detected) {
+            "Google Pay" -> "GPay"
+            "PhonePe" -> "PhonePe"
+            "Paytm UPI" -> "Paytm"
+            "BHIM UPI" -> "BHIM"
+            "CRED UPI" -> "CRED"
+            "Amazon Pay" -> "Amazon Pay"
+            "WhatsApp Pay" -> "WhatsApp"
+            "Navi UPI" -> "Navi"
+            "MobiKwik" -> "MobiKwik"
+            "Slice" -> "Slice"
+            "super.money" -> "super.money"
+            "FamPay" -> "FamPay"
+            "Tata Neu" -> "Tata Neu"
+            "Airtel Pay" -> "Airtel Pay"
+            "Freecharge" -> "Freecharge"
+            "JioPay" -> "JioPay"
+            "Jupiter" -> "Jupiter"
+            "Fi Money" -> "Fi Money"
+            "POP UPI" -> "POP UPI"
+            "Groww Pay" -> "Groww Pay"
             else -> when (transaction.paymentMethod) {
                 PaymentMethod.UPI -> "UPI"
                 PaymentMethod.CASH -> "Cash"
@@ -101,6 +116,7 @@ object DailyLedgerHelper {
             "BHIM" -> "BHIM"
             "Amazon Pay" -> "Amazon Pay"
             "CRED" -> "CRED"
+            "WhatsApp" -> "WhatsApp Pay"
             else -> "Google Pay"
         }
     }
@@ -121,11 +137,7 @@ object DailyLedgerHelper {
         if (trimmed.isBlank()) {
             return "UPI via $selectedUpiApp"
         }
-        val lower = trimmed.lowercase(Locale.ROOT)
-        val hasKnownApp = lower.contains("google pay") || lower.contains("gpay") ||
-            lower.contains("phonepe") || lower.contains("paytm") ||
-            lower.contains("bhim") || lower.contains("amazon pay") ||
-            lower.contains("cred") || lower.contains("navi") || lower.contains("jupiter")
+        val hasKnownApp = com.example.service.UpiParserService.detectSpecificUpiApp(trimmed) != null
 
         return if (hasKnownApp) {
             // Replace only the app name inside "UPI via <OldApp>" if the user changed the chip

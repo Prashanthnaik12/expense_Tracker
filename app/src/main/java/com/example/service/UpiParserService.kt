@@ -228,7 +228,7 @@ object UpiParserService {
      * [TransactionType.CREDIT] (Received Money) so credits never count as expenses.
      * Returns null for OTPs, promotional spam, or non-transactional messages.
      */
-    fun parseUpiMessage(rawText: String): ParsedUpiData? {
+    fun parseUpiMessage(rawText: String, senderAddress: String? = null): ParsedUpiData? {
         val trimmed = rawText.trim()
         if (trimmed.isBlank()) return null
 
@@ -282,8 +282,8 @@ object UpiParserService {
             extractFallbackMerchant(trimmed)
         }.ifBlank { fallbackLabel }
 
-        // 7. Extract UPI App
-        val upiApp = detectUpiApp(trimmed)
+        // 7. Extract UPI App from message text, VPA handles, and SMS sender ID
+        val upiApp = detectUpiApp(trimmed, senderAddress)
 
         // 8. Extract UPI Reference Number (UTR)
         var upiRef: String? = null
@@ -563,19 +563,82 @@ object UpiParserService {
         }
     }
 
-    private fun detectUpiApp(text: String): String {
-        val lower = text.lowercase(Locale.ROOT)
-        return when {
-            "google pay" in lower || "gpay" in lower || "okhdfcbank" in lower || "okaxis" in lower || "oksbi" in lower || "okicici" in lower -> "Google Pay"
-            "phonepe" in lower || "@ybl" in lower || "@ibl" in lower || "@axl" in lower -> "PhonePe"
-            "paytm" in lower || "@paytm" in lower -> "Paytm UPI"
-            "cred" in lower -> "CRED UPI"
-            "bhim" in lower -> "BHIM UPI"
-            "amazon" in lower || "@apl" in lower -> "Amazon Pay"
-            "navi" in lower -> "Navi UPI"
-            "jupiter" in lower -> "Jupiter"
-            else -> "UPI"
+    private val UPI_APP_RULES: List<Pair<Regex, String>> = listOf(
+        // Google Pay (handles, names, sender IDs)
+        Regex("""(?:@okhdfcbank|@okaxis|@oksbi|@okicici|@okbizaxis|@okbizicici|@okbizhdfc|@okbizsbi|\bgoogle[\s-]*pay\b|\bg[\s-]*pay\b|\bgpayin\b|\btez\b|\bokhdfc\b|\bokaxis\b|\boksbi\b|\bokicici\b)""", RegexOption.IGNORE_CASE) to "Google Pay",
+        // PhonePe (handles, names, sender IDs)
+        Regex("""(?:@ybl|@ibl|@axl|\bphone[\s-]*pe\b|\bphonepay\b|\bphonpe\b)""", RegexOption.IGNORE_CASE) to "PhonePe",
+        // Paytm (handles, names, sender IDs)
+        Regex("""(?:@paytm|@pthdfc|@ptaxis|@ptsbi|@ptyes|@ptpay|\bpaytm(?:b|upi)?\b)""", RegexOption.IGNORE_CASE) to "Paytm UPI",
+        // Amazon Pay
+        Regex("""(?:@apl|@yapl|@rapl|\bamazon[\s-]*pay\b|\bamazonpay\b|\bamzpay\b)""", RegexOption.IGNORE_CASE) to "Amazon Pay",
+        // WhatsApp Pay
+        Regex("""(?:@waaxis|@wahdfcbank|@wasbi|@waicici|\bwhatsapp(?:\s*pay)?\b|\bwa[\s-]*pay\b)""", RegexOption.IGNORE_CASE) to "WhatsApp Pay",
+        // CRED (strict word boundaries so "credited" / "credit" NEVER match!)
+        Regex("""(?:@axisb|\bcred[\s-]*pay\b|\bcredin\b|\bcred\.club\b|\bcred\s+upi\b|\bcred\b)""", RegexOption.IGNORE_CASE) to "CRED UPI",
+        // BHIM
+        Regex("""(?:\bbhim(?:up|upi)?\b)""", RegexOption.IGNORE_CASE) to "BHIM UPI",
+        // MobiKwik
+        Regex("""(?:@ikwik|\bmobikwik\b|\bmobikw\b)""", RegexOption.IGNORE_CASE) to "MobiKwik",
+        // Slice
+        Regex("""(?:@sliceaxis|@slice|\bslice[\s-]*pay\b|\bslicep\b)""", RegexOption.IGNORE_CASE) to "Slice",
+        // super.money
+        Regex("""(?:@superyes|\bsuper\.?money\b|\bsupmny\b)""", RegexOption.IGNORE_CASE) to "super.money",
+        // FamPay
+        Regex("""(?:@fam|\bfampay\b)""", RegexOption.IGNORE_CASE) to "FamPay",
+        // Tata Neu
+        Regex("""(?:@tapicici|\btata[\s-]*neu\b|\btatane\b)""", RegexOption.IGNORE_CASE) to "Tata Neu",
+        // Airtel Payments Bank
+        Regex("""(?:@airtel|\bairtel[\s-]*pay(?:ments)?\b)""", RegexOption.IGNORE_CASE) to "Airtel Pay",
+        // Freecharge
+        Regex("""(?:@freecharge|\bfreecharge\b)""", RegexOption.IGNORE_CASE) to "Freecharge",
+        // JioPay
+        Regex("""(?:@jio|\bjio[\s-]*pay\b)""", RegexOption.IGNORE_CASE) to "JioPay",
+        // Navi
+        Regex("""(?:@naviaxis|\bnavi[\s-]*upi\b|\bnavfin\b|\bvia\s+navi\b|\(navi\b)""", RegexOption.IGNORE_CASE) to "Navi UPI",
+        // Jupiter
+        Regex("""(?:@jupiteraxis|\bjupiter\b)""", RegexOption.IGNORE_CASE) to "Jupiter",
+        // Fi Money
+        Regex("""(?:@fifederal|\bfi[\s-]*money\b)""", RegexOption.IGNORE_CASE) to "Fi Money",
+        // POP UPI
+        Regex("""(?:@popyes|\bpop[\s-]*upi\b|\bpopclub\b)""", RegexOption.IGNORE_CASE) to "POP UPI"
+    )
+
+    /**
+     * Returns a specific UPI app name if detected in [text] or [senderAddress], or null if generic/unknown.
+     * Uses strict word boundaries so bank words like "credited" never false-match "CRED".
+     */
+    fun detectSpecificUpiApp(text: String, senderAddress: String? = null): String? {
+        val combined = if (senderAddress.isNullOrBlank()) text else "$senderAddress $text"
+        for ((regex, label) in UPI_APP_RULES) {
+            if (regex.containsMatchIn(combined)) {
+                return label
+            }
         }
+        // Extra fallback: check common sender-ID substrings like "VM-GPAY", "AD-PHONPE", "JD-PAYTMB"
+        if (!senderAddress.isNullOrBlank()) {
+            val senderUpper = senderAddress.uppercase(Locale.ROOT)
+            return when {
+                "GPAY" in senderUpper || "GOOGLE" in senderUpper -> "Google Pay"
+                "PHONPE" in senderUpper || "PHONEP" in senderUpper -> "PhonePe"
+                "PAYTM" in senderUpper -> "Paytm UPI"
+                "BHIM" in senderUpper -> "BHIM UPI"
+                "AMZPAY" in senderUpper || "AMAZON" in senderUpper -> "Amazon Pay"
+                "WHATSP" in senderUpper || "WHTSAP" in senderUpper -> "WhatsApp Pay"
+                "MOBIKW" in senderUpper -> "MobiKwik"
+                "SLICE" in senderUpper -> "Slice"
+                "FAMPAY" in senderUpper -> "FamPay"
+                "SUPMNY" in senderUpper -> "super.money"
+                "NAVI" in senderUpper -> "Navi UPI"
+                "JUPITR" in senderUpper -> "Jupiter"
+                else -> null
+            }
+        }
+        return null
+    }
+
+    private fun detectUpiApp(text: String, senderAddress: String? = null): String {
+        return detectSpecificUpiApp(text, senderAddress) ?: "UPI"
     }
 
     fun autoCategorize(merchant: String, rawText: String = ""): TransactionCategory {
