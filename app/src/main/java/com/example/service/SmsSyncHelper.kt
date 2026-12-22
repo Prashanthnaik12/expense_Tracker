@@ -239,6 +239,30 @@ object SmsSyncHelper {
         }
     }
 
+    const val PRIVACY_POLICY_URL = "https://sites.google.com/view/prashanthnai-expense-tracker-/home"
+
+    /**
+     * Opens the hosted Privacy Policy page in the user's browser.
+     * Returns true if an activity handled the link, false otherwise.
+     */
+    fun openPrivacyPolicy(context: Context): Boolean {
+        return try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to open Privacy Policy URL", e)
+            android.widget.Toast.makeText(
+                context,
+                context.getString(com.example.R.string.privacy_policy_open_error),
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            false
+        }
+    }
+
     /**
      * Checks whether the user has enabled Notification Access for automatic UPI notification capture.
      */

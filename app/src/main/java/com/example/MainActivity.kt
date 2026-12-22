@@ -103,7 +103,10 @@ import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.MerchantsScreen
 import com.example.ui.screens.ReceivedMoneyScreen
 import com.example.ui.screens.TransactionsScreen
+import com.example.ui.theme.AuroraCoral
+import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraGold
+import com.example.ui.theme.AuroraViolet
 import com.example.ui.theme.BevelBorderMint
 import com.example.ui.theme.BevelTopHighlight
 import com.example.ui.theme.Emerald300
@@ -365,8 +368,8 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = if (currentTab == AppTab.RECEIVED) "Add Received Money" else "Add Expense",
-                        modifier = Modifier.size(26.dp),
-                        tint = ObsidianDeep
+                        modifier = Modifier.size(28.dp),
+                        tint = Color.White
                     )
                 }
             }
@@ -591,7 +594,7 @@ private fun Floating3DTabBar(
     currentTab: AppTab,
     onSelectTab: (AppTab) -> Unit
 ) {
-    val dockShape = RoundedCornerShape(26.dp)
+    val dockShape = RoundedCornerShape(30.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -599,34 +602,34 @@ private fun Floating3DTabBar(
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("main_navigation_bar")
     ) {
-        // Extruded 3D bottom lip beneath dock
+        // Subtle extruded shadow lip beneath frosted dock
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(66.dp)
-                .offset(y = 4.dp)
+                .offset(y = 3.dp)
                 .shadow(
                     elevation = 16.dp,
                     shape = dockShape,
                     ambientColor = Color.Black,
-                    spotColor = Emerald500.copy(alpha = 0.35f)
+                    spotColor = AuroraCoral.copy(alpha = 0.25f)
                 )
                 .clip(dockShape)
-                .background(Color(0xFF080417))
+                .background(Color(0xFF0A1020))
         )
 
-        // Elevated glass dock body
+        // Frosted translucent slate-navy dock body
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(66.dp)
                 .clip(dockShape)
                 .background(
-                    brush = Brush.verticalGradient(
+                    brush = Brush.horizontalGradient(
                         listOf(
-                            Color(0xF0221848),
-                            Color(0xF2150E32),
-                            Color(0xF50C071E)
+                            Color(0xE60D1A33),
+                            Color(0xEB0E162B),
+                            Color(0xE6181233)
                         )
                     )
                 )
@@ -634,26 +637,26 @@ private fun Floating3DTabBar(
                     drawLine(
                         brush = Brush.horizontalGradient(
                             listOf(
-                                Color(0x0000F5D4),
-                                Color(0xAA00F5D4),
-                                Color(0xCCFFFFFF),
-                                Color(0x99A855F7),
-                                Color(0x00FF5E7E)
+                                Color(0x0038F2FF),
+                                Color(0xEE38F2FF),
+                                Color(0xBBFFFFFF),
+                                Color(0xCCF472B6),
+                                Color(0x00F472B6)
                             )
                         ),
-                        start = Offset(22.dp.toPx(), 1.dp.toPx()),
-                        end = Offset(size.width - 22.dp.toPx(), 1.dp.toPx()),
+                        start = Offset(24.dp.toPx(), 1.dp.toPx()),
+                        end = Offset(size.width - 24.dp.toPx(), 1.dp.toPx()),
                         strokeWidth = 1.4.dp.toPx()
                     )
                 }
                 .border(
                     border = BorderStroke(
-                        width = 1.dp,
+                        width = 1.1.dp,
                         brush = Brush.linearGradient(
                             listOf(
-                                Color(0x8800F5D4),
-                                Color(0x66A855F7),
-                                Color(0x44FF5E7E)
+                                Color(0xAA38F2FF),
+                                Color(0x888B5CF6),
+                                Color(0x99F472B6)
                             )
                         )
                     ),
@@ -726,8 +729,6 @@ private fun Floating3DTabItem(
         targetValue = if (selected) Emerald300 else MintTextSecondary,
         label = "tab_color"
     )
-    val itemShape = RoundedCornerShape(18.dp)
-
     Box(
         modifier = modifier
             .height(54.dp)
@@ -736,14 +737,14 @@ private fun Floating3DTabItem(
                 if (selected) {
                     Modifier
                         .shadow(
-                            elevation = 10.dp,
-                            shape = itemShape,
+                            elevation = 12.dp,
+                            shape = RoundedCornerShape(22.dp),
                             ambientColor = Color.Black,
-                            spotColor = Emerald400.copy(alpha = 0.6f)
+                            spotColor = AuroraCyan.copy(alpha = 0.60f)
                         )
-                        .clip(itemShape)
-                        .background(Color(0xFF231352))
-                        .padding(bottom = 3.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Color(0xFF0E1A33))
+                        .padding(bottom = 1.5.dp)
                 } else {
                     Modifier
                 }
@@ -752,28 +753,29 @@ private fun Floating3DTabItem(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(itemShape)
+                .clip(RoundedCornerShape(22.dp))
                 .then(
                     if (selected) {
                         Modifier
                             .background(
-                                brush = Brush.verticalGradient(
+                                brush = Brush.linearGradient(
                                     listOf(
-                                        Emerald500.copy(alpha = 0.34f),
-                                        Color(0xFF2A195E).copy(alpha = 0.85f)
+                                        AuroraCyan.copy(alpha = 0.34f),
+                                        AuroraViolet.copy(alpha = 0.30f),
+                                        AuroraCoral.copy(alpha = 0.22f)
                                     )
                                 )
                             )
                             .border(
-                                width = 1.dp,
+                                width = 1.25.dp,
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        Emerald300.copy(alpha = 0.82f),
-                                        Color(0x88A855F7),
-                                        Emerald700.copy(alpha = 0.35f)
+                                        AuroraCyan.copy(alpha = 0.95f),
+                                        AuroraViolet.copy(alpha = 0.78f),
+                                        AuroraCoral.copy(alpha = 0.72f)
                                     )
                                 ),
-                                shape = itemShape
+                                shape = RoundedCornerShape(22.dp)
                             )
                     } else {
                         Modifier

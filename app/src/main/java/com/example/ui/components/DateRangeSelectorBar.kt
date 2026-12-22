@@ -19,20 +19,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +93,7 @@ fun DateRangeSelectorBar(
 ) {
     val context = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 
     val formatter = remember { DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()) }
     val zoneId = remember { AnalyticsEngine.defaultZoneId }
@@ -130,19 +134,19 @@ fun DateRangeSelectorBar(
                 .background(
                     brush = Brush.verticalGradient(
                         listOf(
-                            Color(0xD91E1542),
+                            Color(0xD8152340),
                             ObsidianGlass
                         )
                     )
                 )
                 .border(
                     border = BorderStroke(
-                        1.dp,
+                        1.2.dp,
                         Brush.linearGradient(
                             listOf(
-                                AuroraCyan.copy(alpha = 0.55f),
-                                AuroraViolet.copy(alpha = 0.42f),
-                                AuroraCoral.copy(alpha = 0.30f)
+                                AuroraCyan.copy(alpha = 0.78f),
+                                AuroraViolet.copy(alpha = 0.62f),
+                                AuroraCoral.copy(alpha = 0.68f)
                             )
                         )
                     ),
@@ -244,14 +248,14 @@ fun DateRangeSelectorBar(
                     .heightIn(min = 48.dp)
                     .clip(exportShape)
                     .background(
-                        brush = Brush.verticalGradient(
-                            listOf(Color(0xFF23184A), Color(0xFF140E2F))
+                        brush = Brush.horizontalGradient(
+                            listOf(Color(0xCC1E3452), Color(0xCC232648), Color(0xCC2E214A))
                         )
                     )
                     .border(
-                        width = 1.dp,
+                        width = 1.2.dp,
                         brush = Brush.linearGradient(
-                            listOf(AuroraCyan.copy(alpha = 0.55f), AuroraViolet.copy(alpha = 0.42f))
+                            listOf(AuroraCyan.copy(alpha = 0.85f), AuroraViolet.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.80f))
                         ),
                         shape = exportShape
                     )
@@ -264,14 +268,14 @@ fun DateRangeSelectorBar(
                 Icon(
                     imageVector = Icons.Default.Download,
                     contentDescription = "Export Data",
-                    tint = Emerald300,
+                    tint = AuroraCyan,
                     modifier = Modifier.size(17.dp)
                 )
                 Text(
                     text = "Export",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Emerald300,
+                    color = MintTextPrimary,
                     fontSize = 12.sp
                 )
             }
@@ -331,10 +335,29 @@ fun DateRangeSelectorBar(
                         leadingIcon = {
                             Icon(Icons.Default.Policy, contentDescription = null, tint = Emerald300, modifier = Modifier.size(20.dp))
                         },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.OpenInNew,
+                                contentDescription = stringResource(R.string.sms_disclosure_read_full_policy),
+                                tint = AuroraCyan,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
                         modifier = Modifier.testTag("menu_privacy_policy"),
                         onClick = {
                             menuExpanded = false
-                            onOpenPrivacyPolicy()
+                            SmsSyncHelper.openPrivacyPolicy(context)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_delete_all_local_data), color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = {
+                            Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                        },
+                        modifier = Modifier.testTag("menu_delete_all_local_data"),
+                        onClick = {
+                            menuExpanded = false
+                            showDeleteConfirmDialog = true
                         }
                     )
                     DropdownMenuItem(
@@ -345,16 +368,6 @@ fun DateRangeSelectorBar(
                         onClick = {
                             menuExpanded = false
                             onAddExamples()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Clear All (Start Fresh for 1st UPI)", color = MaterialTheme.colorScheme.error) },
-                        leadingIcon = {
-                            Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
-                        },
-                        onClick = {
-                            menuExpanded = false
-                            onClearAllData()
                         }
                     )
                     DropdownMenuItem(
@@ -403,6 +416,61 @@ fun DateRangeSelectorBar(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+    }
+
+    if (showDeleteConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmDialog = false },
+            containerColor = ObsidianGlassModal,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier
+                .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f), RoundedCornerShape(24.dp))
+                .testTag("menu_delete_confirm_dialog"),
+            title = {
+                Text(
+                    text = stringResource(R.string.privacy_policy_delete_confirm_title),
+                    fontWeight = FontWeight.Bold,
+                    color = MintTextPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.privacy_policy_delete_confirm_body),
+                    color = MintTextSecondary,
+                    lineHeight = 20.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirmDialog = false
+                        onClearAllData()
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("menu_delete_confirm_yes_button")
+                ) {
+                    Text(
+                        text = stringResource(R.string.privacy_policy_delete_confirm_button),
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteConfirmDialog = false },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("menu_delete_confirm_cancel_button")
+                ) {
+                    Text(
+                        text = stringResource(R.string.privacy_policy_cancel_button),
+                        color = MintTextSecondary
+                    )
+                }
+            }
+        )
     }
 }
 

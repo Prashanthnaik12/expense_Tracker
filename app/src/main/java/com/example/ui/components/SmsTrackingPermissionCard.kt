@@ -50,6 +50,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
 import com.example.service.SmsSyncHelper
+import com.example.ui.theme.Amber300
+import com.example.ui.theme.AuroraGold
 import com.example.ui.theme.Emerald300
 import com.example.ui.theme.Emerald400
 import com.example.ui.theme.Emerald500
@@ -115,10 +117,10 @@ fun SmsTrackingPermissionCard(
         modifier = modifier
             .fillMaxWidth()
             .testTag("sms_tracking_permission_card"),
-        shape = RoundedCornerShape(22.dp),
-        elevation = 10.dp,
+        shape = ChamferedTechShape(14.dp),
+        elevation = 12.dp,
         accentGlow = if (isAutoActive) Emerald500 else Teal400,
-        glowIntensity = if (isAutoActive) 0.14f else 0.18f,
+        glowIntensity = if (isAutoActive) 0.18f else 0.20f,
         contentPadding = PaddingValues(16.dp)
     ) {
         Column(
@@ -163,12 +165,12 @@ fun SmsTrackingPermissionCard(
                     )
                 }
 
-                GlassBevelBadge(color = if (isAutoActive) Emerald400 else Teal400) {
+                GlassBevelBadge(color = if (isAutoActive) AuroraGold else Teal400) {
                     Text(
                         text = if (isAutoActive) "AUTO ⚡" else "SETUP",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isAutoActive) Emerald300 else Teal400,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (isAutoActive) Amber300 else Teal400,
                         fontSize = 10.sp
                     )
                 }

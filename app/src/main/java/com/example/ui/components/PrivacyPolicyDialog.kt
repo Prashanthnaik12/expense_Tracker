@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
@@ -48,7 +49,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import com.example.service.SmsSyncHelper
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -77,6 +80,7 @@ fun PrivacyPolicyDialog(
     onDeleteAllData: () -> Unit,
     onOpenAppSettings: () -> Unit
 ) {
+    val context = LocalContext.current
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
     Dialog(
@@ -231,6 +235,26 @@ fun PrivacyPolicyDialog(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     // Data Control Actions
+                    Tactile3DOutlinedButton(
+                        onClick = { SmsSyncHelper.openPrivacyPolicy(context) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("privacy_open_web_policy_button"),
+                        accentColor = Emerald300
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.sms_disclosure_read_full_policy),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
                     Tactile3DOutlinedButton(
                         onClick = {
                             onDismiss()

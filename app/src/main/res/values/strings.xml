@@ -13,16 +13,19 @@
     <string name="notification_listener_label">Auto-Track UPI Payments</string>
 
     <!-- Prominent In-App SMS Disclosure -->
-    <string name="sms_disclosure_title">SMS Auto-Tracking Disclosure</string>
+    <string name="sms_disclosure_title">SMS Auto-Tracking Consent</string>
     <string name="sms_disclosure_badge">ON-DEVICE PRIVACY</string>
-    <string name="sms_disclosure_explanation">This app reads bank and UPI transaction SMS messages locally on your device to automatically log your daily Sent (Expenses) and Received (Income) transactions.</string>
-    <string name="sms_disclosure_privacy_guarantee">Your personal chats, OTPs, and raw SMS messages are NEVER uploaded to any server or shared with third parties. All data stays 100% on your device.</string>
+    <string name="sms_disclosure_explanation">This app reads bank and UPI transaction SMS locally on your device to log Sent (Expenses) and Received (Income).</string>
+    <string name="sms_disclosure_privacy_guarantee">Personal chats, OTPs, and raw SMS messages are never uploaded or shared.</string>
     <string name="sms_disclosure_data_note">Only extracted fields (SN, Date &amp; Time, Amount, Merchant, UPI App, and Type) are stored locally. OTPs, verification codes, and personal messages are ignored immediately.</string>
-    <string name="sms_disclosure_allow_button">Continue &amp; Allow</string>
-    <string name="sms_disclosure_skip_button">Skip (Use Manually)</string>
+    <string name="sms_disclosure_read_full_policy">Read Full Privacy Policy</string>
+    <string name="sms_disclosure_allow_button">Agree &amp; Continue</string>
+    <string name="sms_disclosure_skip_button">Use Manually Only</string>
 
     <!-- Built-in Privacy Policy Screen -->
     <string name="privacy_policy_menu_label">Privacy Policy</string>
+    <string name="menu_delete_all_local_data">Delete All Local Data</string>
+    <string name="privacy_policy_open_error">No browser found to open the Privacy Policy link.</string>
     <string name="privacy_policy_title">Privacy Policy</string>
     <string name="privacy_policy_subtitle">100% On-Device • Zero Server Uploads</string>
     <string name="privacy_policy_section_sms_title">How SMS &amp; Notification Data Is Processed</string>

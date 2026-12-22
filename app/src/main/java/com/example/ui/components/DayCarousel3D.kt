@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import com.example.engine.AnalyticsEngine
 import com.example.model.DaySheetSummary
 import com.example.ui.theme.Amber300
+import com.example.ui.theme.AuroraCoral
 import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraGold
 import com.example.ui.theme.AuroraViolet
@@ -199,8 +200,8 @@ fun DayCarousel3D(
                         spotColor = if (isViewingToday) AuroraCyan.copy(alpha = 0.4f) else AuroraGold.copy(alpha = 0.35f)
                     )
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF0A061C))
-                    .padding(bottom = 2.5.dp)
+                    .background(Color(0xFF0B1224))
+                    .padding(bottom = 2.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -210,19 +211,19 @@ fun DayCarousel3D(
                         .background(
                             brush = Brush.horizontalGradient(
                                 if (isViewingToday) {
-                                    listOf(Color(0xEE22174A), Color(0xEE132442))
+                                    listOf(Color(0xCC1A334E), Color(0xCC1C2642), Color(0xCC282047))
                                 } else {
                                     listOf(Color(0xEE2B1B4B), Color(0xEE1E122E))
                                 }
                             )
                         )
                         .border(
-                            width = 1.dp,
+                            width = 1.1.dp,
                             brush = Brush.linearGradient(
                                 if (isViewingToday) {
-                                    listOf(AuroraCyan.copy(alpha = 0.65f), AuroraViolet.copy(alpha = 0.42f))
+                                    listOf(AuroraCyan.copy(alpha = 0.85f), AuroraViolet.copy(alpha = 0.55f), AuroraCoral.copy(alpha = 0.72f))
                                 } else {
-                                    listOf(AuroraGold.copy(alpha = 0.62f), AuroraViolet.copy(alpha = 0.38f))
+                                    listOf(AuroraGold.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.45f))
                                 }
                             ),
                             shape = RoundedCornerShape(16.dp)
@@ -477,7 +478,7 @@ private fun DayTile3D(
         label = "day_tile_depress"
     )
     val baseColor by animateColorAsState(
-        targetValue = if (isSelected) Color(0xFF28165A) else Color(0xFF09051A),
+        targetValue = if (isSelected) Color(0xFF581C87) else Color(0xFF0B1222),
         label = "day_tile_base"
     )
 
@@ -489,7 +490,7 @@ private fun DayTile3D(
         date.format(DateTimeFormatter.ofPattern("MMM", Locale.getDefault())).uppercase(Locale.getDefault())
     }
     val hasSpend = (summary?.total ?: 0.0) > 0.0
-    val tileShape = RoundedCornerShape(16.dp)
+    val tileShape: androidx.compose.ui.graphics.Shape = if (isSelected) ChamferedTechShape(10.dp) else RoundedCornerShape(14.dp)
 
     val scale = 1f - (abs(tiltFraction) * 0.07f).coerceAtMost(0.08f)
     val rotY = (-tiltFraction * 14f).coerceIn(-16f, 16f)
@@ -516,10 +517,10 @@ private fun DayTile3D(
                 cameraDistance = 12f * densityValue
             }
             .shadow(
-                elevation = if (isSelected) 10.dp else 4.dp,
+                elevation = if (isSelected) 14.dp else 4.dp,
                 shape = tileShape,
                 ambientColor = Color.Black,
-                spotColor = if (isSelected) Emerald500.copy(alpha = 0.65f) else Color.Black
+                spotColor = if (isSelected) AuroraCoral.copy(alpha = 0.72f) else Color.Black
             )
             .clip(tileShape)
             .background(baseColor)
@@ -534,26 +535,31 @@ private fun DayTile3D(
                 .clip(tileShape)
                 .background(
                     brush = when {
-                        isSelected -> Brush.verticalGradient(
-                            listOf(Emerald300, Emerald500, Color(0xFF00B8D4))
+                        isSelected -> Brush.linearGradient(
+                            listOf(
+                                Color(0xFF42F5FF),
+                                Color(0xFF38BDF8),
+                                Color(0xFF8B5CF6),
+                                Color(0xFFF472B6)
+                            )
                         )
                         hasSpend -> Brush.verticalGradient(
-                            listOf(Color(0xF0251A4F), Color(0xF0171038), Color(0xF0100A28))
+                            listOf(Color(0xDD1A2948), Color(0xDD111B33), Color(0xDD0C1426))
                         )
                         else -> Brush.verticalGradient(
-                            listOf(Color(0xDC1C133D), Color(0xDC110B29))
+                            listOf(Color(0xCC16233E), Color(0xCC0F172C))
                         )
                     }
                 )
                 .border(
                     border = BorderStroke(
-                        width = if (isSelected) 1.2.dp else 0.9.dp,
-                        brush = Brush.verticalGradient(
+                        width = if (isSelected) 1.6.dp else 0.9.dp,
+                        brush = Brush.linearGradient(
                             when {
-                                isSelected -> listOf(Color(0xCCECFEFF), Emerald200.copy(alpha = 0.7f))
-                                isToday -> listOf(Emerald400.copy(alpha = 0.9f), Teal400.copy(alpha = 0.5f))
-                                hasSpend -> listOf(BevelTopHighlight, BevelBorderMint)
-                                else -> listOf(BevelBorderMint.copy(alpha = 0.45f), Color(0x44080415))
+                                isSelected -> listOf(Color(0xFFECFEFF), AuroraCyan, AuroraViolet, AuroraCoral)
+                                isToday -> listOf(AuroraCyan.copy(alpha = 0.85f), AuroraCoral.copy(alpha = 0.55f))
+                                hasSpend -> listOf(AuroraCyan.copy(alpha = 0.48f), AuroraViolet.copy(alpha = 0.40f))
+                                else -> listOf(Color(0x3894A3B8), Color(0x2864748B))
                             }
                         )
                     ),
@@ -677,7 +683,7 @@ private fun CalendarJumpButton3D(
                 spotColor = Emerald500.copy(alpha = 0.3f)
             )
             .clip(shape)
-            .background(Color(0xFF09051A))
+            .background(Color(0xFF0B1222))
     ) {
         Column(
             modifier = Modifier
@@ -687,13 +693,13 @@ private fun CalendarJumpButton3D(
                 .clip(shape)
                 .background(
                     brush = Brush.verticalGradient(
-                        listOf(Color(0xF0251A4F), Color(0xF0150E32))
+                        listOf(Color(0xCC1E2B46), Color(0xCC141C31))
                     )
                 )
                 .border(
                     border = BorderStroke(
                         width = 1.dp,
-                        brush = Brush.verticalGradient(listOf(BevelTopHighlight, BevelBorderMint))
+                        brush = Brush.linearGradient(listOf(AuroraCyan.copy(alpha = 0.48f), AuroraCoral.copy(alpha = 0.42f)))
                     ),
                     shape = shape
                 )
@@ -746,26 +752,26 @@ private fun NavArrowButton3D(
         modifier = modifier
             .size(48.dp)
             .clip(shape)
-            .background(Color(0xFF0A061C))
-            .padding(bottom = 2.5.dp)
+            .background(Color(0xFF0B1222))
+            .padding(bottom = 2.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(width = 48.dp, height = 45.5.dp)
+                .size(width = 48.dp, height = 46.dp)
                 .offset(y = depressY)
                 .clip(shape)
                 .background(
                     brush = Brush.verticalGradient(
-                        if (enabled) listOf(Color(0xF0251A4F), Color(0xF0150E32))
-                        else listOf(Color(0x9916102E), Color(0x990D091E))
+                        if (enabled) listOf(Color(0xCC1F2D49), Color(0xCC151E33))
+                        else listOf(Color(0x88151D30), Color(0x880E1424))
                     )
                 )
                 .border(
                     border = BorderStroke(
                         width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            if (enabled) listOf(AuroraCyan.copy(alpha = 0.52f), AuroraViolet.copy(alpha = 0.35f))
-                            else listOf(BevelBorderMint.copy(alpha = 0.16f), Color.Transparent)
+                        brush = Brush.linearGradient(
+                            if (enabled) listOf(AuroraCyan.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.45f))
+                            else listOf(Color(0x2894A3B8), Color.Transparent)
                         )
                     ),
                     shape = shape
@@ -810,28 +816,32 @@ private fun CarouselExportCsvButton3D(
                 elevation = 8.dp,
                 shape = shape,
                 ambientColor = Color.Black,
-                spotColor = AuroraCyan.copy(alpha = 0.5f)
+                spotColor = AuroraCoral.copy(alpha = 0.38f)
             )
             .clip(shape)
-            .background(Color(0xFF28165A))
-            .padding(bottom = 2.5.dp)
+            .background(Color(0xFF0B1222))
+            .padding(bottom = 2.dp)
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = 45.5.dp)
+                .heightIn(min = 46.dp)
                 .offset(y = depressY)
                 .clip(shape)
                 .background(
-                    brush = Brush.horizontalGradient(listOf(Emerald400, Color(0xFF00B8D4)))
+                    brush = Brush.horizontalGradient(
+                        listOf(Color(0xCC1E3452), Color(0xCC242549), Color(0xCC2E204B))
+                    )
                 )
                 .border(
-                    width = 0.9.dp,
-                    brush = Brush.verticalGradient(listOf(Color(0xCCECFEFF), Color(0x440E6E78))),
+                    width = 1.2.dp,
+                    brush = Brush.linearGradient(
+                        listOf(AuroraCyan.copy(alpha = 0.85f), AuroraViolet.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.82f))
+                    ),
                     shape = shape
                 )
                 .clickable(
                     interactionSource = interactionSource,
-                    indication = ripple(color = Color.White.copy(alpha = 0.35f)),
+                    indication = ripple(color = AuroraCyan.copy(alpha = 0.3f)),
                     role = Role.Button,
                     onClick = onClick
                 )
@@ -842,14 +852,14 @@ private fun CarouselExportCsvButton3D(
             Icon(
                 imageVector = Icons.Default.Download,
                 contentDescription = "Export CSV for selected day",
-                tint = ObsidianDeep,
+                tint = AuroraCyan,
                 modifier = Modifier.size(14.dp)
             )
             Text(
                 text = "Export\nCSV",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.ExtraBold,
-                color = ObsidianDeep,
+                color = MintTextPrimary,
                 fontSize = 8.5.sp,
                 lineHeight = 9.5.sp
             )

@@ -3,6 +3,7 @@ package com.example.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,15 +34,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.service.SmsSyncHelper
 import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraGold
 import com.example.ui.theme.AuroraViolet
@@ -57,8 +62,11 @@ import com.example.ui.theme.VelvetSurface
 @Composable
 fun SmsAutoTrackingDisclosureDialog(
     onContinueAndAllow: () -> Unit,
-    onSkipManual: () -> Unit
+    onSkipManual: () -> Unit,
+    onOpenPrivacyPolicy: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
+
     Dialog(
         onDismissRequest = onSkipManual,
         properties = DialogProperties(
@@ -221,6 +229,39 @@ fun SmsAutoTrackingDisclosureDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MintTextSecondary,
                         lineHeight = 18.sp
+                    )
+                }
+
+                // Clickable external link: Read Full Privacy Policy
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            if (onOpenPrivacyPolicy != null) {
+                                onOpenPrivacyPolicy()
+                            } else {
+                                SmsSyncHelper.openPrivacyPolicy(context)
+                            }
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .testTag("sms_disclosure_privacy_link"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.sms_disclosure_read_full_policy),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = AuroraCyan,
+                        textDecoration = TextDecoration.Underline,
+                        fontSize = 13.sp
+                    )
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = stringResource(R.string.sms_disclosure_read_full_policy),
+                        tint = AuroraCyan,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
 

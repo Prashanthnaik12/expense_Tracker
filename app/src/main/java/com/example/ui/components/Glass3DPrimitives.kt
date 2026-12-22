@@ -55,9 +55,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -93,8 +97,33 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Full-bleed atmospheric obsidian/emerald backdrop with ambient glowing orbs
- * and subtle perspective depth grid so floating glass cards feel suspended in 3D space.
+ * Sleek chamfered/angled tech-corner polygon shape with 45-degree beveled cuts on all corners.
+ */
+class ChamferedTechShape(val chamferSize: Dp = 14.dp) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
+        val c = with(density) { chamferSize.toPx() }.coerceAtMost(minOf(size.width, size.height) * 0.35f)
+        val path = Path().apply {
+            moveTo(c, 0f)
+            lineTo(size.width - c, 0f)
+            lineTo(size.width, c)
+            lineTo(size.width, size.height - c)
+            lineTo(size.width - c, size.height)
+            lineTo(c, size.height)
+            lineTo(0f, size.height - c)
+            lineTo(0f, c)
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
+
+/**
+ * Full-bleed atmospheric midnight navy cyber-glass backdrop with ambient glowing cyan, violet,
+ * and soft pink orbs plus a subtle perspective depth grid so floating cards feel suspended in 3D space.
  */
 @Composable
 fun ObsidianBackdrop(
@@ -129,77 +158,77 @@ fun ObsidianBackdrop(
                 val w = size.width
                 val h = size.height
 
-                // Midnight Velvet Indigo to Cosmic Obsidian base canvas (#0C071E -> #140E2D)
+                // Deep midnight navy atmospheric base canvas
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            VelvetIndigo,
-                            VelvetSurface,
-                            ObsidianBg,
-                            ObsidianDeep
+                            Color(0xFF071124),
+                            Color(0xFF0A1328),
+                            Color(0xFF070E1E),
+                            Color(0xFF050A16)
                         )
                     )
                 )
 
-                // Top-left Aurora Neon Turquoise radial glow (#00F5D4)
+                // Top-left luminous sky-cyan atmospheric glow
                 val orb1Center = Offset(
-                    x = w * 0.14f + sin(drift) * 30f,
-                    y = h * 0.09f + sin(drift * 0.7f) * 20f
+                    x = w * 0.14f + sin(drift) * 26f,
+                    y = h * 0.08f + sin(drift * 0.7f) * 16f
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            AuroraCyan.copy(alpha = 0.22f),
-                            AuroraCyan.copy(alpha = 0.06f),
+                            AuroraCyan.copy(alpha = 0.24f),
+                            Color(0xFF0E7490).copy(alpha = 0.12f),
                             Color.Transparent
                         ),
                         center = orb1Center,
-                        radius = w * 0.68f * glowPulse
+                        radius = w * 0.74f * glowPulse
                     ),
-                    radius = w * 0.68f * glowPulse,
+                    radius = w * 0.74f * glowPulse,
                     center = orb1Center
                 )
 
-                // Mid-right Electric Violet-Purple aurora nebula (#A855F7)
+                // Mid-right vibrant violet & soft pink neon glow
                 val orb2Center = Offset(
-                    x = w * 0.90f - sin(drift * 0.9f) * 28f,
-                    y = h * 0.34f + sin(drift * 1.1f) * 26f
+                    x = w * 0.92f - sin(drift * 0.9f) * 22f,
+                    y = h * 0.36f + sin(drift * 1.1f) * 22f
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            AuroraViolet.copy(alpha = 0.26f),
-                            Color(0xFF4C1D95).copy(alpha = 0.10f),
+                            AuroraCoral.copy(alpha = 0.22f),
+                            AuroraViolet.copy(alpha = 0.18f),
                             Color.Transparent
                         ),
                         center = orb2Center,
-                        radius = w * 0.64f
+                        radius = w * 0.68f
                     ),
-                    radius = w * 0.64f,
+                    radius = w * 0.68f,
                     center = orb2Center
                 )
 
-                // Lower-left Neon Coral holographic reflection (#FF5E7E)
+                // Lower-right soft pink & violet cyber glow matching bottom dock
                 val orb3Center = Offset(
-                    x = w * 0.28f + sin(drift * 0.6f) * 32f,
-                    y = h * 0.84f
+                    x = w * 0.80f + sin(drift * 0.6f) * 24f,
+                    y = h * 0.82f
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            AuroraCoral.copy(alpha = 0.15f),
-                            AuroraViolet.copy(alpha = 0.06f),
+                            AuroraViolet.copy(alpha = 0.18f),
+                            AuroraCoral.copy(alpha = 0.14f),
                             Color.Transparent
                         ),
                         center = orb3Center,
-                        radius = w * 0.62f * (2f - glowPulse * 0.85f)
+                        radius = w * 0.64f * (2f - glowPulse * 0.85f)
                     ),
-                    radius = w * 0.62f * (2f - glowPulse * 0.85f),
+                    radius = w * 0.64f * (2f - glowPulse * 0.85f),
                     center = orb3Center
                 )
 
-                // Subtle prismatic spatial depth grid
-                val gridColor = AuroraViolet.copy(alpha = 0.05f)
+                // Subtle midnight cyber perspective grid
+                val gridColor = AuroraCyan.copy(alpha = 0.032f)
                 val step = 54.dp.toPx()
                 var y = step
                 while (y < h) {
@@ -214,7 +243,7 @@ fun ObsidianBackdrop(
                 var x = step
                 while (x < w) {
                     drawLine(
-                        color = AuroraCyan.copy(alpha = 0.032f),
+                        color = AuroraViolet.copy(alpha = 0.028f),
                         start = Offset(x, 0f),
                         end = Offset(x, h),
                         strokeWidth = 1f
@@ -307,8 +336,8 @@ fun Modifier.tilt3DOnPointer(
 @Composable
 fun Glass3DCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(22.dp),
-    elevation: Dp = 10.dp,
+    shape: Shape = ChamferedTechShape(14.dp),
+    elevation: Dp = 12.dp,
     accentGlow: Color = Emerald500,
     glowIntensity: Float = 0.14f,
     containerColor: Color = ObsidianGlass,
@@ -376,9 +405,9 @@ fun Glass3DCard(
             .background(
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        elevatedColor,
-                        containerColor,
-                        Color(0xC8100A26)
+                        Color(0xD8152340),
+                        Color(0xCE0E1830),
+                        Color(0xD811152D)
                     ),
                     start = Offset(0f, 0f),
                     end = Offset(600f, 900f)
@@ -386,50 +415,93 @@ fun Glass3DCard(
             )
             .drawWithContent {
                 drawContent()
-                // Holographic diagonal light-catcher reflection across glass face
+                // Subtle diagonal cyber-glass neon reflection
                 drawRect(
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            AuroraCyan.copy(alpha = 0.06f),
-                            AuroraViolet.copy(alpha = 0.04f),
+                            AuroraCyan.copy(alpha = 0.075f),
+                            AuroraViolet.copy(alpha = 0.045f),
+                            AuroraCoral.copy(alpha = 0.025f),
                             Color.Transparent
                         ),
                         start = Offset(0f, 0f),
-                        end = Offset(size.width * 0.62f, size.height * 0.45f)
+                        end = Offset(size.width * 0.70f, size.height * 0.55f)
                     )
                 )
-                // Crisp 1px top iridescent specular rim (#00F5D4 -> #A855F7 -> #FF5E7E)
-                drawLine(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            AuroraCyan.copy(alpha = 0.65f),
-                            SpecularWhite,
-                            AuroraViolet.copy(alpha = 0.42f),
-                            AuroraCoral.copy(alpha = 0.30f),
-                            Color.Transparent
-                        )
-                    ),
-                    start = Offset(12.dp.toPx(), 1f),
-                    end = Offset(size.width - 12.dp.toPx(), 1f),
-                    strokeWidth = 1.1.dp.toPx()
+
+                val inset = 1.2.dp.toPx()
+                val bracketLenX = (size.width * 0.25f).coerceAtMost(98.dp.toPx())
+                val bracketLenY = (size.height * 0.28f).coerceAtMost(66.dp.toPx())
+                val brLenX = (size.width * 0.22f).coerceAtMost(84.dp.toPx())
+                val brLenY = (size.height * 0.22f).coerceAtMost(48.dp.toPx())
+
+                val (tlPath, brPath) = if (shape is ChamferedTechShape) {
+                    val c = shape.chamferSize.toPx().coerceAtMost(minOf(size.width, size.height) * 0.35f)
+                    val topLeft = Path().apply {
+                        moveTo(inset, bracketLenY)
+                        lineTo(inset, c)
+                        lineTo(c, inset)
+                        lineTo(bracketLenX, inset)
+                    }
+                    val bottomRight = Path().apply {
+                        moveTo(size.width - inset - brLenX, size.height - inset)
+                        lineTo(size.width - c, size.height - inset)
+                        lineTo(size.width - inset, size.height - c)
+                        lineTo(size.width - inset, size.height - inset - brLenY)
+                    }
+                    topLeft to bottomRight
+                } else {
+                    val cornerArc = 16.dp.toPx()
+                    val topLeft = Path().apply {
+                        moveTo(inset, bracketLenY)
+                        lineTo(inset, cornerArc)
+                        quadraticTo(inset, inset, cornerArc, inset)
+                        lineTo(bracketLenX, inset)
+                    }
+                    val bottomRight = Path().apply {
+                        moveTo(size.width - inset - brLenX, size.height - inset)
+                        lineTo(size.width - cornerArc, size.height - inset)
+                        quadraticTo(size.width - inset, size.height - inset, size.width - inset, size.height - cornerArc)
+                        lineTo(size.width - inset, size.height - inset - brLenY)
+                    }
+                    topLeft to bottomRight
+                }
+
+                // Glowing sky-cyan top-left chamfered/angled tech neon edge lighting
+                drawPath(
+                    path = tlPath,
+                    color = AuroraCyan.copy(alpha = 0.28f),
+                    style = Stroke(width = 6.5.dp.toPx())
                 )
-                // Crisp 1px left specular rim
-                drawLine(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            AuroraCyan.copy(alpha = 0.50f),
-                            AuroraViolet.copy(alpha = 0.25f),
-                            Color.Transparent
-                        )
+                drawPath(
+                    path = tlPath,
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color(0xFFECFEFF), AuroraCyan, AuroraCyan.copy(alpha = 0.32f)),
+                        start = Offset(0f, 0f),
+                        end = Offset(bracketLenX, bracketLenY)
                     ),
-                    start = Offset(1f, 12.dp.toPx()),
-                    end = Offset(1f, size.height * 0.72f),
-                    strokeWidth = 1.dp.toPx()
+                    style = Stroke(width = 2.6.dp.toPx())
+                )
+
+                // Glowing soft pink/magenta bottom-right chamfered/angled tech neon edge lighting
+                drawPath(
+                    path = brPath,
+                    color = AuroraCoral.copy(alpha = 0.26f),
+                    style = Stroke(width = 6.0.dp.toPx())
+                )
+                drawPath(
+                    path = brPath,
+                    brush = Brush.linearGradient(
+                        colors = listOf(AuroraViolet.copy(alpha = 0.45f), AuroraCoral, Color(0xFFFCE7F3)),
+                        start = Offset(size.width - brLenX, size.height),
+                        end = Offset(size.width, size.height - brLenY)
+                    ),
+                    style = Stroke(width = 2.4.dp.toPx())
                 )
             }
             .border(
                 border = BorderStroke(
-                    width = 1.dp,
+                    width = 1.1.dp,
                     brush = if (borderColor != null) {
                         Brush.linearGradient(
                             colors = listOf(topBorder, sideBorder, bottomBorder),
@@ -437,13 +509,12 @@ fun Glass3DCard(
                             end = Offset(500f, 600f)
                         )
                     } else {
-                        // Iridescent cyan -> violet -> neon coral beveled glass edge
+                        // Cyber-glass cyan -> violet -> soft pink neon gradient border
                         Brush.linearGradient(
                             colors = listOf(
-                                AuroraCyan.copy(alpha = 0.46f),
-                                AuroraViolet.copy(alpha = 0.34f),
-                                AuroraCoral.copy(alpha = 0.26f),
-                                Color(0x44080415)
+                                AuroraCyan.copy(alpha = 0.72f),
+                                AuroraViolet.copy(alpha = 0.52f),
+                                AuroraCoral.copy(alpha = 0.65f)
                             ),
                             start = Offset(0f, 0f),
                             end = Offset(560f, 700f)
@@ -574,7 +645,7 @@ fun Tactile3DOutlinedButton(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(Color(0xFF09051A))
+            .background(Color(0xFF0B1120))
     ) {
         Row(
             modifier = Modifier
@@ -584,26 +655,28 @@ fun Tactile3DOutlinedButton(
                 .heightIn(min = 45.dp)
                 .clip(shape)
                 .background(
-                    brush = Brush.verticalGradient(
+                    brush = Brush.horizontalGradient(
                         listOf(
-                            Color(0xEB22174A),
-                            Color(0xEB140E2F)
+                            Color(0xDD112B4C),
+                            Color(0xDD1E2050),
+                            Color(0xDD2E1B4D)
                         )
                     )
                 )
                 .border(
-                    width = 1.dp,
+                    width = 1.35.dp,
                     brush = Brush.linearGradient(
                         listOf(
-                            accentColor.copy(alpha = 0.55f),
-                            accentColor.copy(alpha = 0.22f)
+                            AuroraCyan.copy(alpha = 0.92f),
+                            AuroraViolet.copy(alpha = 0.85f),
+                            AuroraCoral.copy(alpha = 0.82f)
                         )
                     ),
                     shape = shape
                 )
                 .clickable(
                     interactionSource = interactionSource,
-                    indication = ripple(color = accentColor.copy(alpha = 0.3f)),
+                    indication = ripple(color = AuroraCyan.copy(alpha = 0.3f)),
                     enabled = enabled,
                     role = Role.Button,
                     onClick = onClick
@@ -613,7 +686,7 @@ fun Tactile3DOutlinedButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides if (enabled) accentColor else accentColor.copy(alpha = 0.45f)
+                LocalContentColor provides if (enabled) Color(0xFFF1F5FF) else Color(0xFFF1F5FF).copy(alpha = 0.45f)
             ) {
                 ProvideTextStyle(MaterialTheme.typography.labelMedium) {
                     content()
@@ -658,23 +731,23 @@ fun Tactile3DFab(
 
     Box(
         modifier = modifier
-            .size(66.dp)
+            .size(68.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
             .drawBehind {
-                // Pulsing electric turquoise halo glow beneath the floating "+" orb
+                // Soft cyan + violet + magenta halo orb glow matching attached theme
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            AuroraCyan.copy(alpha = 0.58f),
-                            AuroraCyan.copy(alpha = 0.22f),
-                            AuroraViolet.copy(alpha = 0.08f),
+                            AuroraCyan.copy(alpha = 0.62f),
+                            AuroraViolet.copy(alpha = 0.34f),
+                            AuroraCoral.copy(alpha = 0.18f),
                             Color.Transparent
                         )
                     ),
-                    radius = size.minDimension * 0.82f * glowPulse
+                    radius = size.minDimension * 0.86f * glowPulse
                 )
             },
         contentAlignment = Alignment.Center
@@ -683,43 +756,47 @@ fun Tactile3DFab(
         Box(
             modifier = Modifier
                 .size(58.dp)
-                .offset(y = 4.5.dp)
-                .shadow(16.dp, CircleShape, ambientColor = Color.Black, spotColor = AuroraCyan)
+                .offset(y = 3.5.dp)
+                .shadow(18.dp, CircleShape, ambientColor = Color.Black, spotColor = AuroraCoral)
                 .clip(CircleShape)
-                .background(Color(0xFF006B61))
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF0E7490), Color(0xFF6B21A8), Color(0xFFA21CAF))
+                    )
+                )
         )
-        // Electric turquoise lit dome face
+        // Holographic cyan -> violet -> magenta glowing orb face
         Box(
             modifier = Modifier
                 .size(58.dp)
                 .offset(y = depressY)
                 .clip(CircleShape)
                 .background(
-                    brush = Brush.radialGradient(
+                    brush = Brush.linearGradient(
                         colors = listOf(
-                            Color(0xFFD8FFF9),
-                            AuroraCyan,
-                            Color(0xFF00C9B7),
-                            Color(0xFF008F86)
+                            Color(0xFF42F5FF),
+                            Color(0xFF38BDF8),
+                            Color(0xFF8B5CF6),
+                            Color(0xFFF472B6)
                         ),
-                        center = Offset(30f, 22f),
-                        radius = 126f
+                        start = Offset(0f, 0f),
+                        end = Offset(130f, 130f)
                     )
                 )
                 .drawBehind {
-                    // Glossy top-left dome reflection
+                    // Soft translucent glass dome sheen
                     drawOval(
                         brush = Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.55f), Color.Transparent)
+                            listOf(Color.White.copy(alpha = 0.58f), Color.Transparent)
                         ),
-                        topLeft = Offset(size.width * 0.22f, size.height * 0.10f),
-                        size = Size(size.width * 0.52f, size.height * 0.28f)
+                        topLeft = Offset(size.width * 0.18f, size.height * 0.08f),
+                        size = Size(size.width * 0.56f, size.height * 0.30f)
                     )
                 }
                 .border(
                     width = 1.6.dp,
-                    brush = Brush.verticalGradient(
-                        listOf(Color(0xEEECFEFF), Color(0xFF007D73))
+                    brush = Brush.linearGradient(
+                        listOf(Color(0xEEECFEFF), AuroraCyan, AuroraCoral)
                     ),
                     shape = CircleShape
                 )
@@ -731,7 +808,7 @@ fun Tactile3DFab(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            CompositionLocalProvider(LocalContentColor provides ObsidianDeep) {
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
                 content()
             }
         }

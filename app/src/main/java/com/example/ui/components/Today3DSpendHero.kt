@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -123,6 +124,7 @@ fun Today3DSpendHero(
     )
 
     var manualSpinOffset by remember { mutableFloatStateOf(0f) }
+    var manualTiltOffset by remember { mutableFloatStateOf(0f) }
     var selectedBarIndex by remember(summary.activeDate) { mutableIntStateOf(6) } // Default highlight: Active day
 
     val deltaPct = remember(summary.todayTotal, summary.yesterdayTotal) {
@@ -139,10 +141,10 @@ fun Today3DSpendHero(
         modifier = modifier
             .fillMaxWidth()
             .testTag("today_3d_spend_hero_card"),
-        shape = RoundedCornerShape(28.dp),
+        shape = ChamferedTechShape(16.dp),
         elevation = 16.dp,
         accentGlow = Emerald500,
-        glowIntensity = 0.22f,
+        glowIntensity = 0.24f,
         contentPadding = PaddingValues(18.dp)
     ) {
         Column(
@@ -230,7 +232,23 @@ fun Today3DSpendHero(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // --- 3D Animated Glass Orb ---
+                // --- Clean 3D Rotating Spend Globe (Amount Only, Rotates in 3D With Globe) ---
+                val globeAngleRad = orbitAngle + manualSpinOffset
+                val rawDeg = ((Math.toDegrees(globeAngleRad.toDouble()).toFloat() % 360f) + 360f) % 360f
+                // Keep text readable right-side-up on both front & back hemispheres as the globe rotates 360°
+                val hemiMod = rawDeg % 180f
+                val faceYawDeg = if (hemiMod > 90f) hemiMod - 180f else hemiMod
+                val faceYawRad = Math.toRadians(faceYawDeg.toDouble()).toFloat()
+                val faceVisibility = cos(faceYawRad).coerceIn(0f, 1f)
+                val facePitchDeg = (manualTiltOffset + sin(globeAngleRad * 0.65f) * 6f).coerceIn(-22f, 22f)
+                val spentDisplayText = AnalyticsEngine.formatShortRupees(summary.todayTotal)
+                val amountFontSize = when {
+                    spentDisplayText.length <= 4 -> 26.sp
+                    spentDisplayText.length <= 6 -> 22.sp
+                    spentDisplayText.length <= 8 -> 19.sp
+                    else -> 16.sp
+                }
+
                 Box(
                     modifier = Modifier
                         .size(152.dp)
@@ -238,6 +256,7 @@ fun Today3DSpendHero(
                             detectDragGestures { change, dragAmount ->
                                 change.consume()
                                 manualSpinOffset += dragAmount.x * 0.02f
+                                manualTiltOffset = (manualTiltOffset - dragAmount.y * 0.14f).coerceIn(-18f, 18f)
                             }
                         }
                         .testTag("today_3d_orb"),
@@ -246,107 +265,212 @@ fun Today3DSpendHero(
                     Canvas(modifier = Modifier.size(152.dp)) {
                         val cx = size.width / 2f
                         val cy = size.height / 2f + floatBob
-                        val orbR = size.minDimension * 0.37f
-                        val angle = orbitAngle + manualSpinOffset
+                        val orbR = size.minDimension * 0.365f
+                        val angle = globeAngleRad
 
-                        // 1) Cast shadow hovering beneath orb
+                        // 1) Soft holographic cyan-magenta floor glow
                         drawOval(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    Color.Black.copy(alpha = 0.65f),
-                                    Emerald500.copy(alpha = 0.18f),
+                                    AuroraCyan.copy(alpha = 0.28f),
+                                    AuroraCoral.copy(alpha = 0.22f),
                                     Color.Transparent
                                 ),
-                                center = Offset(cx, size.height * 0.90f),
-                                radius = orbR * 1.15f
+                                center = Offset(cx, cy + orbR * 0.98f),
+                                radius = orbR * 1.18f
                             ),
-                            topLeft = Offset(cx - orbR * 0.9f, size.height * 0.84f),
-                            size = Size(orbR * 1.8f, 16.dp.toPx())
+                            topLeft = Offset(cx - orbR * 0.98f, cy + orbR * 0.80f),
+                            size = Size(orbR * 1.96f, 20.dp.toPx())
                         )
 
-                        // 2) Outer radiant energy halo
+                        // 2) Atmospheric cyan -> violet -> magenta halo bloom behind globe
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    Emerald500.copy(alpha = 0.32f),
-                                    Teal400.copy(alpha = 0.12f),
+                                    AuroraCyan.copy(alpha = 0.30f),
+                                    AuroraViolet.copy(alpha = 0.24f),
+                                    AuroraCoral.copy(alpha = 0.14f),
                                     Color.Transparent
                                 ),
                                 center = Offset(cx, cy),
-                                radius = orbR * 1.38f * corePulse
+                                radius = orbR * 1.50f * corePulse
                             ),
-                            radius = orbR * 1.38f * corePulse,
+                            radius = orbR * 1.50f * corePulse,
                             center = Offset(cx, cy)
                         )
 
-                        // 3) Back orbital ring arcs
+                        // 3) Back halves of the 3 intersecting glowing orbital rings (cyan, magenta, gold)
+                        val cyanRingRot = -24f + sin(angle * 0.4f) * 4f
+                        val magentaRingRot = 30f + cos(angle * 0.35f) * 3f
+                        val goldRingRot = -6f - sin(angle * 0.3f) * 3f
                         drawOrbitalRing(
                             center = Offset(cx, cy),
-                            radiusX = orbR * 1.24f,
-                            radiusY = orbR * 0.36f,
-                            rotationDeg = -18f + (sin(angle * 0.5f) * 8f),
+                            radiusX = orbR * 1.34f,
+                            radiusY = orbR * 0.35f,
+                            rotationDeg = cyanRingRot,
                             color = AuroraCyan.copy(alpha = 0.50f),
-                            strokeWidth = 2.dp.toPx(),
-                            frontHalf = false
+                            strokeWidth = 1.6.dp.toPx(),
+                            frontHalf = false,
+                            glowAlpha = 0.24f
                         )
                         drawOrbitalRing(
                             center = Offset(cx, cy),
-                            radiusX = orbR * 1.16f,
-                            radiusY = orbR * 0.32f,
-                            rotationDeg = 28f,
-                            color = AuroraViolet.copy(alpha = 0.45f),
-                            strokeWidth = 1.5.dp.toPx(),
-                            frontHalf = false
+                            radiusX = orbR * 1.26f,
+                            radiusY = orbR * 0.38f,
+                            rotationDeg = magentaRingRot,
+                            color = AuroraCoral.copy(alpha = 0.48f),
+                            strokeWidth = 1.45.dp.toPx(),
+                            frontHalf = false,
+                            glowAlpha = 0.22f
+                        )
+                        drawOrbitalRing(
+                            center = Offset(cx, cy),
+                            radiusX = orbR * 1.21f,
+                            radiusY = orbR * 0.30f,
+                            rotationDeg = goldRingRot,
+                            color = AuroraGold.copy(alpha = 0.45f),
+                            strokeWidth = 1.2.dp.toPx(),
+                            frontHalf = false,
+                            glowAlpha = 0.20f
                         )
 
-                        // 4) 3D Prismatic Aurora & Midnight Velvet Indigo Glass Sphere Body
+                        // 4) Crystalline holographic Cyan -> Lavender-Violet -> Magenta glass sphere body
                         drawCircle(
-                            brush = Brush.radialGradient(
+                            brush = Brush.linearGradient(
                                 colors = listOf(
-                                    AuroraCyan.copy(alpha = 0.62f),
-                                    AuroraViolet.copy(alpha = 0.78f),
-                                    Color(0xFF1F1248),
-                                    Color(0xFF0A051D)
+                                    Color(0xBB1E6B8A),
+                                    Color(0xCC2C3A6E),
+                                    Color(0xCC4C2978),
+                                    Color(0xCC7B2B85)
                                 ),
-                                center = Offset(cx - orbR * 0.28f, cy - orbR * 0.30f),
-                                radius = orbR * 1.28f
+                                start = Offset(cx - orbR, cy - orbR),
+                                end = Offset(cx + orbR, cy + orbR)
                             ),
                             radius = orbR,
                             center = Offset(cx, cy)
                         )
 
-                        // 5) Rotating inner meridian wireframe ellipses for true 3D volume
-                        for (i in 0..2) {
-                            val phase = angle + i * (PI.toFloat() / 3f)
-                            val meridianRx = kotlin.math.abs(cos(phase)) * orbR * 0.94f
-                            if (meridianRx > 3f) {
+                        // Soft inner iridescent sheen
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0x557EF9FF),
+                                    Color(0x33A78BFA),
+                                    Color(0x44F472B6),
+                                    Color.Transparent
+                                ),
+                                center = Offset(cx - orbR * 0.25f, cy - orbR * 0.28f),
+                                radius = orbR * 1.05f
+                            ),
+                            radius = orbR,
+                            center = Offset(cx, cy)
+                        )
+
+                        // 5) Crisp fine holographic Latitude wireframe mesh (7 rings)
+                        val latFactors = floatArrayOf(-0.80f, -0.56f, -0.28f, 0f, 0.28f, 0.56f, 0.80f)
+                        val tiltRad = Math.toRadians(facePitchDeg.toDouble()).toFloat()
+                        for (lat in latFactors) {
+                            val halfWidth = kotlin.math.sqrt((1f - lat * lat).coerceAtLeast(0f)) * orbR * 0.96f
+                            val latY = cy + lat * orbR * 0.92f
+                            val latHeight = (orbR * 0.24f * (0.46f + kotlin.math.abs(sin(tiltRad)) * 0.85f))
+                            val latColor = when {
+                                lat < -0.2f -> Color(0xFF67E8F9).copy(alpha = 0.42f)
+                                lat > 0.2f -> Color(0xFFF5D0FE).copy(alpha = 0.40f)
+                                else -> Color(0xFFDDD6FE).copy(alpha = 0.56f)
+                            }
+                            drawOval(
+                                color = latColor,
+                                topLeft = Offset(cx - halfWidth, latY - latHeight / 2f),
+                                size = Size(halfWidth * 2f, latHeight),
+                                style = Stroke(width = if (lat == 0f) 1.0.dp.toPx() else 0.72.dp.toPx())
+                            )
+                        }
+
+                        // 6) Crisp fine rotating holographic Longitude meridian mesh (6 arcs)
+                        val meridianCount = 6
+                        for (i in 0 until meridianCount) {
+                            val phase = angle + i * (PI.toFloat() / meridianCount)
+                            val meridianRx = kotlin.math.abs(cos(phase)) * orbR * 0.96f
+                            if (meridianRx > 2f) {
+                                val edgeBrightness = (0.30f + 0.30f * kotlin.math.abs(sin(phase)))
                                 drawOval(
-                                    color = if (i == 0) AuroraCyan.copy(alpha = 0.22f) else AuroraCoral.copy(alpha = 0.14f),
-                                    topLeft = Offset(cx - meridianRx, cy - orbR * 0.94f),
-                                    size = Size(meridianRx * 2f, orbR * 1.88f),
-                                    style = Stroke(width = 1.dp.toPx())
+                                    color = when (i % 3) {
+                                        0 -> AuroraCyan.copy(alpha = edgeBrightness)
+                                        1 -> Color(0xFFC4B5FD).copy(alpha = edgeBrightness)
+                                        else -> AuroraCoral.copy(alpha = edgeBrightness * 0.9f)
+                                    },
+                                    topLeft = Offset(cx - meridianRx, cy - orbR * 0.96f),
+                                    size = Size(meridianRx * 2f, orbR * 1.92f),
+                                    style = Stroke(width = 0.78.dp.toPx())
                                 )
                             }
                         }
 
-                        // 6) Fresnel iridescent glass rim highlight
+                        // Soft warm amber-gold core glow behind center ₹ amount so gold pops crisply
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    AuroraGold.copy(alpha = 0.32f),
+                                    Color(0xFFF59E0B).copy(alpha = 0.14f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(cx, cy),
+                                radius = orbR * 0.58f
+                            ),
+                            radius = orbR * 0.58f,
+                            center = Offset(cx, cy)
+                        )
+
+                        // Delicate glittering node sparkles & 4-point star flares along the wireframe sphere
+                        val sparkleCount = 16
+                        for (s in 0 until sparkleCount) {
+                            val sTheta = angle + s * ((2f * PI.toFloat()) / sparkleCount)
+                            val sLat = sin(s * 1.9f) * 0.72f
+                            val zDepth = cos(sTheta)
+                            if (zDepth > -0.1f) {
+                                val ringR = kotlin.math.sqrt((1f - sLat * sLat).coerceAtLeast(0f)) * orbR * 0.95f
+                                val sx = cx + sin(sTheta) * ringR
+                                val sy = cy + sLat * orbR * 0.90f
+                                val dotAlpha = ((zDepth + 0.1f) / 1.1f).coerceIn(0f, 1f) * 0.90f
+                                val dotColor = when (s % 3) {
+                                    0 -> Color(0xFFECFEFF)
+                                    1 -> Color(0xFFFCE7F3)
+                                    else -> Color(0xFFFEF3C7)
+                                }
+                                if (s % 4 == 0 && dotAlpha > 0.45f) {
+                                    drawFourPointSparkle(
+                                        center = Offset(sx, sy),
+                                        radius = (4.2f + 2.2f * dotAlpha).dp.toPx(),
+                                        color = dotColor.copy(alpha = dotAlpha)
+                                    )
+                                } else {
+                                    drawCircle(
+                                        color = dotColor.copy(alpha = dotAlpha),
+                                        radius = (1.1f + 0.85f * dotAlpha).dp.toPx(),
+                                        center = Offset(sx, sy)
+                                    )
+                                }
+                            }
+                        }
+
+                        // 7) Luminous iridescent cyan -> violet -> magenta Fresnel rim highlight
                         drawCircle(
                             brush = Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xCCECFEFF),
-                                    AuroraCyan.copy(alpha = 0.65f),
-                                    AuroraViolet.copy(alpha = 0.45f),
-                                    AuroraCoral.copy(alpha = 0.55f)
+                                    Color(0xEEECFEFF),
+                                    AuroraCyan.copy(alpha = 0.90f),
+                                    AuroraViolet.copy(alpha = 0.82f),
+                                    AuroraCoral.copy(alpha = 0.90f)
                                 ),
                                 start = Offset(cx - orbR, cy - orbR),
                                 end = Offset(cx + orbR, cy + orbR)
                             ),
                             radius = orbR,
                             center = Offset(cx, cy),
-                            style = Stroke(width = 1.8.dp.toPx())
+                            style = Stroke(width = 1.65.dp.toPx())
                         )
 
-                        // 7) Glossy specular top-left lens reflection
+                        // 8) Top-left glossy glass dome specular crescent
                         drawOval(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
@@ -354,73 +478,126 @@ fun Today3DSpendHero(
                                     Color.Transparent
                                 )
                             ),
-                            topLeft = Offset(cx - orbR * 0.55f, cy - orbR * 0.78f),
-                            size = Size(orbR * 0.95f, orbR * 0.45f)
+                            topLeft = Offset(cx - orbR * 0.50f, cy - orbR * 0.78f),
+                            size = Size(orbR * 0.86f, orbR * 0.36f)
                         )
 
-                        // 8) Front orbital ring arcs (drawn over the sphere for real 3D occlusion!)
+                        // 9) Front halves of the 3 intersecting glowing orbital rings wrapping around the sphere
                         drawOrbitalRing(
                             center = Offset(cx, cy),
-                            radiusX = orbR * 1.24f,
-                            radiusY = orbR * 0.36f,
-                            rotationDeg = -18f + (sin(angle * 0.5f) * 8f),
-                            color = AuroraCyan.copy(alpha = 0.90f),
-                            strokeWidth = 2.2.dp.toPx(),
-                            frontHalf = true
+                            radiusX = orbR * 1.34f,
+                            radiusY = orbR * 0.35f,
+                            rotationDeg = cyanRingRot,
+                            color = AuroraCyan.copy(alpha = 0.96f),
+                            strokeWidth = 1.75.dp.toPx(),
+                            frontHalf = true,
+                            glowAlpha = 0.42f
+                        )
+                        drawOrbitalRing(
+                            center = Offset(cx, cy),
+                            radiusX = orbR * 1.26f,
+                            radiusY = orbR * 0.38f,
+                            rotationDeg = magentaRingRot,
+                            color = AuroraCoral.copy(alpha = 0.92f),
+                            strokeWidth = 1.55.dp.toPx(),
+                            frontHalf = true,
+                            glowAlpha = 0.38f
+                        )
+                        drawOrbitalRing(
+                            center = Offset(cx, cy),
+                            radiusX = orbR * 1.21f,
+                            radiusY = orbR * 0.30f,
+                            rotationDeg = goldRingRot,
+                            color = Color(0xFFFDE68A).copy(alpha = 0.92f),
+                            strokeWidth = 1.25.dp.toPx(),
+                            frontHalf = true,
+                            glowAlpha = 0.34f
                         )
 
-                        // 9) Orbiting glowing molten-gold satellite particle
-                        val satX = cx + cos(angle) * orbR * 1.22f
-                        val satY = cy + sin(angle) * orbR * 0.34f
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(Color.White, AuroraGold, Color.Transparent),
-                                center = Offset(satX, satY),
-                                radius = 10.dp.toPx()
-                            ),
-                            radius = 10.dp.toPx(),
-                            center = Offset(satX, satY)
+                        // Travelling luminous sparkle nodes along the cyan, magenta, and gold orbital rings
+                        val cyanNode = orbitalRingPoint(
+                            Offset(cx, cy), orbR * 1.34f, orbR * 0.35f, cyanRingRot, angle * 1.15f
                         )
-                        drawCircle(
-                            color = Color.White,
-                            radius = 2.8.dp.toPx(),
-                            center = Offset(satX, satY)
+                        drawFourPointSparkle(cyanNode, 5.8.dp.toPx(), Color(0xFFECFEFF))
+
+                        val magentaNode = orbitalRingPoint(
+                            Offset(cx, cy), orbR * 1.26f, orbR * 0.38f, magentaRingRot, -angle * 0.9f + 2.1f
                         )
+                        drawFourPointSparkle(magentaNode, 5.0.dp.toPx(), Color(0xFFFCE7F3))
+
+                        val goldNode = orbitalRingPoint(
+                            Offset(cx, cy), orbR * 1.21f, orbR * 0.30f, goldRingRot, angle * 0.75f + 4.0f
+                        )
+                        drawFourPointSparkle(goldNode, 4.6.dp.toPx(), Color(0xFFFEF3C7))
                     }
 
-                    // Crisp Today's Total Spend floating in the orb core
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(horizontal = 18.dp)
+                    // 3D Luminous Golden-White Sent Amount rotating smoothly along with the globe
+                    val curveShiftX = sin(faceYawRad) * 18f
+                    val depthStepDir = -sin(faceYawRad).coerceIn(-1f, 1f)
+                    val scaleOnSphere = 0.86f + 0.14f * faceVisibility
+                    val textAlpha = (0.18f + 0.82f * faceVisibility).coerceIn(0f, 1f)
+
+                    Box(
+                        modifier = Modifier.graphicsLayer {
+                            translationY = floatBob * 0.85f
+                            translationX = curveShiftX * density
+                            rotationY = faceYawDeg * 0.80f
+                            rotationX = facePitchDeg * 0.65f
+                            scaleX = scaleOnSphere
+                            scaleY = scaleOnSphere
+                            cameraDistance = 10f * density
+                            alpha = textAlpha
+                        },
+                        contentAlignment = Alignment.Center
                     ) {
+                        // Subtle warm amber 3D backing for crisp contrast over holographic mesh
+                        for (layer in 3 downTo 1) {
+                            val layerColor = when (layer) {
+                                3 -> Color(0xFF451A03).copy(alpha = 0.72f)
+                                2 -> Color(0xFFB45309).copy(alpha = 0.82f)
+                                else -> Color(0xFFF59E0B).copy(alpha = 0.90f)
+                            }
+                            Text(
+                                text = spentDisplayText,
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                fontWeight = FontWeight.Black,
+                                color = layerColor,
+                                fontSize = amountFontSize,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Clip,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.graphicsLayer {
+                                    translationX = layer * (0.45f + depthStepDir * 0.25f) * density
+                                    translationY = layer * 0.45f * density
+                                }
+                            )
+                        }
+
+                        // Front luminous golden-white specular face displaying only the spent amount
                         Text(
-                            text = summary.dateLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Emerald100.copy(alpha = 0.85f),
-                            fontSize = 9.sp,
-                            letterSpacing = 1.4.sp
-                        )
-                        Spacer(modifier = Modifier.height(1.dp))
-                        Text(
-                            text = AnalyticsEngine.formatShortRupees(summary.todayTotal),
-                            style = MaterialTheme.typography.titleLarge.copy(
+                            text = spentDisplayText,
+                            style = MaterialTheme.typography.headlineSmall.copy(
                                 fontFamily = JetBrainsMonoFontFamily,
-                                fontFeatureSettings = "tnum"
+                                fontFeatureSettings = "tnum",
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color(0xFFFFFFFF),
+                                        Color(0xFFFEF3C7),
+                                        AuroraGold
+                                    )
+                                )
                             ),
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
+                            fontSize = amountFontSize,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.testTag("today_spend_orb_value")
-                        )
-                        Text(
-                            text = "${summary.todayCount} ${if (summary.todayCount == 1) "txn" else "txns"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Emerald200,
-                            fontSize = 10.sp
                         )
                     }
                 }
@@ -612,13 +789,14 @@ private fun DrawScope.drawOrbitalRing(
     rotationDeg: Float,
     color: Color,
     strokeWidth: Float,
-    frontHalf: Boolean
+    frontHalf: Boolean,
+    glowAlpha: Float = 0.28f
 ) {
     val rad = rotationDeg * (PI / 180.0).toFloat()
     val cosR = cos(rad)
     val sinR = sin(rad)
     val path = Path()
-    val steps = 40
+    val steps = 44
     val startT = if (frontHalf) 0f else PI.toFloat()
     val endT = if (frontHalf) PI.toFloat() else (2 * PI).toFloat()
 
@@ -631,9 +809,65 @@ private fun DrawScope.drawOrbitalRing(
         if (i == 0) path.moveTo(rx, ry) else path.lineTo(rx, ry)
     }
 
+    // Soft outer neon glow pass
+    drawPath(
+        path = path,
+        color = color.copy(alpha = glowAlpha),
+        style = Stroke(width = strokeWidth * 3.2f)
+    )
+    // Crisp bright inner core stroke
     drawPath(
         path = path,
         color = color,
         style = Stroke(width = strokeWidth)
     )
 }
+
+private fun orbitalRingPoint(
+    center: Offset,
+    radiusX: Float,
+    radiusY: Float,
+    rotationDeg: Float,
+    t: Float
+): Offset {
+    val rad = rotationDeg * (PI / 180.0).toFloat()
+    val cosR = cos(rad)
+    val sinR = sin(rad)
+    val x0 = cos(t) * radiusX
+    val y0 = sin(t) * radiusY
+    return Offset(
+        x = center.x + x0 * cosR - y0 * sinR,
+        y = center.y + x0 * sinR + y0 * cosR
+    )
+}
+
+private fun DrawScope.drawFourPointSparkle(
+    center: Offset,
+    radius: Float,
+    color: Color
+) {
+    val inner = radius * 0.24f
+    val path = Path().apply {
+        moveTo(center.x, center.y - radius)
+        lineTo(center.x + inner, center.y - inner)
+        lineTo(center.x + radius, center.y)
+        lineTo(center.x + inner, center.y + inner)
+        lineTo(center.x, center.y + radius)
+        lineTo(center.x - inner, center.y + inner)
+        lineTo(center.x - radius, center.y)
+        lineTo(center.x - inner, center.y - inner)
+        close()
+    }
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(color.copy(alpha = 0.65f), Color.Transparent),
+            center = center,
+            radius = radius * 1.4f
+        ),
+        radius = radius * 1.4f,
+        center = center
+    )
+    drawPath(path = path, color = color)
+}
+
+
