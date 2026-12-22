@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.OpenInNew
@@ -97,7 +98,7 @@ fun PrivacyPolicyDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 28.dp)
                 .shadow(
-                    elevation = 24.dp,
+                    elevation = 8.dp,
                     shape = cardShape,
                     ambientColor = ObsidianDeep,
                     spotColor = AuroraViolet.copy(alpha = 0.28f)
@@ -118,7 +119,7 @@ fun PrivacyPolicyDialog(
                 .testTag("privacy_policy_dialog"),
             shape = cardShape,
             color = ObsidianGlassModal,
-            tonalElevation = 16.dp
+            tonalElevation = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -232,6 +233,13 @@ fun PrivacyPolicyDialog(
                         body = stringResource(R.string.privacy_policy_section_control_body)
                     )
 
+                    PolicySectionCard(
+                        icon = Icons.Default.Email,
+                        accent = AuroraCyan,
+                        title = stringResource(R.string.privacy_policy_section_help_title),
+                        body = stringResource(R.string.privacy_policy_section_help_body)
+                    )
+
                     Spacer(modifier = Modifier.height(4.dp))
 
                     // Data Control Actions
@@ -251,6 +259,26 @@ fun PrivacyPolicyDialog(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.sms_disclosure_read_full_policy),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Tactile3DOutlinedButton(
+                        onClick = { SmsSyncHelper.openHelpEmail(context) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("privacy_help_email_button"),
+                        accentColor = AuroraCyan
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Email,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.privacy_policy_help_button),
                             fontWeight = FontWeight.Bold
                         )
                     }

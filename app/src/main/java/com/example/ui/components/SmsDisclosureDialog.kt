@@ -81,7 +81,7 @@ fun SmsAutoTrackingDisclosureDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .shadow(
-                    elevation = 24.dp,
+                    elevation = 8.dp,
                     shape = cardShape,
                     ambientColor = ObsidianDeep,
                     spotColor = AuroraCyan.copy(alpha = 0.28f)
@@ -102,7 +102,7 @@ fun SmsAutoTrackingDisclosureDialog(
                 .testTag("sms_disclosure_dialog"),
             shape = cardShape,
             color = ObsidianGlassModal,
-            tonalElevation = 16.dp
+            tonalElevation = 0.dp
         ) {
             Column(
                 modifier = Modifier

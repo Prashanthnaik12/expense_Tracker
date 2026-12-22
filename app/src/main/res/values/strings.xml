@@ -46,4 +46,13 @@
     <string name="privacy_policy_cancel_button">Cancel</string>
     <string name="privacy_policy_revoke_button">Revoke SMS Permission in Settings</string>
     <string name="privacy_policy_close_button">Close</string>
+
+    <!-- Help & Support -->
+    <string name="help_support_email">cchatgptt@gmail.com</string>
+    <string name="menu_help_support_label">Help &amp; Support</string>
+    <string name="help_support_email_subject">Expense Tracker Help &amp; Support</string>
+    <string name="help_support_open_error">No email app found. Contact cchatgptt@gmail.com</string>
+    <string name="privacy_policy_section_help_title">Help &amp; Support</string>
+    <string name="privacy_policy_section_help_body">Need help, feedback, or have questions about the app? Reach us anytime at cchatgptt@gmail.com.</string>
+    <string name="privacy_policy_help_button">Email Help (cchatgptt@gmail.com)</string>
 </resources>

@@ -118,6 +118,7 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.ObsidianDeep
 import com.example.viewmodel.AppTab
 import com.example.viewmodel.ExpenseViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -249,10 +250,13 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
             val hasNotifCapture = SmsSyncHelper.hasNotificationListenerPermission(context)
             if (!hasSms && !hasNotifCapture) {
                 if (!SmsSyncHelper.hasRespondedToSmsDisclosure(context)) {
+                    // Let frame 0 finish SurfaceSyncGroup cleanly before opening a second window.
+                    delay(250L)
                     showSmsDisclosureDialog = true
                 }
             } else if (hasSms && !hasSyncedSmsInSession) {
                 hasSyncedSmsInSession = true
+                delay(400L)
                 viewModel.syncSmsTransactions(context)
             }
         }
@@ -609,7 +613,7 @@ private fun Floating3DTabBar(
                 .height(66.dp)
                 .offset(y = 3.dp)
                 .shadow(
-                    elevation = 16.dp,
+                    elevation = 8.dp,
                     shape = dockShape,
                     ambientColor = Color.Black,
                     spotColor = AuroraCoral.copy(alpha = 0.25f)
@@ -737,7 +741,7 @@ private fun Floating3DTabItem(
                 if (selected) {
                     Modifier
                         .shadow(
-                            elevation = 12.dp,
+                            elevation = 6.dp,
                             shape = RoundedCornerShape(22.dp),
                             ambientColor = Color.Black,
                             spotColor = AuroraCyan.copy(alpha = 0.60f)

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Policy
@@ -347,6 +348,34 @@ fun DateRangeSelectorBar(
                         onClick = {
                             menuExpanded = false
                             SmsSyncHelper.openPrivacyPolicy(context)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(stringResource(R.string.menu_help_support_label), color = MintTextPrimary)
+                                Text(
+                                    text = stringResource(R.string.help_support_email),
+                                    color = AuroraCyan,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Email, contentDescription = null, tint = AuroraCyan, modifier = Modifier.size(20.dp))
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.OpenInNew,
+                                contentDescription = stringResource(R.string.menu_help_support_label),
+                                tint = AuroraCyan,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        modifier = Modifier.testTag("menu_help_support"),
+                        onClick = {
+                            menuExpanded = false
+                            SmsSyncHelper.openHelpEmail(context)
                         }
                     )
                     DropdownMenuItem(

@@ -516,11 +516,14 @@ private fun DayTile3D(
                 scaleY = if (isSelected) 1.02f else scale
                 cameraDistance = 12f * densityValue
             }
-            .shadow(
-                elevation = if (isSelected) 14.dp else 4.dp,
-                shape = tileShape,
-                ambientColor = Color.Black,
-                spotColor = if (isSelected) AuroraCoral.copy(alpha = 0.72f) else Color.Black
+            .then(
+                if (isSelected) Modifier
+                else Modifier.shadow(
+                    elevation = 4.dp,
+                    shape = tileShape,
+                    ambientColor = Color.Black,
+                    spotColor = Color.Black
+                )
             )
             .clip(tileShape)
             .background(baseColor)

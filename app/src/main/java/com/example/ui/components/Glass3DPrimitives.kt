@@ -48,7 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -130,125 +130,90 @@ fun ObsidianBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "obsidian_ambient")
-    val glowPulse by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 6500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glow_pulse"
-    )
-    val drift by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 14000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "orb_drift"
-    )
-
+    // Cached static cyber-glass backdrop avoids full-screen radial gradient & grid redraws every frame.
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(ObsidianBg)
-            .drawBehind {
+            .drawWithCache {
                 val w = size.width
                 val h = size.height
 
-                // Deep midnight navy atmospheric base canvas
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF071124),
-                            Color(0xFF0A1328),
-                            Color(0xFF070E1E),
-                            Color(0xFF050A16)
-                        )
+                val baseBrush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF071124),
+                        Color(0xFF0A1328),
+                        Color(0xFF070E1E),
+                        Color(0xFF050A16)
                     )
                 )
 
-                // Top-left luminous sky-cyan atmospheric glow
-                val orb1Center = Offset(
-                    x = w * 0.14f + sin(drift) * 26f,
-                    y = h * 0.08f + sin(drift * 0.7f) * 16f
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            AuroraCyan.copy(alpha = 0.24f),
-                            Color(0xFF0E7490).copy(alpha = 0.12f),
-                            Color.Transparent
-                        ),
-                        center = orb1Center,
-                        radius = w * 0.74f * glowPulse
+                val orb1Center = Offset(x = w * 0.14f, y = h * 0.08f)
+                val orb1Radius = w * 0.74f
+                val orb1Brush = Brush.radialGradient(
+                    colors = listOf(
+                        AuroraCyan.copy(alpha = 0.24f),
+                        Color(0xFF0E7490).copy(alpha = 0.12f),
+                        Color.Transparent
                     ),
-                    radius = w * 0.74f * glowPulse,
-                    center = orb1Center
+                    center = orb1Center,
+                    radius = orb1Radius
                 )
 
-                // Mid-right vibrant violet & soft pink neon glow
-                val orb2Center = Offset(
-                    x = w * 0.92f - sin(drift * 0.9f) * 22f,
-                    y = h * 0.36f + sin(drift * 1.1f) * 22f
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            AuroraCoral.copy(alpha = 0.22f),
-                            AuroraViolet.copy(alpha = 0.18f),
-                            Color.Transparent
-                        ),
-                        center = orb2Center,
-                        radius = w * 0.68f
+                val orb2Center = Offset(x = w * 0.92f, y = h * 0.36f)
+                val orb2Radius = w * 0.68f
+                val orb2Brush = Brush.radialGradient(
+                    colors = listOf(
+                        AuroraCoral.copy(alpha = 0.22f),
+                        AuroraViolet.copy(alpha = 0.18f),
+                        Color.Transparent
                     ),
-                    radius = w * 0.68f,
-                    center = orb2Center
+                    center = orb2Center,
+                    radius = orb2Radius
                 )
 
-                // Lower-right soft pink & violet cyber glow matching bottom dock
-                val orb3Center = Offset(
-                    x = w * 0.80f + sin(drift * 0.6f) * 24f,
-                    y = h * 0.82f
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            AuroraViolet.copy(alpha = 0.18f),
-                            AuroraCoral.copy(alpha = 0.14f),
-                            Color.Transparent
-                        ),
-                        center = orb3Center,
-                        radius = w * 0.64f * (2f - glowPulse * 0.85f)
+                val orb3Center = Offset(x = w * 0.80f, y = h * 0.82f)
+                val orb3Radius = w * 0.64f
+                val orb3Brush = Brush.radialGradient(
+                    colors = listOf(
+                        AuroraViolet.copy(alpha = 0.18f),
+                        AuroraCoral.copy(alpha = 0.14f),
+                        Color.Transparent
                     ),
-                    radius = w * 0.64f * (2f - glowPulse * 0.85f),
-                    center = orb3Center
+                    center = orb3Center,
+                    radius = orb3Radius
                 )
 
-                // Subtle midnight cyber perspective grid
-                val gridColor = AuroraCyan.copy(alpha = 0.032f)
+                val hGridColor = AuroraCyan.copy(alpha = 0.032f)
+                val vGridColor = AuroraViolet.copy(alpha = 0.028f)
                 val step = 54.dp.toPx()
-                var y = step
-                while (y < h) {
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(0f, y),
-                        end = Offset(w, y),
-                        strokeWidth = 1f
-                    )
-                    y += step
-                }
-                var x = step
-                while (x < w) {
-                    drawLine(
-                        color = AuroraViolet.copy(alpha = 0.028f),
-                        start = Offset(x, 0f),
-                        end = Offset(x, h),
-                        strokeWidth = 1f
-                    )
-                    x += step
+
+                onDrawBehind {
+                    drawRect(brush = baseBrush)
+                    drawCircle(brush = orb1Brush, radius = orb1Radius, center = orb1Center)
+                    drawCircle(brush = orb2Brush, radius = orb2Radius, center = orb2Center)
+                    drawCircle(brush = orb3Brush, radius = orb3Radius, center = orb3Center)
+
+                    var y = step
+                    while (y < h) {
+                        drawLine(
+                            color = hGridColor,
+                            start = Offset(0f, y),
+                            end = Offset(w, y),
+                            strokeWidth = 1f
+                        )
+                        y += step
+                    }
+                    var x = step
+                    while (x < w) {
+                        drawLine(
+                            color = vGridColor,
+                            start = Offset(x, 0f),
+                            end = Offset(x, h),
+                            strokeWidth = 1f
+                        )
+                        x += step
+                    }
                 }
             },
         content = content
@@ -320,13 +285,19 @@ fun Modifier.tilt3DOnPointer(
                 }
             }
         }
-        .graphicsLayer {
-            rotationX = rotX
-            rotationY = rotY
-            scaleX = scale
-            scaleY = scale
-            cameraDistance = 14f * density.density
-        }
+        .then(
+            if (rotX != 0f || rotY != 0f || scale != 1f) {
+                Modifier.graphicsLayer {
+                    rotationX = rotX
+                    rotationY = rotY
+                    scaleX = scale
+                    scaleY = scale
+                    cameraDistance = 14f * density.density
+                }
+            } else {
+                Modifier
+            }
+        )
 }
 
 /**
@@ -374,33 +345,47 @@ fun Glass3DCard(
         )
     } else Modifier
 
+    // Avoid Modifier.shadow() on Outline.Generic shapes (ChamferedTechShape) because HWUI falls back
+    // to expensive software shadow-mask generation during initial frame sync.
+    val shadowMod = if (shape is ChamferedTechShape) {
+        Modifier
+    } else {
+        Modifier.shadow(
+            elevation = animatedElevation.coerceAtMost(8.dp),
+            shape = shape,
+            ambientColor = Color.Black.copy(alpha = 0.7f),
+            spotColor = accentGlow.copy(alpha = 0.4f)
+        )
+    }
+
     Box(
         modifier = modifier
             .tilt3DOnPointer(maxTiltDegrees = 4.2f, pressScale = if (onClick != null) 0.98f else 0.992f, enabled = enableTilt)
             .offset(y = animatedOffsetY)
-            .drawBehind {
-                // Soft ambient outer emerald glow beneath card for physical Z-lift
-                if (glowIntensity > 0f) {
-                    drawRoundRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                accentGlow.copy(alpha = glowIntensity),
-                                Color.Transparent
-                            ),
-                            center = Offset(size.width * 0.5f, size.height * 0.55f),
-                            radius = size.maxDimension * 0.72f
+            .drawWithCache {
+                val glowRadius = size.maxDimension * 0.72f
+                val glowCorner = CornerRadius(24.dp.toPx(), 24.dp.toPx())
+                val glowBrush = if (glowIntensity > 0f) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            accentGlow.copy(alpha = glowIntensity),
+                            Color.Transparent
                         ),
-                        cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
-                        size = size
+                        center = Offset(size.width * 0.5f, size.height * 0.55f),
+                        radius = glowRadius.coerceAtLeast(1f)
                     )
+                } else null
+                onDrawBehind {
+                    if (glowBrush != null) {
+                        drawRoundRect(
+                            brush = glowBrush,
+                            cornerRadius = glowCorner,
+                            size = size
+                        )
+                    }
                 }
             }
-            .shadow(
-                elevation = animatedElevation,
-                shape = shape,
-                ambientColor = Color.Black.copy(alpha = 0.75f),
-                spotColor = accentGlow.copy(alpha = 0.45f)
-            )
+            .then(shadowMod)
             .clip(shape)
             .background(
                 brush = Brush.linearGradient(
@@ -413,20 +398,16 @@ fun Glass3DCard(
                     end = Offset(600f, 900f)
                 )
             )
-            .drawWithContent {
-                drawContent()
-                // Subtle diagonal cyber-glass neon reflection
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            AuroraCyan.copy(alpha = 0.075f),
-                            AuroraViolet.copy(alpha = 0.045f),
-                            AuroraCoral.copy(alpha = 0.025f),
-                            Color.Transparent
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(size.width * 0.70f, size.height * 0.55f)
-                    )
+            .drawWithCache {
+                val reflectionBrush = Brush.linearGradient(
+                    colors = listOf(
+                        AuroraCyan.copy(alpha = 0.075f),
+                        AuroraViolet.copy(alpha = 0.045f),
+                        AuroraCoral.copy(alpha = 0.025f),
+                        Color.Transparent
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width * 0.70f, size.height * 0.55f)
                 )
 
                 val inset = 1.2.dp.toPx()
@@ -467,37 +448,32 @@ fun Glass3DCard(
                     topLeft to bottomRight
                 }
 
-                // Glowing sky-cyan top-left chamfered/angled tech neon edge lighting
-                drawPath(
-                    path = tlPath,
-                    color = AuroraCyan.copy(alpha = 0.28f),
-                    style = Stroke(width = 6.5.dp.toPx())
+                val tlGlowStroke = Stroke(width = 6.5.dp.toPx())
+                val tlEdgeStroke = Stroke(width = 2.6.dp.toPx())
+                val tlEdgeBrush = Brush.linearGradient(
+                    colors = listOf(Color(0xFFECFEFF), AuroraCyan, AuroraCyan.copy(alpha = 0.32f)),
+                    start = Offset(0f, 0f),
+                    end = Offset(bracketLenX, bracketLenY)
                 )
-                drawPath(
-                    path = tlPath,
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color(0xFFECFEFF), AuroraCyan, AuroraCyan.copy(alpha = 0.32f)),
-                        start = Offset(0f, 0f),
-                        end = Offset(bracketLenX, bracketLenY)
-                    ),
-                    style = Stroke(width = 2.6.dp.toPx())
-                )
+                val tlGlowColor = AuroraCyan.copy(alpha = 0.28f)
 
-                // Glowing soft pink/magenta bottom-right chamfered/angled tech neon edge lighting
-                drawPath(
-                    path = brPath,
-                    color = AuroraCoral.copy(alpha = 0.26f),
-                    style = Stroke(width = 6.0.dp.toPx())
+                val brGlowStroke = Stroke(width = 6.0.dp.toPx())
+                val brEdgeStroke = Stroke(width = 2.4.dp.toPx())
+                val brEdgeBrush = Brush.linearGradient(
+                    colors = listOf(AuroraViolet.copy(alpha = 0.45f), AuroraCoral, Color(0xFFFCE7F3)),
+                    start = Offset(size.width - brLenX, size.height),
+                    end = Offset(size.width, size.height - brLenY)
                 )
-                drawPath(
-                    path = brPath,
-                    brush = Brush.linearGradient(
-                        colors = listOf(AuroraViolet.copy(alpha = 0.45f), AuroraCoral, Color(0xFFFCE7F3)),
-                        start = Offset(size.width - brLenX, size.height),
-                        end = Offset(size.width, size.height - brLenY)
-                    ),
-                    style = Stroke(width = 2.4.dp.toPx())
-                )
+                val brGlowColor = AuroraCoral.copy(alpha = 0.26f)
+
+                onDrawWithContent {
+                    drawContent()
+                    drawRect(brush = reflectionBrush)
+                    drawPath(path = tlPath, color = tlGlowColor, style = tlGlowStroke)
+                    drawPath(path = tlPath, brush = tlEdgeBrush, style = tlEdgeStroke)
+                    drawPath(path = brPath, color = brGlowColor, style = brGlowStroke)
+                    drawPath(path = brPath, brush = brEdgeBrush, style = brEdgeStroke)
+                }
             }
             .border(
                 border = BorderStroke(
@@ -735,29 +711,37 @@ fun Tactile3DFab(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            }
-            .drawBehind {
-                // Soft cyan + violet + magenta halo orb glow matching attached theme
-                drawCircle(
-                    brush = Brush.radialGradient(
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        // Cached pulsing halo scaled on GPU without reallocating radial gradient brushes per frame
+        Box(
+            modifier = Modifier
+                .size(68.dp)
+                .graphicsLayer {
+                    scaleX = glowPulse
+                    scaleY = glowPulse
+                }
+                .drawWithCache {
+                    val haloBrush = Brush.radialGradient(
                         colors = listOf(
                             AuroraCyan.copy(alpha = 0.62f),
                             AuroraViolet.copy(alpha = 0.34f),
                             AuroraCoral.copy(alpha = 0.18f),
                             Color.Transparent
                         )
-                    ),
-                    radius = size.minDimension * 0.86f * glowPulse
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) {
+                    )
+                    onDrawBehind {
+                        drawCircle(brush = haloBrush, radius = size.minDimension * 0.65f)
+                    }
+                }
+        )
         // 3D extruded base wall
         Box(
             modifier = Modifier
                 .size(58.dp)
                 .offset(y = 3.5.dp)
-                .shadow(18.dp, CircleShape, ambientColor = Color.Black, spotColor = AuroraCoral)
+                .shadow(8.dp, CircleShape, ambientColor = Color.Black, spotColor = AuroraCoral)
                 .clip(CircleShape)
                 .background(
                     Brush.linearGradient(

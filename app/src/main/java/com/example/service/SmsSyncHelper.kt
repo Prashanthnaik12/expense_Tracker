@@ -263,6 +263,34 @@ object SmsSyncHelper {
         }
     }
 
+    const val HELP_EMAIL = "cchatgptt@gmail.com"
+
+    /**
+     * Opens the user's email app pre-addressed to the Help & Support inbox.
+     * Falls back to a Toast displaying the email address if no email client is installed.
+     */
+    fun openHelpEmail(context: Context): Boolean {
+        return try {
+            val subject = context.getString(com.example.R.string.help_support_email_subject)
+            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("mailto:$HELP_EMAIL")
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(HELP_EMAIL))
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to open email client for Help & Support", e)
+            android.widget.Toast.makeText(
+                context,
+                context.getString(com.example.R.string.help_support_open_error),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            false
+        }
+    }
+
     /**
      * Checks whether the user has enabled Notification Access for automatic UPI notification capture.
      */
