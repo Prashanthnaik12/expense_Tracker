@@ -1,0 +1,80 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+
+    <!-- Top isometric prism face (Neon Turquoise -> Electric Violet shimmer) -->
+    <path android:pathData="M20,3 L35,11.5 L20,20 L5,11.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="6"
+                android:startY="4"
+                android:endX="34"
+                android:endY="18"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF00F5D4" />
+                <item android:offset="0.52" android:color="#FFA855F7" />
+                <item android:offset="1.0" android:color="#FFFF5E7E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Left isometric wall (Midnight Velvet Indigo) -->
+    <path android:pathData="M5,11.5 L20,20 L20,36.5 L5,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="5"
+                android:startY="12"
+                android:endX="20"
+                android:endY="36"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF2E1A61" />
+                <item android:offset="1.0" android:color="#FF0C071E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right isometric wall (Iridescent Cyan-Indigo facet) -->
+    <path android:pathData="M35,11.5 L20,20 L20,36.5 L35,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="20"
+                android:startY="18"
+                android:endX="35"
+                android:endY="34"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF00B8A9" />
+                <item android:offset="0.58" android:color="#FF5B21B6" />
+                <item android:offset="1.0" android:color="#FF140E2D" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Iridescent specular bevel edges -->
+    <path
+        android:pathData="M5,11.5 L20,3 L35,11.5 L20,20 Z"
+        android:strokeWidth="0.95"
+        android:strokeColor="#CCFFFFFF" />
+    <path
+        android:pathData="M20,20 L20,36.5"
+        android:strokeWidth="0.95"
+        android:strokeColor="#CC00F5D4" />
+
+    <!-- Recessed velvet dial plate -->
+    <path
+        android:pathData="M20,10.5 A6.2,6.2 0 1,0 20,22.9 A6.2,6.2 0 1,0 20,10.5 Z"
+        android:fillColor="#EB0B061D"
+        android:strokeWidth="1.25"
+        android:strokeColor="#FF00F5D4" />
+
+    <!-- Radiant Molten Gold Rupee (₹) glyph -->
+    <path
+        android:pathData="M17.2,13.6 L23.0,13.6 M17.2,15.8 L22.6,15.8 M17.4,13.6 C20.4,13.6 21.1,15.1 20.5,16.5 C20.0,17.6 18.8,17.9 17.4,17.9 L21.7,21.0"
+        android:fillColor="@android:color/transparent"
+        android:strokeWidth="1.55"
+        android:strokeColor="#FFFBBF24"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,379 @@
+package com.example.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.engine.AnalyticsEngine
+import com.example.model.DateRange
+import com.example.service.SmsSyncHelper
+import com.example.ui.theme.AuroraCoral
+import com.example.ui.theme.AuroraCyan
+import com.example.ui.theme.AuroraViolet
+import com.example.ui.theme.BevelBorderMint
+import com.example.ui.theme.BevelTopHighlight
+import com.example.ui.theme.Emerald100
+import com.example.ui.theme.Emerald300
+import com.example.ui.theme.Emerald400
+import com.example.ui.theme.Emerald500
+import com.example.ui.theme.Emerald900
+import com.example.ui.theme.MintTextPrimary
+import com.example.ui.theme.MintTextSecondary
+import com.example.ui.theme.ObsidianGlass
+import com.example.ui.theme.ObsidianGlassModal
+import com.example.ui.theme.SpecularWhite
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+@Composable
+fun DateRangeSelectorBar(
+    currentRange: DateRange,
+    onOpenDatePicker: () -> Unit,
+    onOpenExport: () -> Unit = {},
+    onExportCsv: () -> Unit = {},
+    onExportReport: () -> Unit = {},
+    onResetSampleData: () -> Unit = {},
+    onAddExamples: () -> Unit = onResetSampleData,
+    onClearAllData: () -> Unit = {},
+    onSyncSms: () -> Unit = {},
+    isLiveToday: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    val formatter = remember { DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()) }
+    val zoneId = remember { AnalyticsEngine.defaultZoneId }
+    val startLocalDate = remember(currentRange.startDate) {
+        AnalyticsEngine.toLocalDate(currentRange.startDate, zoneId)
+    }
+    val endLocalDate = remember(currentRange.endDate) {
+        AnalyticsEngine.toLocalDate(currentRange.endDate, zoneId)
+    }
+
+    val dateRangeText = remember(startLocalDate, endLocalDate) {
+        if (startLocalDate == endLocalDate) {
+            startLocalDate.format(formatter)
+        } else {
+            "${startLocalDate.format(formatter)} → ${endLocalDate.format(formatter)}"
+        }
+    }
+
+    val barShape = RoundedCornerShape(22.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        // Executive Top Vault Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 12.dp,
+                    shape = barShape,
+                    ambientColor = Color.Black,
+                    spotColor = Emerald500.copy(alpha = 0.25f)
+                )
+                .clip(barShape)
+                .background(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color(0xD91E1542),
+                            ObsidianGlass
+                        )
+                    )
+                )
+                .border(
+                    border = BorderStroke(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(
+                                AuroraCyan.copy(alpha = 0.55f),
+                                AuroraViolet.copy(alpha = 0.42f),
+                                AuroraCoral.copy(alpha = 0.30f)
+                            )
+                        )
+                    ),
+                    shape = barShape
+                )
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            // Minimal bespoke 3D isometric Vault + Rupee (₹) emblem
+            ObsidianVaultLogo(size = 38.dp)
+
+            // Range Pill Button
+            val pillShape = RoundedCornerShape(16.dp)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clip(pillShape)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                Emerald500.copy(alpha = 0.26f),
+                                Emerald900.copy(alpha = 0.55f)
+                            )
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Emerald300.copy(alpha = 0.45f), Emerald500.copy(alpha = 0.16f))
+                        ),
+                        shape = pillShape
+                    )
+                    .clickable { onOpenDatePicker() }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .testTag("date_range_picker_pill"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CalendarMonth,
+                    contentDescription = "Select Date Range",
+                    modifier = Modifier.size(18.dp),
+                    tint = Emerald300
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = currentRange.preset.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Emerald300,
+                            fontSize = 11.sp
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "(${currentRange.durationDays} ${if (currentRange.durationDays == 1) "day" else "days"})",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Emerald100.copy(alpha = 0.7f),
+                            fontSize = 10.sp
+                        )
+                    }
+                    Text(
+                        text = dateRangeText,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MintTextPrimary,
+                        maxLines = 1
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = "Expand date range",
+                    modifier = Modifier.size(20.dp),
+                    tint = Emerald200Color()
+                )
+            }
+
+            // Elevated Export Pill
+            val exportShape = RoundedCornerShape(14.dp)
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(exportShape)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            listOf(Color(0xFF23184A), Color(0xFF140E2F))
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            listOf(AuroraCyan.copy(alpha = 0.55f), AuroraViolet.copy(alpha = 0.42f))
+                        ),
+                        shape = exportShape
+                    )
+                    .clickable { onOpenExport() }
+                    .padding(horizontal = 10.dp)
+                    .testTag("direct_export_button"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Download,
+                    contentDescription = "Export Data",
+                    tint = Emerald300,
+                    modifier = Modifier.size(17.dp)
+                )
+                Text(
+                    text = "Export",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Emerald300,
+                    fontSize = 12.sp
+                )
+            }
+
+            // Action Menu
+            Box {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier.testTag("more_options_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "More Options",
+                        tint = MintTextSecondary
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                    modifier = Modifier
+                        .background(ObsidianGlassModal)
+                        .border(1.dp, BevelBorderMint, RoundedCornerShape(12.dp))
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Export & Backup Options", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Download, contentDescription = null, tint = Emerald400, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onOpenExport()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Scan / Sync SMS Messages", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Sync, contentDescription = null, tint = Emerald400, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onSyncSms()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("App Permissions & Settings", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Security, contentDescription = null, tint = Emerald400, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            SmsSyncHelper.openAppSettings(context)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Add Examples (Demo Data)", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Emerald400, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onAddExamples()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Clear All (Start Fresh for 1st UPI)", color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = {
+                            Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onClearAllData()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Export CSV File", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Download, contentDescription = null, tint = MintTextSecondary, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onExportCsv()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Share Summary Report", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Share, contentDescription = null, tint = MintTextSecondary, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onExportReport()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Reset Sample Data", color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Refresh, contentDescription = null, tint = MintTextSecondary, modifier = Modifier.size(20.dp))
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onResetSampleData()
+                        }
+                    )
+                }
+            }
+        }
+
+        // Sleek top status indicator: "DAILY LOG • 12:00 AM – 11:59 PM • ACTIVE" with pulsing neon-cyan dot
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            ActiveLogStatusPill(
+                isLiveToday = isLiveToday,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun Emerald200Color() = Emerald100.copy(alpha = 0.85f)

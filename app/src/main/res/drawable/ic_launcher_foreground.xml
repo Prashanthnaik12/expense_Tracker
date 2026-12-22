@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered within 66dp safe zone (21dp to 87dp) -->
+    <!-- Card / Wallet Container Base -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M30,32 C26.69,32 24,34.69 24,38 L24,70 C24,73.31 26.69,76 30,76 L78,76 C81.31,76 84,73.31 84,70 L84,38 C84,34.69 81.31,32 78,32 Z" />
+    <!-- Bar Chart Analytics Graphic Inside -->
+    <path
+        android:fillColor="#047857"
+        android:pathData="M30,70 L78,70 C79.66,70 81,68.66 81,67 L81,58 L27,58 L27,67 C27,68.66 28.34,70 30,70 Z" />
+    <!-- Rising Analytics Bars -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M31,66 L37,66 L37,50 L31,50 Z M41,66 L47,66 L47,44 L41,44 Z M51,66 L57,66 L57,38 L51,38 Z" />
+    <!-- Rupee / Currency Badge Circle -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M69,49 C74.52,49 79,44.52 79,39 C79,33.48 74.52,29 69,29 C63.48,29 59,33.48 59,39 C59,44.52 63.48,49 69,49 Z" />
+    <!-- White Rupee Sign ₹ -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M66,33 L73,33 L73,34.5 L66,34.5 Z M66,36 L73,36 L73,37.5 L69,37.5 C71.5,38 72,40 71.5,41.5 L73.5,45 L71.5,45 L69.8,42 C68.8,42 68,41.8 68,40.5 L66,40.5 L66,39 L68.2,39 C68.5,38.2 68.5,37.5 67.5,37.5 L66,37.5 Z" />
+</vector>

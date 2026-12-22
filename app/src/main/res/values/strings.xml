@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Expense Tracker</string>
+    <string name="sms_restricted_dialog_title">Unlock Restricted Permission</string>
+    <string name="sms_restricted_dialog_subtitle">Android blocks SMS &amp; Notification permissions for apps downloaded outside Play Store. Unlock it once in Settings:</string>
+    <string name="sms_restricted_step_1">1. Tap "Open App Info" → Permissions → SMS (if it says "App was denied access", tap Close &amp; Back ← to App Info).</string>
+    <string name="sms_restricted_step_2">2. On App Info, tap top-right menu (⋮) → "Allow restricted settings" → enter PIN/Fingerprint.</string>
+    <string name="sms_restricted_step_3">3. Tap Permissions → SMS → Allow (both Read &amp; Receive), then return here.</string>
+    <string name="sms_restricted_open_app_info">Open App Info</string>
+    <string name="sms_restricted_try_again">Try Again</string>
+    <string name="sms_restricted_not_now">Not Now</string>
+    <string name="sms_restricted_use_notification_capture">Or Enable UPI Notification Auto-Capture</string>
+    <string name="battery_unrestricted_button_label">Allow Unrestricted Background Battery</string>
+    <string name="notification_listener_label">Auto-Track UPI Payments</string>
+</resources>

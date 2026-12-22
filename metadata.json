@@ -1,0 +1,6 @@
+{
+  "name": "Expense Tracker",
+  "description": "Personal expense tracker with a custom date-range analytics engine, comparison metrics, charts, and natural language search.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
