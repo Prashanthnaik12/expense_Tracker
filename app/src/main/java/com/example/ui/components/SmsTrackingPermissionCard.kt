@@ -68,6 +68,7 @@ fun SmsTrackingPermissionCard(
     var hasPermission by remember { mutableStateOf(SmsSyncHelper.hasSmsPermission(context)) }
     var hasNotifListener by remember { mutableStateOf(SmsSyncHelper.hasNotificationListenerPermission(context)) }
     var isBatteryUnrestricted by remember { mutableStateOf(SmsSyncHelper.isIgnoringBatteryOptimizations(context)) }
+    var showDisclosureDialog by rememberSaveable { mutableStateOf(false) }
     var showRestrictedDialog by rememberSaveable { mutableStateOf(false) }
     var canRetryPrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -213,7 +214,11 @@ fun SmsTrackingPermissionCard(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Tactile3DButton(
                         onClick = {
-                            permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+                            if (SmsSyncHelper.hasAcceptedSmsDisclosure(context)) {
+                                permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+                            } else {
+                                showDisclosureDialog = true
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -341,6 +346,20 @@ fun SmsTrackingPermissionCard(
                 }
             }
         }
+    }
+
+    if (showDisclosureDialog) {
+        SmsAutoTrackingDisclosureDialog(
+            onContinueAndAllow = {
+                SmsSyncHelper.setSmsDisclosureChoice(context, accepted = true)
+                showDisclosureDialog = false
+                permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+            },
+            onSkipManual = {
+                SmsSyncHelper.setSmsDisclosureChoice(context, accepted = false)
+                showDisclosureDialog = false
+            }
+        )
     }
 
     if (showRestrictedDialog) {

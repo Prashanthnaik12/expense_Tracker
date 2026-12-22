@@ -8,6 +8,7 @@ import com.example.model.PaymentMethod
 import com.example.model.PresetRange
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -251,6 +252,48 @@ class AnalyticsEngineTest {
         val pastEnd = AnalyticsEngine.toEndOfDay(pastDay, testZoneId)
         assertTrue(pastTs in pastStart..pastEnd)
         assertEquals(pastDay, AnalyticsEngine.toLocalDate(pastTs, testZoneId))
+    }
+
+    @Test
+    fun testCreditsExcludedFromAllExpenseMetricsAndComparisons() {
+        val day1 = LocalDate.of(2026, Month.AUGUST, 10)
+        val day2 = LocalDate.of(2026, Month.AUGUST, 11)
+        val range = DateRange(
+            AnalyticsEngine.toStartOfDay(day1, testZoneId),
+            AnalyticsEngine.toEndOfDay(day2, testZoneId),
+            PresetRange.CUSTOM
+        )
+        val d1Ts = day1.atTime(10, 0).atZone(testZoneId).toInstant().toEpochMilli()
+        val d2Ts = day2.atTime(15, 0).atZone(testZoneId).toInstant().toEpochMilli()
+
+        val mixed = listOf(
+            TransactionItem("d1", 400.0, "INR", d1Ts, "Swiggy", TransactionCategory.Food, PaymentMethod.UPI, type = TransactionType.DEBIT),
+            TransactionItem("c1", 50000.0, "INR", d1Ts + 1000, "Salary", TransactionCategory.Other, PaymentMethod.UPI, type = TransactionType.CREDIT),
+            TransactionItem("c2", 1200.0, "INR", d2Ts, "Amazon Refund", TransactionCategory.Other, PaymentMethod.UPI, type = TransactionType.CREDIT)
+        )
+
+        val metrics = AnalyticsEngine.computePeriodSummary(mixed, range, d2Ts, testZoneId)
+        assertEquals(400.0, metrics.totalSpent, 0.001)
+        assertEquals(1, metrics.transactionCount)
+        assertEquals(200.0, metrics.averagePerDay, 0.001)
+        assertEquals(400.0 / 11.0, metrics.burnRate?.dailyBurnRate ?: 0.0, 0.001)
+        assertEquals(1, metrics.zeroSpendDaysCount) // day2 has only credit -> zero spend day
+        assertEquals(1, metrics.merchantBreakdown.size)
+        assertEquals("Swiggy", metrics.merchantBreakdown.first().name)
+        assertEquals(1, metrics.categoryBreakdown.size)
+
+        val prevCreditOnly = listOf(
+            TransactionItem("pc1", 9999.0, "INR", d1Ts - 86400_000L, "Cashback", TransactionCategory.Other, PaymentMethod.UPI, type = TransactionType.CREDIT)
+        )
+        val comparison = AnalyticsEngine.computeComparisonMetrics(
+            currentTotal = metrics.totalSpent,
+            previousTransactions = prevCreditOnly,
+            durationDays = 2,
+            prevStartDate = d1Ts - 172800_000L,
+            prevEndDate = d1Ts - 1L
+        )
+        assertEquals(0.0, comparison.previousTotal, 0.001)
+        assertFalse(comparison.hasSufficientData)
     }
 }
 

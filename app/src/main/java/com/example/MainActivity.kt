@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Storefront
@@ -64,7 +65,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,6 +87,7 @@ import com.example.data.local.AppDatabase
 import com.example.data.local.DailyArchiveManager
 import com.example.data.repository.ExpenseRepository
 import com.example.engine.AnalyticsEngine
+import com.example.model.TransactionType
 import com.example.service.SmsSyncHelper
 import com.example.ui.components.AddEditTransactionSheet
 import com.example.ui.components.DateRangeBottomSheet
@@ -91,11 +95,15 @@ import com.example.ui.components.DateRangeSelectorBar
 import com.example.ui.components.DayCarousel3D
 import com.example.ui.components.ExportBottomSheet
 import com.example.ui.components.ObsidianBackdrop
+import com.example.ui.components.PrivacyPolicyDialog
+import com.example.ui.components.SmsAutoTrackingDisclosureDialog
 import com.example.ui.components.SmsRestrictedSettingsDialog
 import com.example.ui.components.Tactile3DFab
 import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.MerchantsScreen
+import com.example.ui.screens.ReceivedMoneyScreen
 import com.example.ui.screens.TransactionsScreen
+import com.example.ui.theme.AuroraGold
 import com.example.ui.theme.BevelBorderMint
 import com.example.ui.theme.BevelTopHighlight
 import com.example.ui.theme.Emerald300
@@ -187,11 +195,20 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
     val selectedDay by viewModel.selectedDay.collectAsStateWithLifecycle()
     val archivedDaySummaries by viewModel.archivedDaySummaries.collectAsStateWithLifecycle()
     val selectedDayTransactions by viewModel.selectedDayTransactions.collectAsStateWithLifecycle()
+    val allExpenses by viewModel.allExpenses.collectAsStateWithLifecycle()
+    val selectedDayReceived by viewModel.selectedDayReceivedTransactions.collectAsStateWithLifecycle()
+    val filteredReceived by viewModel.filteredReceivedTransactions.collectAsStateWithLifecycle()
+    val receivedSelectedDayTotal by viewModel.receivedSelectedDayTotal.collectAsStateWithLifecycle()
+    val receivedPeriodTotal by viewModel.receivedPeriodTotal.collectAsStateWithLifecycle()
+    val receivedLast7Days by viewModel.receivedLast7Days.collectAsStateWithLifecycle()
+    val receivedSubtypeFilter by viewModel.receivedSubtypeFilter.collectAsStateWithLifecycle()
 
     val datePickerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val exportSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val addTransactionSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    var showSmsDisclosureDialog by rememberSaveable { mutableStateOf(false) }
+    var showPrivacyPolicyDialog by rememberSaveable { mutableStateOf(false) }
     var showRestrictedSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var canRetrySmsPrompt by rememberSaveable { mutableStateOf(false) }
     var hasRequestedInitialPermissions by rememberSaveable { mutableStateOf(false) }
@@ -215,8 +232,10 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
         if (SmsSyncHelper.hasSmsPermission(context)) {
             hasSyncedSmsInSession = true
             viewModel.syncSmsTransactions(context)
-        } else {
+        } else if (SmsSyncHelper.hasAcceptedSmsDisclosure(context)) {
             permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+        } else {
+            showSmsDisclosureDialog = true
         }
     }
 
@@ -226,15 +245,12 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
             val hasSms = SmsSyncHelper.hasSmsPermission(context)
             val hasNotifCapture = SmsSyncHelper.hasNotificationListenerPermission(context)
             if (!hasSms && !hasNotifCapture) {
-                permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
-            } else if (hasSms) {
-                if (!SmsSyncHelper.hasAllRequiredPermissions(context)) {
-                    permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+                if (!SmsSyncHelper.hasRespondedToSmsDisclosure(context)) {
+                    showSmsDisclosureDialog = true
                 }
-                if (!hasSyncedSmsInSession) {
-                    hasSyncedSmsInSession = true
-                    viewModel.syncSmsTransactions(context)
-                }
+            } else if (hasSms && !hasSyncedSmsInSession) {
+                hasSyncedSmsInSession = true
+                viewModel.syncSmsTransactions(context)
             }
         }
     }
@@ -298,6 +314,7 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                     DateRangeSelectorBar(
                         currentRange = filterState.range,
                         isLiveToday = selectedDay == currentDay,
+                        periodTotal = periodMetrics.totalSpent,
                         onOpenDatePicker = { viewModel.openDatePicker(true) },
                         onOpenExport = { viewModel.openExportSheet(true) },
                         onExportCsv = { viewModel.exportCsv(context) },
@@ -305,7 +322,8 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                         onResetSampleData = { viewModel.resetToSampleData() },
                         onAddExamples = { viewModel.addExampleTransactions() },
                         onClearAllData = { viewModel.clearAllData() },
-                        onSyncSms = triggerSmsSyncOrPrompt
+                        onSyncSms = triggerSmsSyncOrPrompt,
+                        onOpenPrivacyPolicy = { showPrivacyPolicyDialog = true }
                     )
                     DayCarousel3D(
                         currentDay = currentDay,
@@ -314,7 +332,18 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                         onSelectDay = { viewModel.selectDay(it) },
                         onPreviousDay = { viewModel.goToPreviousDay() },
                         onNextDay = { viewModel.goToNextDay() },
-                        onExportCsv = { viewModel.exportDailyLedgerCsv(context, selectedDay, selectedDayTransactions) },
+                        onExportCsv = {
+                            if (currentTab == AppTab.RECEIVED) {
+                                viewModel.exportDailyLedgerCsv(
+                                    context,
+                                    selectedDay,
+                                    selectedDayReceived,
+                                    isCreditLedger = true
+                                )
+                            } else {
+                                viewModel.exportDailyLedgerCsv(context, selectedDay, selectedDayTransactions)
+                            }
+                        },
                         onJumpToToday = { viewModel.jumpToToday() },
                         onOpenCalendar = { viewModel.openDatePicker(true) }
                     )
@@ -335,7 +364,7 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Add Expense",
+                        contentDescription = if (currentTab == AppTab.RECEIVED) "Add Received Money" else "Add Expense",
                         modifier = Modifier.size(26.dp),
                         tint = ObsidianDeep
                     )
@@ -403,6 +432,32 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                             isSyncingSms = isSyncingSms
                         )
                     }
+                    AppTab.RECEIVED -> {
+                        ReceivedMoneyScreen(
+                            selectedDay = selectedDay,
+                            currentDay = currentDay,
+                            range = filterState.range,
+                            selectedDayReceived = selectedDayReceived,
+                            filteredReceived = filteredReceived,
+                            selectedDayTotal = receivedSelectedDayTotal,
+                            periodReceivedTotal = receivedPeriodTotal,
+                            periodSpentTotal = periodMetrics.totalSpent,
+                            last7Days = receivedLast7Days,
+                            activeSubtypeFilter = receivedSubtypeFilter,
+                            isSyncingSms = isSyncingSms,
+                            onSubtypeSelected = { viewModel.setReceivedSubtypeFilter(it) },
+                            onAddReceivedClick = { viewModel.openAddSheet(true) },
+                            onSyncSms = triggerSmsSyncOrPrompt,
+                            onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
+                            onTransactionDelete = { id -> viewModel.deleteTransaction(id) },
+                            onExportDayCsv = { date, txs ->
+                                viewModel.exportDailyLedgerCsv(context, date, txs, isCreditLedger = true)
+                            },
+                            onExportPeriodCsv = { txs, label ->
+                                viewModel.exportReceivedCsv(context, txs, label)
+                            }
+                        )
+                    }
                     AppTab.MERCHANTS -> {
                         MerchantsScreen(
                             merchants = periodMetrics.merchantBreakdown,
@@ -431,16 +486,15 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
         )
     }
 
-    // Export & Backup Bottom Sheet
+    // Export & Backup Bottom Sheet (expense totals strictly DEBIT-only)
     if (isExportSheetOpen) {
-        val allTxs by viewModel.allTransactions.collectAsStateWithLifecycle()
         ExportBottomSheet(
             sheetState = exportSheetState,
             currentRange = filterState.range,
             filteredTransactionsCount = filteredTransactions.size,
             filteredTotalSpent = filteredTransactions.sumOf { it.amount },
-            allTransactionsCount = allTxs.size,
-            allTotalSpent = allTxs.sumOf { it.amount },
+            allTransactionsCount = allExpenses.size,
+            allTotalSpent = allExpenses.sumOf { it.amount },
             selectedDay = selectedDay,
             selectedDayCount = selectedDayTransactions.size,
             selectedDayTotal = selectedDayTransactions.sumOf { it.amount },
@@ -451,18 +505,24 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
         )
     }
 
-    // Add / Edit Transaction Sheet
+    // Add / Edit Transaction Sheet (pre-selects Received when on Received tab)
     if (isAddSheetOpen) {
         val editingItem = editingTransaction
         val isFrozenEdit = editingItem != null &&
             AnalyticsEngine.toLocalDate(editingItem.timestamp).isBefore(currentDay)
+        val defaultSheetType = if (currentTab == AppTab.RECEIVED) {
+            TransactionType.CREDIT
+        } else {
+            TransactionType.DEBIT
+        }
         AddEditTransactionSheet(
             sheetState = addTransactionSheetState,
             initialItem = editingItem,
+            initialType = defaultSheetType,
             defaultTimestamp = AnalyticsEngine.defaultTimestampForDate(currentDay),
             isFrozenArchive = isFrozenEdit,
             onDismiss = { viewModel.openAddSheet(false) },
-            onSave = { id, amount, merchant, category, paymentMethod, timestamp, notes, isRecurring ->
+            onSave = { id, amount, merchant, category, paymentMethod, timestamp, notes, isRecurring, type ->
                 viewModel.saveTransaction(
                     id = id,
                     amount = amount,
@@ -471,9 +531,35 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                     paymentMethod = paymentMethod,
                     timestamp = timestamp,
                     notes = notes,
-                    isRecurring = isRecurring
+                    isRecurring = isRecurring,
+                    type = type
                 )
             }
+        )
+    }
+
+    // Prominent In-App SMS Auto-Tracking Disclosure (required before system SMS prompt)
+    if (showSmsDisclosureDialog) {
+        SmsAutoTrackingDisclosureDialog(
+            onContinueAndAllow = {
+                SmsSyncHelper.setSmsDisclosureChoice(context, accepted = true)
+                showSmsDisclosureDialog = false
+                permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+            },
+            onSkipManual = {
+                SmsSyncHelper.setSmsDisclosureChoice(context, accepted = false)
+                showSmsDisclosureDialog = false
+            }
+        )
+    }
+
+    // Built-in Privacy Policy Screen
+    if (showPrivacyPolicyDialog) {
+        PrivacyPolicyDialog(
+            onDismiss = { showPrivacyPolicyDialog = false },
+            onExportData = { viewModel.openExportSheet(true) },
+            onDeleteAllData = { viewModel.clearAllData() },
+            onOpenAppSettings = { SmsSyncHelper.openAppSettings(context) }
         )
     }
 
@@ -510,7 +596,7 @@ private fun Floating3DTabBar(
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("main_navigation_bar")
     ) {
         // Extruded 3D bottom lip beneath dock
@@ -544,6 +630,22 @@ private fun Floating3DTabBar(
                         )
                     )
                 )
+                .drawBehind {
+                    drawLine(
+                        brush = Brush.horizontalGradient(
+                            listOf(
+                                Color(0x0000F5D4),
+                                Color(0xAA00F5D4),
+                                Color(0xCCFFFFFF),
+                                Color(0x99A855F7),
+                                Color(0x00FF5E7E)
+                            )
+                        ),
+                        start = Offset(22.dp.toPx(), 1.dp.toPx()),
+                        end = Offset(size.width - 22.dp.toPx(), 1.dp.toPx()),
+                        strokeWidth = 1.4.dp.toPx()
+                    )
+                }
                 .border(
                     border = BorderStroke(
                         width = 1.dp,
@@ -557,8 +659,8 @@ private fun Floating3DTabBar(
                     ),
                     shape = dockShape
                 )
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Floating3DTabItem(
@@ -573,11 +675,20 @@ private fun Floating3DTabBar(
             Floating3DTabItem(
                 selected = currentTab == AppTab.TRANSACTIONS,
                 icon = Icons.Default.ReceiptLong,
-                label = "Transactions",
+                label = "Expenses",
                 onClick = { onSelectTab(AppTab.TRANSACTIONS) },
                 modifier = Modifier
                     .weight(1f)
                     .testTag("nav_transactions")
+            )
+            Floating3DTabItem(
+                selected = currentTab == AppTab.RECEIVED,
+                icon = Icons.Default.ArrowDownward,
+                label = "Received",
+                onClick = { onSelectTab(AppTab.RECEIVED) },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("nav_received")
             )
             Floating3DTabItem(
                 selected = currentTab == AppTab.MERCHANTS,
@@ -692,9 +803,20 @@ private fun Floating3DTabItem(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                     color = contentColor,
-                    fontSize = 10.5.sp,
+                    fontSize = 10.sp,
                     maxLines = 1
                 )
+                if (selected) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(width = 14.dp, height = 2.5.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(
+                                Brush.horizontalGradient(listOf(Emerald400, AuroraGold))
+                            )
+                    )
+                }
             }
         }
     }

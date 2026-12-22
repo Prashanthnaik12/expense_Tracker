@@ -13,6 +13,7 @@ import com.example.model.PeriodSummaryMetrics
 import com.example.model.PresetRange
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import com.example.model.WeekdayWeekendComparison
 import com.example.service.SmartAnomalyService
 import java.time.DayOfWeek
@@ -248,9 +249,16 @@ object AnalyticsEngine {
         }
     }
 
+    fun filterByType(
+        transactions: List<TransactionItem>,
+        type: TransactionType
+    ): List<TransactionItem> = transactions.filter { it.type == type }
+
     /**
      * Calculates period summary metrics, daily spending (including zero-spend days),
      * weekend vs weekday run rate, anomalies, run-rate projections, etc.
+     * Strictly considers DEBIT (sent/expense) transactions only — received/credited
+     * money is never counted as an expense.
      */
     fun computePeriodSummary(
         currentTransactions: List<TransactionItem>,
@@ -258,8 +266,9 @@ object AnalyticsEngine {
         referenceTime: Long = System.currentTimeMillis(),
         zoneId: ZoneId = defaultZoneId
     ): PeriodSummaryMetrics {
-        val totalSpent = currentTransactions.sumOf { it.amount }
-        val count = currentTransactions.size
+        val debitTransactions = currentTransactions.filter { it.type == TransactionType.DEBIT }
+        val totalSpent = debitTransactions.sumOf { it.amount }
+        val count = debitTransactions.size
 
         val startLocalDate = toLocalDate(range.startDate, zoneId)
         val endLocalDate = toLocalDate(range.endDate, zoneId)
@@ -267,11 +276,11 @@ object AnalyticsEngine {
         val averagePerDay = if (durationDays > 0) totalSpent / durationDays else totalSpent
 
         // Highest & Lowest Transaction
-        val highest = currentTransactions.maxByOrNull { it.amount }
-        val lowest = currentTransactions.minByOrNull { it.amount }
+        val highest = debitTransactions.maxByOrNull { it.amount }
+        val lowest = debitTransactions.minByOrNull { it.amount }
 
         // Category breakdown
-        val catMap = currentTransactions.groupBy { it.category }
+        val catMap = debitTransactions.groupBy { it.category }
         val categoryBreakdown = catMap.map { (cat, list) ->
             val sum = list.sumOf { it.amount }
             val pct = if (totalSpent > 0) (sum / totalSpent) * 100 else 0.0
@@ -286,7 +295,7 @@ object AnalyticsEngine {
         val topCategory = categoryBreakdown.firstOrNull()
 
         // Merchant breakdown
-        val merchantMap = currentTransactions.groupBy { it.merchantName }
+        val merchantMap = debitTransactions.groupBy { it.merchantName }
         val merchantBreakdown = merchantMap.map { (name, list) ->
             val sum = list.sumOf { it.amount }
             val topCat = list.groupBy { it.category }.maxByOrNull { it.value.size }?.key ?: TransactionCategory.Other
@@ -310,7 +319,7 @@ object AnalyticsEngine {
         var netBankingTotal = 0.0
         var netBankingCount = 0
 
-        for (tx in currentTransactions) {
+        for (tx in debitTransactions) {
             when (tx.paymentMethod) {
                 PaymentMethod.UPI -> {
                     upiTotal += tx.amount
@@ -345,7 +354,7 @@ object AnalyticsEngine {
         // Daily spending list covering every day in the calendar range
         val dailyFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
         val dayNameFormatter = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
-        val txByDate = currentTransactions.groupBy { toLocalDate(it.timestamp, zoneId) }
+        val txByDate = debitTransactions.groupBy { toLocalDate(it.timestamp, zoneId) }
 
         val dailySpending = mutableListOf<DailySpendingItem>()
         var zeroSpendDays = 0
@@ -431,14 +440,14 @@ object AnalyticsEngine {
 
         // Anomaly Detection: Single transaction > 30% of total spend (using SmartAnomalyService)
         val anomalyFlags = SmartAnomalyService.detectAnomalies(
-            transactions = currentTransactions,
+            transactions = debitTransactions,
             totalPeriodSpend = totalSpent,
             requireMultipleTransactions = true
         )
         val anomalies = anomalyFlags.map { it.transaction }
 
         // Recurring expense total
-        val recurringTotal = currentTransactions.filter { it.isRecurring }.sumOf { it.amount }
+        val recurringTotal = debitTransactions.filter { it.isRecurring }.sumOf { it.amount }
 
         // Burn-rate / Run-Rate Projection:
         val burnRate = computeBurnRateProjection(
@@ -550,12 +559,13 @@ object AnalyticsEngine {
         prevStartDate: Long,
         prevEndDate: Long
     ): ComparisonMetrics {
-        val previousTotal = previousTransactions.sumOf { it.amount }
+        val debitPrev = previousTransactions.filter { it.type == TransactionType.DEBIT }
+        val previousTotal = debitPrev.sumOf { it.amount }
         val comparisonLabel = "vs prev. $durationDays ${if (durationDays == 1) "day" else "days"}"
 
         // Check sufficient data: if older period has 0 transactions while current has transactions,
         // or older period is not recorded in the DB, hasSufficientData is false.
-        val hasSufficientData = previousTransactions.isNotEmpty()
+        val hasSufficientData = debitPrev.isNotEmpty()
 
         val percentageChange = if (hasSufficientData && previousTotal > 0) {
             ((currentTotal - previousTotal) / previousTotal) * 100

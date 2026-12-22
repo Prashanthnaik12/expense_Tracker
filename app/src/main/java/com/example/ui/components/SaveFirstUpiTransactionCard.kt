@@ -85,6 +85,7 @@ fun SaveFirstUpiTransactionCard(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasSmsPermission by remember { mutableStateOf(SmsSyncHelper.hasSmsPermission(context)) }
+    var showDisclosureDialog by rememberSaveable { mutableStateOf(false) }
     var showRestrictedDialog by rememberSaveable { mutableStateOf(false) }
     var canRetryPrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -265,7 +266,11 @@ fun SaveFirstUpiTransactionCard(
                 TextButton(
                     onClick = {
                         if (!hasSmsPermission) {
-                            permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+                            if (SmsSyncHelper.hasAcceptedSmsDisclosure(context)) {
+                                permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+                            } else {
+                                showDisclosureDialog = true
+                            }
                         } else {
                             onSyncSms?.invoke()
                         }
@@ -473,6 +478,20 @@ fun SaveFirstUpiTransactionCard(
                 )
             }
         }
+    }
+
+    if (showDisclosureDialog) {
+        SmsAutoTrackingDisclosureDialog(
+            onContinueAndAllow = {
+                SmsSyncHelper.setSmsDisclosureChoice(context, accepted = true)
+                showDisclosureDialog = false
+                permissionLauncher.launch(SmsSyncHelper.getRequiredPermissions())
+            },
+            onSkipManual = {
+                SmsSyncHelper.setSmsDisclosureChoice(context, accepted = false)
+                showDisclosureDialog = false
+            }
+        )
     }
 
     if (showRestrictedDialog) {

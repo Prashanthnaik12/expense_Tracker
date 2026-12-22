@@ -5,6 +5,7 @@ import com.example.engine.DailyLedgerHelper
 import com.example.model.PaymentMethod
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,7 +26,8 @@ class DailyLedgerHelperTest {
         merchant: String,
         method: PaymentMethod = PaymentMethod.UPI,
         notes: String? = null,
-        date: LocalDate = day
+        date: LocalDate = day,
+        type: TransactionType = TransactionType.DEBIT
     ): TransactionItem {
         val ts = date.atTime(hour, minute, 0).atZone(zone).toInstant().toEpochMilli()
         return TransactionItem(
@@ -35,7 +37,8 @@ class DailyLedgerHelperTest {
             merchantName = merchant,
             category = TransactionCategory.Food,
             paymentMethod = method,
-            notes = notes
+            notes = notes,
+            type = type
         )
     }
 
@@ -119,5 +122,27 @@ class DailyLedgerHelperTest {
         val row = DailyLedgerHelper.buildDailyLedger(day, listOf(item), zone).rows.single()
         assertEquals("10:24 AM", row.timeOnlyText.uppercase())
         assertEquals("21 Dec", row.dateOnlyText)
+    }
+
+    @Test
+    fun buildDailyLedger_strictlySeparatesDebitAndCreditLedgers() {
+        val mixed = listOf(
+            tx("d1", 9, 0, 150.0, "Chai Point", type = TransactionType.DEBIT),
+            tx("c1", 10, 0, 2500.0, "Rahul Sharma", notes = "UPI via GPay", type = TransactionType.CREDIT),
+            tx("d2", 13, 0, 350.0, "Swiggy", type = TransactionType.DEBIT),
+            tx("c2", 18, 0, 499.0, "Amazon Refund", notes = "Refund • PhonePe", type = TransactionType.CREDIT)
+        )
+
+        val debitLedger = DailyLedgerHelper.buildDailyLedger(day, mixed, zone, TransactionType.DEBIT)
+        assertEquals(2, debitLedger.rows.size)
+        assertEquals(500.0, debitLedger.totalAmount, 0.001)
+        assertEquals(listOf("Chai Point", "Swiggy"), debitLedger.rows.map { it.merchantName })
+        assertEquals(listOf(1, 2), debitLedger.rows.map { it.sn })
+
+        val creditLedger = DailyLedgerHelper.buildDailyLedger(day, mixed, zone, TransactionType.CREDIT)
+        assertEquals(2, creditLedger.rows.size)
+        assertEquals(2999.0, creditLedger.totalAmount, 0.001)
+        assertEquals(listOf("Rahul Sharma", "Amazon Refund"), creditLedger.rows.map { it.merchantName })
+        assertEquals(listOf(1, 2), creditLedger.rows.map { it.sn })
     }
 }

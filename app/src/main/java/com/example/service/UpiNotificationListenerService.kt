@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 /**
@@ -57,8 +58,27 @@ class UpiNotificationListenerService : NotificationListenerService() {
         val combined = "$title $text".trim()
         if (combined.isBlank()) return
 
-        val parsed = UpiParserService.parseUpiMessage(combined) ?: return
-        if (parsed.amount <= 0.0) return
+        val rawParsed = UpiParserService.parseUpiMessage(combined) ?: return
+        if (rawParsed.amount <= 0.0) return
+
+        // Use notification title directly when body didn't yield a real merchant (e.g., GPay "Swiggy" / "You paid ₹250")
+        val titleMerchant = if (UpiParserService.isGenericMerchantName(rawParsed.merchantName)) {
+            UpiParserService.extractNotificationTitleMerchant(title)
+        } else {
+            null
+        }
+        val parsed = if (titleMerchant != null) {
+            rawParsed.copy(
+                merchantName = titleMerchant,
+                category = if (rawParsed.type == com.example.model.TransactionType.DEBIT) {
+                    UpiParserService.autoCategorize(titleMerchant, combined)
+                } else {
+                    rawParsed.category
+                }
+            )
+        } else {
+            rawParsed
+        }
 
         val resolvedApp = if (parsed.upiApp == "UPI") {
             PACKAGE_TO_UPI_APP[sbn.packageName] ?: "UPI"
@@ -71,31 +91,46 @@ class UpiNotificationListenerService : NotificationListenerService() {
 
         serviceScope.launch {
             try {
-                val db = AppDatabase.getDatabase(appContext)
-                val existing = db.transactionDao().getAllTransactionsList()
+                UpiDeduplicationHelper.saveMutex.withLock {
+                    val db = AppDatabase.getDatabase(appContext)
+                    val existing = db.transactionDao().getAllTransactionsList()
 
-                val isDuplicate = existing.any { tx ->
-                    (parsed.upiRef != null && tx.notes?.contains(parsed.upiRef) == true) ||
-                        (kotlin.math.abs(tx.timestamp - timestamp) < 120_000 &&
-                            kotlin.math.abs(tx.amount - parsed.amount) < 0.01)
-                }
+                    val duplicate = UpiDeduplicationHelper.findMatchingEntity(existing, parsed, timestamp)
 
-                if (!isDuplicate) {
-                    val newItem = TransactionItem(
-                        id = UUID.randomUUID().toString(),
-                        amount = parsed.amount,
-                        currency = "INR",
-                        timestamp = timestamp,
-                        merchantName = parsed.merchantName,
-                        category = parsed.category,
-                        paymentMethod = PaymentMethod.UPI,
-                        notes = "Auto-captured ($resolvedApp)${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
-                        isRecurring = false,
-                        createdAt = System.currentTimeMillis()
-                    )
-                    db.transactionDao().insertTransaction(TransactionEntity.fromDomain(newItem))
-                    Log.d(TAG, "Auto-captured ₹${parsed.amount} to ${parsed.merchantName} from $resolvedApp")
-                    NotificationHelper.showTransactionLoggedNotification(appContext, newItem)
+                    if (duplicate != null) {
+                        val enriched = UpiDeduplicationHelper.buildEnrichedEntityOrNull(
+                            existing = duplicate,
+                            parsed = parsed,
+                            preferredAppLabel = resolvedApp
+                        )
+                        if (enriched != null) {
+                            db.transactionDao().updateTransaction(enriched)
+                            Log.d(TAG, "Merged duplicate notif '${duplicate.merchantName}' -> '${enriched.merchantName}' from $resolvedApp")
+                        }
+                    } else {
+                        val isCredit = parsed.type == com.example.model.TransactionType.CREDIT
+                        val notePrefix = if (isCredit) {
+                            "${parsed.creditSubtype ?: UpiParserService.inferCreditSubtype(parsed.merchantName)} ($resolvedApp)"
+                        } else {
+                            "Auto-captured ($resolvedApp)"
+                        }
+                        val newItem = TransactionItem(
+                            id = UUID.randomUUID().toString(),
+                            amount = parsed.amount,
+                            currency = "INR",
+                            timestamp = timestamp,
+                            merchantName = parsed.merchantName,
+                            category = parsed.category,
+                            paymentMethod = PaymentMethod.UPI,
+                            notes = "$notePrefix${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
+                            isRecurring = false,
+                            createdAt = System.currentTimeMillis(),
+                            type = parsed.type
+                        )
+                        db.transactionDao().insertTransaction(TransactionEntity.fromDomain(newItem))
+                        Log.d(TAG, "Auto-captured ${parsed.type.name} ₹${parsed.amount} (${parsed.merchantName}) from $resolvedApp")
+                        NotificationHelper.showTransactionLoggedNotification(appContext, newItem)
+                    }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed saving notification transaction", e)

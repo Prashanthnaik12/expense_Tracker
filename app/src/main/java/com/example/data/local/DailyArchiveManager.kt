@@ -3,6 +3,7 @@ package com.example.data.local
 import android.content.Context
 import com.example.engine.AnalyticsEngine
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import com.example.service.ExportService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -125,7 +126,8 @@ class DailyArchiveManager(private val context: Context) {
     ): List<LocalDate> = withContext(Dispatchers.IO) {
         val lastActive = getLastActiveDay(defaultDay = today)
         val alreadyFrozen = getFrozenDays()
-        val txDates = allTransactions.map { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }.toSet()
+        val debitTransactions = allTransactions.filter { it.type == TransactionType.DEBIT }
+        val txDates = debitTransactions.map { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }.toSet()
         val toFreeze = DailyArchiveLogic.computeDaysToFreeze(
             today = today,
             lastActiveDay = lastActive,
@@ -143,7 +145,7 @@ class DailyArchiveManager(private val context: Context) {
         val updatedFrozen = alreadyFrozen.toMutableSet()
         val updatedRecords = getArchivedRecords().toMutableMap()
 
-        val byDate = allTransactions.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
+        val byDate = debitTransactions.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
 
         toFreeze.forEach { day ->
             val dayTxs = byDate[day].orEmpty().sortedBy { it.timestamp }

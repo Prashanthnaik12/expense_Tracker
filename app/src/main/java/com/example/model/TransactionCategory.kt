@@ -47,6 +47,24 @@ enum class TransactionCategory(val displayName: String, val color: Color) {
     }
 }
 
+enum class TransactionType(val displayName: String) {
+    DEBIT("Expense"),
+    CREDIT("Received");
+
+    companion object {
+        fun fromString(value: String?): TransactionType {
+            return if (value.equals("CREDIT", ignoreCase = true) ||
+                value.equals("RECEIVED", ignoreCase = true) ||
+                value.equals("INCOME", ignoreCase = true)
+            ) {
+                CREDIT
+            } else {
+                DEBIT
+            }
+        }
+    }
+}
+
 enum class PaymentMethod(val displayName: String) {
     UPI("UPI"),
     CASH("Cash"),

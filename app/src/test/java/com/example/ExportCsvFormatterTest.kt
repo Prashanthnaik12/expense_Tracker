@@ -3,6 +3,7 @@ package com.example
 import com.example.model.PaymentMethod
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import com.example.service.ExportService
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +24,8 @@ class ExportCsvFormatterTest {
         amount: Double,
         merchant: String,
         method: PaymentMethod = PaymentMethod.UPI,
-        notes: String? = null
+        notes: String? = null,
+        type: TransactionType = TransactionType.DEBIT
     ): TransactionItem {
         val ts = day.atTime(hour, minute, 0).atZone(zone).toInstant().toEpochMilli()
         return TransactionItem(
@@ -33,7 +35,8 @@ class ExportCsvFormatterTest {
             merchantName = merchant,
             category = TransactionCategory.Food,
             paymentMethod = method,
-            notes = notes
+            notes = notes,
+            type = type
         )
     }
 
@@ -91,5 +94,29 @@ class ExportCsvFormatterTest {
         assertEquals("SN,Date & Time,Transaction Amount,Merchant Name,UPI App", lines[0])
         assertTrue(lines[1].startsWith("Total Amount =,"))
         assertTrue(lines[1].contains("0.00"))
+    }
+
+    @Test
+    fun buildLedgerCsvContent_separatesExpensesAndReceivedMoney() {
+        val mixed = listOf(
+            tx("d1", 9, 0, 200.0, "Swiggy", notes = "UPI via GPay", type = TransactionType.DEBIT),
+            tx("c1", 11, 0, 1500.0, "Rahul", notes = "UPI via PhonePe", type = TransactionType.CREDIT)
+        )
+
+        val expenseCsv = ExportService.buildLedgerCsvContent(mixed, "21 Dec", zone, isCreditLedger = false)
+        val expenseLines = expenseCsv.trimEnd().split("\r\n")
+        assertEquals(3, expenseLines.size)
+        assertEquals("SN,Date & Time,Transaction Amount,Merchant Name,UPI App", expenseLines[0])
+        assertTrue(expenseLines[1].contains("Swiggy"))
+        assertTrue(expenseLines[2].startsWith("Total Amount =,"))
+        assertTrue(expenseLines[2].contains("200.00"))
+
+        val receivedCsv = ExportService.buildLedgerCsvContent(mixed, "21 Dec", zone, isCreditLedger = true)
+        val receivedLines = receivedCsv.trimEnd().split("\r\n")
+        assertEquals(3, receivedLines.size)
+        assertEquals("SN,Date & Time,Amount Received,Sender / Source,UPI App", receivedLines[0])
+        assertTrue(receivedLines[1].contains("Rahul"))
+        assertTrue(receivedLines[2].startsWith("Total Received =,"))
+        assertTrue(receivedLines[2].contains("1,500.00"))
     }
 }

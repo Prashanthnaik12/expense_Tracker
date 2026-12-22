@@ -46,7 +46,8 @@ data class TransactionItem(
     val paymentMethod: PaymentMethod,
     val notes: String? = null,
     val isRecurring: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val type: TransactionType = TransactionType.DEBIT
 )
 
 data class CategorySummary(

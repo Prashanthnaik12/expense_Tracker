@@ -19,6 +19,7 @@ import com.example.data.local.TransactionEntity
 import com.example.model.PaymentMethod
 import com.example.model.TransactionItem
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -34,19 +35,14 @@ object SmsSyncHelper {
 
     private const val TAG = "SmsSyncHelper"
 
+    private const val PREFS_NAME = "sms_disclosure_prefs"
+    private const val KEY_DISCLOSURE_ACCEPTED = "disclosure_accepted"
+    private const val KEY_DISCLOSURE_SKIPPED = "disclosure_skipped"
+
     /**
-     * Array of all runtime permissions required for complete automatic SMS tracking and notifications.
+     * Array of minimal runtime permissions required for automatic SMS tracking.
      */
-    fun getRequiredPermissions(): Array<String> {
-        val list = mutableListOf(
-            Manifest.permission.READ_SMS,
-            Manifest.permission.RECEIVE_SMS
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            list.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        return list.toTypedArray()
-    }
+    fun getRequiredPermissions(): Array<String> = getSmsPermissions()
 
     /**
      * Array of core SMS runtime permissions.
@@ -57,17 +53,27 @@ object SmsSyncHelper {
     )
 
     /**
-     * Checks if all required runtime permissions are granted.
+     * Checks if all required minimal runtime permissions (READ_SMS and RECEIVE_SMS) are granted.
      */
-    fun hasAllRequiredPermissions(context: Context): Boolean {
-        val read = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
-        val receive = ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-        val notif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        } else {
-            true
-        }
-        return read && receive && notif
+    fun hasAllRequiredPermissions(context: Context): Boolean = hasSmsPermission(context)
+
+    fun hasAcceptedSmsDisclosure(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_DISCLOSURE_ACCEPTED, false)
+
+    fun hasSkippedSmsDisclosure(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_DISCLOSURE_SKIPPED, false)
+
+    fun hasRespondedToSmsDisclosure(context: Context): Boolean =
+        hasAcceptedSmsDisclosure(context) || hasSkippedSmsDisclosure(context)
+
+    fun setSmsDisclosureChoice(context: Context, accepted: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_DISCLOSURE_ACCEPTED, accepted)
+            .putBoolean(KEY_DISCLOSURE_SKIPPED, !accepted)
+            .apply()
     }
 
     /**
@@ -294,14 +300,24 @@ object SmsSyncHelper {
         }
     }
 
+    data class SmsSyncResult(
+        val debitCount: Int,
+        val creditCount: Int
+    ) {
+        val totalCount: Int get() = debitCount + creditCount
+    }
+
     /**
-     * Scans recent SMS messages from inbox and imports any detected UPI debit transactions.
-     * Returns the count of newly imported transactions.
+     * Scans recent SMS messages from inbox and imports detected UPI/bank transactions,
+     * strictly separating DEBIT (Expenses) and CREDIT (Received Money).
      */
-    suspend fun scanExistingSms(context: Context, maxCount: Int = 500): Int = withContext(Dispatchers.IO) {
+    suspend fun scanExistingSms(context: Context, maxCount: Int = 500): Int =
+        scanExistingSmsDetailed(context, maxCount).totalCount
+
+    suspend fun scanExistingSmsDetailed(context: Context, maxCount: Int = 500): SmsSyncResult = withContext(Dispatchers.IO) {
         if (!hasReadSmsPermission(context)) {
             Log.w(TAG, "READ_SMS permission not granted; aborting SMS scan")
-            return@withContext 0
+            return@withContext SmsSyncResult(0, 0)
         }
 
         val contentResolver = context.contentResolver
@@ -334,36 +350,85 @@ object SmsSyncHelper {
             }
         }
 
-        if (cursor == null) return@withContext 0
+        if (cursor == null) return@withContext SmsSyncResult(0, 0)
 
-        var importedCount = 0
+        var debitImported = 0
+        var creditImported = 0
         try {
-            val db = AppDatabase.getDatabase(context)
-            val existingTxs = db.transactionDao().getAllTransactionsList()
-            val newTransactions = mutableListOf<TransactionItem>()
+            UpiDeduplicationHelper.saveMutex.withLock {
+                val db = AppDatabase.getDatabase(context)
+                val existingTxs = db.transactionDao().getAllTransactionsList().toMutableList()
+                val updatedEntities = mutableMapOf<String, TransactionEntity>()
+                val newTransactions = mutableListOf<TransactionItem>()
 
-            cursor.use {
-                val bodyIdx = it.getColumnIndex(Telephony.Sms.BODY)
-                val dateIdx = it.getColumnIndex(Telephony.Sms.DATE)
-                var count = 0
+                cursor.use {
+                    val bodyIdx = it.getColumnIndex(Telephony.Sms.BODY)
+                    val dateIdx = it.getColumnIndex(Telephony.Sms.DATE)
+                    var count = 0
 
-                while (it.moveToNext() && count < maxCount) {
-                    count++
-                    val body = if (bodyIdx != -1) it.getString(bodyIdx) else null ?: continue
-                    val date = if (dateIdx != -1) it.getLong(dateIdx) else System.currentTimeMillis()
+                    while (it.moveToNext() && count < maxCount) {
+                        count++
+                        val body = if (bodyIdx != -1) it.getString(bodyIdx) else null ?: continue
+                        val date = if (dateIdx != -1) it.getLong(dateIdx) else System.currentTimeMillis()
 
-                    val parsed = UpiParserService.parseUpiMessage(body)
-                    if (parsed != null && parsed.amount > 0.0) {
-                        val isDuplicateInDb = existingTxs.any { tx ->
-                            (parsed.upiRef != null && tx.notes?.contains(parsed.upiRef) == true) ||
-                            (Math.abs(tx.timestamp - date) < 120_000 && Math.abs(tx.amount - parsed.amount) < 0.01)
-                        }
-                        val isDuplicateInBatch = newTransactions.any { tx ->
-                            (parsed.upiRef != null && tx.notes?.contains(parsed.upiRef) == true) ||
-                            (Math.abs(tx.timestamp - date) < 120_000 && Math.abs(tx.amount - parsed.amount) < 0.01)
-                        }
+                        val parsed = UpiParserService.parseUpiMessage(body)
+                        if (parsed != null && parsed.amount > 0.0) {
+                            val dbMatchIdx = existingTxs.indexOfFirst { tx ->
+                                UpiDeduplicationHelper.isSameTransaction(
+                                    existingType = tx.transactionType,
+                                    existingTimestamp = tx.timestamp,
+                                    existingAmount = tx.amount,
+                                    existingNotes = tx.notes,
+                                    candidateType = parsed.type,
+                                    candidateTimestamp = date,
+                                    candidateAmount = parsed.amount,
+                                    candidateRef = parsed.upiRef
+                                )
+                            }
+                            if (dbMatchIdx != -1) {
+                                val existingMatch = existingTxs[dbMatchIdx]
+                                val enriched = UpiDeduplicationHelper.buildEnrichedEntityOrNull(
+                                    existing = existingMatch,
+                                    parsed = parsed,
+                                    preferredAppLabel = parsed.upiApp
+                                )
+                                if (enriched != null) {
+                                    existingTxs[dbMatchIdx] = enriched
+                                    updatedEntities[enriched.id] = enriched
+                                }
+                                continue
+                            }
 
-                        if (!isDuplicateInDb && !isDuplicateInBatch) {
+                            val batchMatchIdx = newTransactions.indexOfFirst { tx ->
+                                UpiDeduplicationHelper.isSameTransaction(
+                                    existingType = tx.type.name,
+                                    existingTimestamp = tx.timestamp,
+                                    existingAmount = tx.amount,
+                                    existingNotes = tx.notes,
+                                    candidateType = parsed.type,
+                                    candidateTimestamp = date,
+                                    candidateAmount = parsed.amount,
+                                    candidateRef = parsed.upiRef
+                                )
+                            }
+                            if (batchMatchIdx != -1) {
+                                val enrichedBatch = UpiDeduplicationHelper.buildEnrichedItemOrNull(
+                                    existing = newTransactions[batchMatchIdx],
+                                    parsed = parsed,
+                                    preferredAppLabel = parsed.upiApp
+                                )
+                                if (enrichedBatch != null) {
+                                    newTransactions[batchMatchIdx] = enrichedBatch
+                                }
+                                continue
+                            }
+
+                            val isCredit = parsed.type == com.example.model.TransactionType.CREDIT
+                            val notePrefix = if (isCredit) {
+                                "${parsed.creditSubtype ?: UpiParserService.inferCreditSubtype(parsed.merchantName)} via SMS (${parsed.upiApp})"
+                            } else {
+                                "Auto-synced from SMS (${parsed.upiApp})"
+                            }
                             val newItem = TransactionItem(
                                 id = UUID.randomUUID().toString(),
                                 amount = parsed.amount,
@@ -372,25 +437,42 @@ object SmsSyncHelper {
                                 merchantName = parsed.merchantName,
                                 category = parsed.category,
                                 paymentMethod = PaymentMethod.UPI,
-                                notes = "Auto-synced from SMS (${parsed.upiApp})${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
+                                notes = "$notePrefix${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
                                 isRecurring = false,
-                                createdAt = System.currentTimeMillis()
+                                createdAt = System.currentTimeMillis(),
+                                type = parsed.type
                             )
                             newTransactions.add(newItem)
+                            if (isCredit) creditImported++ else debitImported++
                         }
                     }
                 }
-            }
 
-            if (newTransactions.isNotEmpty()) {
-                db.transactionDao().insertAll(newTransactions.map { TransactionEntity.fromDomain(it) })
-                importedCount = newTransactions.size
-                Log.d(TAG, "Successfully synced $importedCount new UPI transactions from SMS")
+                // Merge any pre-existing auto-tracked duplicates already stored in Room
+                val mergePlan = UpiDeduplicationHelper.computeDbMergePlan(existingTxs)
+                mergePlan.entitiesToUpdate.forEach { entity ->
+                    updatedEntities[entity.id] = entity
+                }
+
+                if (updatedEntities.isNotEmpty()) {
+                    updatedEntities.values.forEach { db.transactionDao().updateTransaction(it) }
+                    Log.d(TAG, "Updated ${updatedEntities.size} existing transactions with real merchant names/apps/refs")
+                }
+
+                if (mergePlan.idsToDelete.isNotEmpty()) {
+                    mergePlan.idsToDelete.forEach { dupId -> db.transactionDao().deleteById(dupId) }
+                    Log.d(TAG, "Removed ${mergePlan.idsToDelete.size} duplicate auto-tracked transactions from DB")
+                }
+
+                if (newTransactions.isNotEmpty()) {
+                    db.transactionDao().insertAll(newTransactions.map { TransactionEntity.fromDomain(it) })
+                    Log.d(TAG, "Successfully synced $debitImported debit & $creditImported credit UPI transactions from SMS")
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error while processing inbox SMS messages", e)
         }
 
-        importedCount
+        SmsSyncResult(debitImported, creditImported)
     }
 }

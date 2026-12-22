@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import com.example.model.PaymentMethod
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 
 @Entity(
     tableName = "transactions",
@@ -45,7 +46,10 @@ data class TransactionEntity(
     val isRecurring: Boolean = false,
 
     @ColumnInfo(name = "created_at")
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+
+    @ColumnInfo(name = "transaction_type", defaultValue = "DEBIT")
+    val transactionType: String = "DEBIT"
 ) {
     fun toDomain(): TransactionItem {
         return TransactionItem(
@@ -58,7 +62,8 @@ data class TransactionEntity(
             paymentMethod = PaymentMethod.fromString(paymentMethod),
             notes = notes,
             isRecurring = isRecurring,
-            createdAt = createdAt
+            createdAt = createdAt,
+            type = TransactionType.fromString(transactionType)
         )
     }
 
@@ -74,7 +79,8 @@ data class TransactionEntity(
                 paymentMethod = item.paymentMethod.name,
                 notes = item.notes,
                 isRecurring = item.isRecurring,
-                createdAt = item.createdAt
+                createdAt = item.createdAt,
+                transactionType = item.type.name
             )
         }
     }

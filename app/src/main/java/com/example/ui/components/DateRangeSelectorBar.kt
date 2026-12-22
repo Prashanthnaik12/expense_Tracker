@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Share
@@ -45,7 +46,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.example.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.engine.AnalyticsEngine
@@ -80,7 +83,9 @@ fun DateRangeSelectorBar(
     onAddExamples: () -> Unit = onResetSampleData,
     onClearAllData: () -> Unit = {},
     onSyncSms: () -> Unit = {},
+    onOpenPrivacyPolicy: () -> Unit = {},
     isLiveToday: Boolean = true,
+    periodTotal: Double? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -193,13 +198,28 @@ fun DateRangeSelectorBar(
                             color = Emerald300,
                             fontSize = 11.sp
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "(${currentRange.durationDays} ${if (currentRange.durationDays == 1) "day" else "days"})",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Emerald100.copy(alpha = 0.7f),
-                            fontSize = 10.sp
-                        )
+                        if (periodTotal != null) {
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = "• ${AnalyticsEngine.formatShortRupees(periodTotal)}",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = com.example.ui.theme.JetBrainsMonoFontFamily,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = com.example.ui.theme.AuroraGold,
+                                fontSize = 11.sp,
+                                maxLines = 1
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "(${currentRange.durationDays} ${if (currentRange.durationDays == 1) "day" else "days"})",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Emerald100.copy(alpha = 0.7f),
+                                fontSize = 10.sp
+                            )
+                        }
                     }
                     Text(
                         text = dateRangeText,
@@ -304,6 +324,17 @@ fun DateRangeSelectorBar(
                         onClick = {
                             menuExpanded = false
                             SmsSyncHelper.openAppSettings(context)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.privacy_policy_menu_label), color = MintTextPrimary) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Policy, contentDescription = null, tint = Emerald300, modifier = Modifier.size(20.dp))
+                        },
+                        modifier = Modifier.testTag("menu_privacy_policy"),
+                        onClick = {
+                            menuExpanded = false
+                            onOpenPrivacyPolicy()
                         }
                     )
                     DropdownMenuItem(

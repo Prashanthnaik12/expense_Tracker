@@ -12,6 +12,7 @@ import com.example.model.TransactionItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 /**
@@ -52,31 +53,47 @@ class UpiSmsReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val db = AppDatabase.getDatabase(context)
-                val existing = db.transactionDao().getAllTransactionsList()
+                UpiDeduplicationHelper.saveMutex.withLock {
+                    val db = AppDatabase.getDatabase(context)
+                    val existing = db.transactionDao().getAllTransactionsList()
 
-                // Prevent duplicate insertion
-                val isDuplicate = existing.any { tx ->
-                    (parsed.upiRef != null && tx.notes?.contains(parsed.upiRef) == true) ||
-                    (Math.abs(tx.timestamp - timestamp) < 120_000 && Math.abs(tx.amount - parsed.amount) < 0.01)
-                }
+                    // Match existing duplicate (UTR first, then exact same amount within 3 min)
+                    val duplicate = UpiDeduplicationHelper.findMatchingEntity(existing, parsed, timestamp)
 
-                if (!isDuplicate) {
-                    val newItem = TransactionItem(
-                        id = UUID.randomUUID().toString(),
-                        amount = parsed.amount,
-                        currency = "INR",
-                        timestamp = timestamp,
-                        merchantName = parsed.merchantName,
-                        category = parsed.category,
-                        paymentMethod = PaymentMethod.UPI,
-                        notes = "Auto-synced from SMS (${parsed.upiApp})${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
-                        isRecurring = false,
-                        createdAt = System.currentTimeMillis()
-                    )
-                    db.transactionDao().insertTransaction(TransactionEntity.fromDomain(newItem))
-                    Log.d(TAG, "Recorded new UPI transaction of ₹${parsed.amount} to ${parsed.merchantName}")
-                    NotificationHelper.showTransactionLoggedNotification(context, newItem)
+                    if (duplicate != null) {
+                        val enriched = UpiDeduplicationHelper.buildEnrichedEntityOrNull(
+                            existing = duplicate,
+                            parsed = parsed,
+                            preferredAppLabel = parsed.upiApp
+                        )
+                        if (enriched != null) {
+                            db.transactionDao().updateTransaction(enriched)
+                            Log.d(TAG, "Merged duplicate SMS ${parsed.type.name} '${duplicate.merchantName}' -> '${enriched.merchantName}'")
+                        }
+                    } else {
+                        val isCredit = parsed.type == com.example.model.TransactionType.CREDIT
+                        val notePrefix = if (isCredit) {
+                            "${parsed.creditSubtype ?: UpiParserService.inferCreditSubtype(parsed.merchantName)} via SMS (${parsed.upiApp})"
+                        } else {
+                            "Auto-synced from SMS (${parsed.upiApp})"
+                        }
+                        val newItem = TransactionItem(
+                            id = UUID.randomUUID().toString(),
+                            amount = parsed.amount,
+                            currency = "INR",
+                            timestamp = timestamp,
+                            merchantName = parsed.merchantName,
+                            category = parsed.category,
+                            paymentMethod = PaymentMethod.UPI,
+                            notes = "$notePrefix${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
+                            isRecurring = false,
+                            createdAt = System.currentTimeMillis(),
+                            type = parsed.type
+                        )
+                        db.transactionDao().insertTransaction(TransactionEntity.fromDomain(newItem))
+                        Log.d(TAG, "Recorded new ${parsed.type.name} transaction of ₹${parsed.amount} (${parsed.merchantName})")
+                        NotificationHelper.showTransactionLoggedNotification(context, newItem)
+                    }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error saving auto-parsed SMS transaction", e)

@@ -52,13 +52,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.ui.semantics.Role
 import com.example.engine.DailyLedgerHelper
 import com.example.model.PaymentMethod
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import com.example.service.UpiParserService
 import com.example.ui.theme.Amber300
+import com.example.ui.theme.AuroraCoral
+import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraGold
 import com.example.ui.theme.BevelBorderMint
 import com.example.ui.theme.Emerald300
@@ -75,6 +82,7 @@ import com.example.ui.theme.ObsidianGlassModal
 fun AddEditTransactionSheet(
     sheetState: SheetState,
     initialItem: TransactionItem?,
+    initialType: TransactionType = TransactionType.DEBIT,
     defaultTimestamp: Long = System.currentTimeMillis(),
     isFrozenArchive: Boolean = false,
     onDismiss: () -> Unit,
@@ -86,14 +94,26 @@ fun AddEditTransactionSheet(
         paymentMethod: PaymentMethod,
         timestamp: Long,
         notes: String?,
-        isRecurring: Boolean
+        isRecurring: Boolean,
+        type: TransactionType
     ) -> Unit
 ) {
+    var selectedType by remember { mutableStateOf(initialItem?.type ?: initialType) }
+    var detectedTypeBanner by remember { mutableStateOf<TransactionType?>(null) }
     var amountText by remember { mutableStateOf(initialItem?.let { "%.2f".format(it.amount) } ?: "") }
     var merchantText by remember { mutableStateOf(initialItem?.merchantName ?: "") }
     var selectedCategory by remember { mutableStateOf(initialItem?.category ?: TransactionCategory.Food) }
     var selectedPaymentMethod by remember { mutableStateOf(initialItem?.paymentMethod ?: PaymentMethod.UPI) }
     var selectedUpiApp by remember { mutableStateOf(DailyLedgerHelper.resolveSelectableUpiApp(initialItem)) }
+    var selectedCreditSubtype by remember {
+        mutableStateOf(
+            if (initialItem?.type == TransactionType.CREDIT) {
+                UpiParserService.inferCreditSubtype(initialItem.merchantName, initialItem.notes)
+            } else {
+                "Received"
+            }
+        )
+    }
     var notesText by remember { mutableStateOf(initialItem?.notes ?: "") }
     var isRecurring by remember { mutableStateOf(initialItem?.isRecurring ?: false) }
     var amountError by remember { mutableStateOf(false) }
@@ -101,10 +121,16 @@ fun AddEditTransactionSheet(
     var showSmsPaste by remember { mutableStateOf(false) }
     var smsPasteInput by remember { mutableStateOf("") }
 
+    val isCredit = selectedType == TransactionType.CREDIT
     val quickMerchants = listOf(
         "Swiggy", "Zomato", "Chai Point", "Provision Store", "Reliance Smart",
         "Shell Fuel Station", "Apollo Pharmacy", "Uber", "Blinkit", "Zepto", "Amazon Pay"
     )
+    val quickSources = listOf(
+        "Salary", "Amazon Refund", "GPay Cashback", "PhonePe Cashback",
+        "Friend Transfer", "Bank Deposit"
+    )
+    val creditSubtypes = listOf("Received", "Refund", "Cashback", "Salary", "Deposit", "Added")
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = Color(0xBB1E1542),
@@ -138,7 +164,9 @@ fun AddEditTransactionSheet(
             ) {
                 Text(
                     text = when {
-                        isFrozenArchive -> "Archived Transaction"
+                        isFrozenArchive -> "Archived Entry"
+                        isCredit && initialItem == null -> "Add Received Money"
+                        isCredit -> "Edit Received Entry"
                         initialItem == null -> "Add UPI Expense"
                         else -> "Edit Expense"
                     },
@@ -161,6 +189,89 @@ fun AddEditTransactionSheet(
                         Icon(Icons.Default.Close, contentDescription = "Close", tint = MintTextSecondary)
                     }
                 }
+            }
+
+            if (!isFrozenArchive) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xBB100A26))
+                        .border(0.9.dp, BevelBorderMint, RoundedCornerShape(14.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val debitSelected = selectedType == TransactionType.DEBIT
+                    val creditSelected = selectedType == TransactionType.CREDIT
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (debitSelected) AuroraCoral.copy(alpha = 0.22f) else Color.Transparent)
+                            .border(
+                                width = if (debitSelected) 1.dp else 0.dp,
+                                color = if (debitSelected) AuroraCoral.copy(alpha = 0.72f) else Color.Transparent,
+                                shape = RoundedCornerShape(10.dp)
+                            )
+                            .clickable(role = Role.RadioButton) {
+                                selectedType = TransactionType.DEBIT
+                            }
+                            .padding(vertical = 10.dp, horizontal = 8.dp)
+                            .testTag("sheet_type_debit_btn"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowUpward,
+                            contentDescription = "Sent Expense",
+                            tint = if (debitSelected) AuroraCoral else MintTextSecondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "Expense (Sent)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (debitSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            color = if (debitSelected) AuroraCoral else MintTextSecondary,
+                            maxLines = 1
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (creditSelected) AuroraCyan.copy(alpha = 0.20f) else Color.Transparent)
+                            .border(
+                                width = if (creditSelected) 1.dp else 0.dp,
+                                color = if (creditSelected) AuroraCyan.copy(alpha = 0.75f) else Color.Transparent,
+                                shape = RoundedCornerShape(10.dp)
+                            )
+                            .clickable(role = Role.RadioButton) {
+                                selectedType = TransactionType.CREDIT
+                            }
+                            .padding(vertical = 10.dp, horizontal = 8.dp)
+                            .testTag("sheet_type_credit_btn"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDownward,
+                            contentDescription = "Received Money",
+                            tint = if (creditSelected) AuroraCyan else MintTextSecondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "Received (Credit)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (creditSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            color = if (creditSelected) AuroraCyan else MintTextSecondary,
+                            maxLines = 1
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
             }
 
             if (isFrozenArchive) {
@@ -204,7 +315,7 @@ fun AddEditTransactionSheet(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "Paste UPI Debit SMS to auto-fill:",
+                            text = "Paste UPI SMS (auto-detects Expense vs Received):",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = Emerald300
@@ -214,11 +325,16 @@ fun AddEditTransactionSheet(
                             onValueChange = { input ->
                                 smsPasteInput = input
                                 val parsed = UpiParserService.parseUpiMessage(input)
+                                detectedTypeBanner = parsed?.type
                                 if (parsed != null) {
+                                    selectedType = parsed.type
                                     amountText = parsed.amount.toString()
                                     merchantText = parsed.merchantName
                                     selectedCategory = parsed.category
                                     selectedPaymentMethod = PaymentMethod.UPI
+                                    if (parsed.type == TransactionType.CREDIT) {
+                                        selectedCreditSubtype = UpiParserService.inferCreditSubtype(parsed.merchantName, input)
+                                    }
                                     selectedUpiApp = when {
                                         parsed.upiApp.contains("Google Pay", true) || parsed.upiApp.contains("GPay", true) -> "Google Pay"
                                         parsed.upiApp.contains("PhonePe", true) -> "PhonePe"
@@ -228,12 +344,13 @@ fun AddEditTransactionSheet(
                                         parsed.upiApp.contains("CRED", true) -> "CRED"
                                         else -> selectedUpiApp
                                     }
-                                    notesText = "UPI via ${parsed.upiApp}${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}"
+                                    val prefix = if (parsed.type == TransactionType.CREDIT) "${selectedCreditSubtype} • " else ""
+                                    notesText = "${prefix}UPI via ${parsed.upiApp}${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}"
                                     amountError = false
                                     merchantError = false
                                 }
                             },
-                            placeholder = { Text("e.g. Sent Rs.250 to Swiggy via UPI Ref 62651234", fontSize = 12.sp, color = MintTextSecondary.copy(alpha = 0.6f)) },
+                            placeholder = { Text("e.g. Sent Rs.250 to Swiggy or Rs.500 credited from Rahul", fontSize = 12.sp, color = MintTextSecondary.copy(alpha = 0.6f)) },
                             colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -242,6 +359,25 @@ fun AddEditTransactionSheet(
                             minLines = 2,
                             maxLines = 3
                         )
+                        detectedTypeBanner?.let { detected ->
+                            val isDetectedCredit = detected == TransactionType.CREDIT
+                            val badgeColor = if (isDetectedCredit) AuroraCyan else AuroraCoral
+                            Text(
+                                text = if (isDetectedCredit) {
+                                    "Detected: Received Money (Credit) → routed to Received tab"
+                                } else {
+                                    "Detected: Expense (Debit) → routed to Daily Vault Ledger"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = badgeColor,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(badgeColor.copy(alpha = 0.14f))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .testTag("sheet_detected_type_badge")
+                            )
+                        }
                     }
                 }
             }
@@ -254,8 +390,14 @@ fun AddEditTransactionSheet(
                     amountText = it
                     amountError = false
                 },
-                label = { Text("Amount (₹ INR)") },
-                prefix = { Text("₹ ", fontWeight = FontWeight.Bold, color = Emerald300) },
+                label = { Text(if (isCredit) "Amount Received (₹ INR)" else "Amount (₹ INR)") },
+                prefix = {
+                    Text(
+                        text = if (isCredit) "+₹ " else "₹ ",
+                        fontWeight = FontWeight.Bold,
+                        color = if (isCredit) AuroraCyan else Emerald300
+                    )
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 isError = amountError,
@@ -275,10 +417,10 @@ fun AddEditTransactionSheet(
                     merchantText = it
                     merchantError = false
                 },
-                label = { Text("Merchant / Store Name") },
+                label = { Text(if (isCredit) "Sender / Source Name" else "Merchant / Store Name") },
                 singleLine = true,
                 isError = merchantError,
-                supportingText = if (merchantError) { { Text("Merchant name is required") } } else null,
+                supportingText = if (merchantError) { { Text(if (isCredit) "Sender or source is required" else "Merchant name is required") } } else null,
                 colors = fieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -294,7 +436,7 @@ fun AddEditTransactionSheet(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                quickMerchants.forEach { m ->
+                (if (isCredit) quickSources else quickMerchants).forEach { m ->
                     FilterChip(
                         selected = merchantText.equals(m, ignoreCase = true),
                         onClick = { merchantText = m },
@@ -311,40 +453,71 @@ fun AddEditTransactionSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Text(
-                text = "CATEGORY",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = Emerald300,
-                letterSpacing = 1.sp
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                TransactionCategory.entries.forEach { cat ->
-                    val isSelected = selectedCategory == cat
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedCategory = cat },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = cat.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = if (isSelected) ObsidianDeep else cat.color
+            if (isCredit) {
+                Text(
+                    text = "INCOME / CREDIT TYPE",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = AuroraCyan,
+                    letterSpacing = 1.sp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    creditSubtypes.forEach { subtype ->
+                        val isSelected = selectedCreditSubtype == subtype
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { selectedCreditSubtype = subtype },
+                            label = { Text(subtype, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color(0x991A123B),
+                                labelColor = MintTextSecondary,
+                                selectedContainerColor = AuroraCyan,
+                                selectedLabelColor = ObsidianDeep
                             )
-                        },
-                        label = { Text(cat.displayName, fontSize = 12.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0x991A123B),
-                            labelColor = MintTextSecondary,
-                            selectedContainerColor = cat.color,
-                            selectedLabelColor = ObsidianDeep
                         )
-                    )
+                    }
+                }
+            } else {
+                Text(
+                    text = "CATEGORY",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Emerald300,
+                    letterSpacing = 1.sp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    TransactionCategory.entries.forEach { cat ->
+                        val isSelected = selectedCategory == cat
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { selectedCategory = cat },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = cat.icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (isSelected) ObsidianDeep else cat.color
+                                )
+                            },
+                            label = { Text(cat.displayName, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color(0x991A123B),
+                                labelColor = MintTextSecondary,
+                                selectedContainerColor = cat.color,
+                                selectedLabelColor = ObsidianDeep
+                            )
+                        )
+                    }
                 }
             }
 
@@ -413,35 +586,36 @@ fun AddEditTransactionSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Recurring Subscription / Bill",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MintTextPrimary
-                    )
-                    Text(
-                        text = "Marks this expense as fixed recurring cost",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MintTextSecondary
+            if (!isCredit) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Recurring Subscription / Bill",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MintTextPrimary
+                        )
+                        Text(
+                            text = "Marks this expense as fixed recurring cost",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MintTextSecondary
+                        )
+                    }
+                    Switch(
+                        checked = isRecurring,
+                        onCheckedChange = { isRecurring = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = ObsidianDeep,
+                            checkedTrackColor = Emerald400
+                        ),
+                        modifier = Modifier.testTag("recurring_expense_switch")
                     )
                 }
-                Switch(
-                    checked = isRecurring,
-                    onCheckedChange = { isRecurring = it },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = ObsidianDeep,
-                        checkedTrackColor = Emerald400
-                    ),
-                    modifier = Modifier.testTag("recurring_expense_switch")
-                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -473,19 +647,36 @@ fun AddEditTransactionSheet(
                         merchantError = true
                         return@Tactile3DButton
                     }
-                    onSave(
-                        initialItem?.id,
-                        amount,
-                        merchantText.trim(),
-                        selectedCategory,
-                        selectedPaymentMethod,
-                        initialItem?.timestamp ?: defaultTimestamp,
+                    val finalNotes = if (isCredit) {
+                        val baseNotes = DailyLedgerHelper.mergeUpiAppIntoNotes(
+                            paymentMethod = selectedPaymentMethod,
+                            selectedUpiApp = selectedUpiApp,
+                            existingNotes = notesText
+                        ).orEmpty()
+                        if (baseNotes.contains(selectedCreditSubtype, ignoreCase = true)) {
+                            baseNotes.ifBlank { selectedCreditSubtype }
+                        } else if (baseNotes.isBlank()) {
+                            selectedCreditSubtype
+                        } else {
+                            "$selectedCreditSubtype • $baseNotes"
+                        }
+                    } else {
                         DailyLedgerHelper.mergeUpiAppIntoNotes(
                             paymentMethod = selectedPaymentMethod,
                             selectedUpiApp = selectedUpiApp,
                             existingNotes = notesText
-                        ),
-                        isRecurring
+                        )
+                    }
+                    onSave(
+                        initialItem?.id,
+                        amount,
+                        merchantText.trim(),
+                        if (isCredit) TransactionCategory.Other else selectedCategory,
+                        selectedPaymentMethod,
+                        initialItem?.timestamp ?: defaultTimestamp,
+                        finalNotes,
+                        if (isCredit) false else isRecurring,
+                        selectedType
                     )
                 },
                 modifier = Modifier
@@ -501,6 +692,8 @@ fun AddEditTransactionSheet(
                 Text(
                     text = when {
                         isFrozenArchive -> "Close Frozen Archive"
+                        isCredit && initialItem == null -> "Save Received Money"
+                        isCredit -> "Save Changes"
                         initialItem == null -> "Add Expense"
                         else -> "Save Changes"
                     },

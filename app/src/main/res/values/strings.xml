@@ -11,4 +11,36 @@
     <string name="sms_restricted_use_notification_capture">Or Enable UPI Notification Auto-Capture</string>
     <string name="battery_unrestricted_button_label">Allow Unrestricted Background Battery</string>
     <string name="notification_listener_label">Auto-Track UPI Payments</string>
+
+    <!-- Prominent In-App SMS Disclosure -->
+    <string name="sms_disclosure_title">SMS Auto-Tracking Disclosure</string>
+    <string name="sms_disclosure_badge">ON-DEVICE PRIVACY</string>
+    <string name="sms_disclosure_explanation">This app reads bank and UPI transaction SMS messages locally on your device to automatically log your daily Sent (Expenses) and Received (Income) transactions.</string>
+    <string name="sms_disclosure_privacy_guarantee">Your personal chats, OTPs, and raw SMS messages are NEVER uploaded to any server or shared with third parties. All data stays 100% on your device.</string>
+    <string name="sms_disclosure_data_note">Only extracted fields (SN, Date &amp; Time, Amount, Merchant, UPI App, and Type) are stored locally. OTPs, verification codes, and personal messages are ignored immediately.</string>
+    <string name="sms_disclosure_allow_button">Continue &amp; Allow</string>
+    <string name="sms_disclosure_skip_button">Skip (Use Manually)</string>
+
+    <!-- Built-in Privacy Policy Screen -->
+    <string name="privacy_policy_menu_label">Privacy Policy</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_subtitle">100% On-Device • Zero Server Uploads</string>
+    <string name="privacy_policy_section_sms_title">How SMS &amp; Notification Data Is Processed</string>
+    <string name="privacy_policy_section_sms_body">Expense Tracker reads bank and UPI transaction SMS messages (and optional UPI app notifications if you enable Notification Access) strictly on your device. All messages are parsed locally in memory to identify Sent (Expenses) and Received (Income) payments.</string>
+    <string name="privacy_policy_section_filter_title">OTP &amp; Personal Message Filtering</string>
+    <string name="privacy_policy_section_filter_body">Any message containing OTPs, verification codes, one-time passwords, security codes, promotional offers, or lacking explicit bank/UPI debit or credit indicators is immediately discarded. Raw SMS message bodies are never stored in the database or sent anywhere—only extracted fields (SN, Date &amp; Time, Amount, Merchant, UPI App, Type, and optional Ref ID) are saved.</string>
+    <string name="privacy_policy_section_storage_title">No Servers, No Third-Party Sharing</string>
+    <string name="privacy_policy_section_storage_body">This app does not even request Internet permission. Your financial records, personal chats, OTPs, and raw messages are never uploaded to any server, sold, or shared with advertisers or third parties.</string>
+    <string name="privacy_policy_section_permissions_title">Minimal Permissions Used</string>
+    <string name="privacy_policy_section_permissions_body">• READ_SMS &amp; RECEIVE_SMS: Used solely to detect and log UPI/bank transaction alerts locally.\n• Notification Listener (Optional): Only active if you manually enable it in Android Settings.\n• No Contacts, Location, Call Logs, Camera, or Storage permissions are requested.</string>
+    <string name="privacy_policy_section_control_title">Export, Delete &amp; Revoke Anytime</string>
+    <string name="privacy_policy_section_control_body">You have complete control over your data. You can export your records as CSV or backup files, permanently wipe all stored transactions inside the app, or revoke SMS permission anytime in Android Settings → Apps → Expense Tracker → Permissions → SMS. Manual entry continues to work even with SMS disabled.</string>
+    <string name="privacy_policy_export_button">Export My Data</string>
+    <string name="privacy_policy_delete_button">Delete All Data</string>
+    <string name="privacy_policy_delete_confirm_title">Delete All Stored Data?</string>
+    <string name="privacy_policy_delete_confirm_body">This permanently removes all saved Expenses and Received Money records from this device. This action cannot be undone.</string>
+    <string name="privacy_policy_delete_confirm_button">Delete Permanently</string>
+    <string name="privacy_policy_cancel_button">Cancel</string>
+    <string name="privacy_policy_revoke_button">Revoke SMS Permission in Settings</string>
+    <string name="privacy_policy_close_button">Close</string>
 </resources>

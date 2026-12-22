@@ -441,8 +441,8 @@ fun Today3DSpendHero(
                                 else -> "${activeDay?.dateString.orEmpty()} (${activeDay?.dayLabel.orEmpty()})"
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = MintTextSecondary,
-                            fontWeight = FontWeight.SemiBold,
+                            color = if (safeIdx == bars.lastIndex && summary.isViewingToday) AuroraCyan else MintTextSecondary,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -453,7 +453,7 @@ fun Today3DSpendHero(
                                 fontFeatureSettings = "tnum"
                             ),
                             fontWeight = FontWeight.ExtraBold,
-                            color = MintTextPrimary,
+                            color = if (safeIdx == bars.lastIndex) AuroraGold else MintTextPrimary,
                             fontSize = 20.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -570,13 +570,22 @@ fun Today3DSpendHero(
                                         drawPath(topPath, color = topColor)
                                     }
 
-                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Spacer(modifier = Modifier.height(3.dp))
                                     Text(
-                                        text = if (isToday && summary.isViewingToday) "T" else item.dayLabel.take(1),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 9.sp,
+                                        text = if (isToday && summary.isViewingToday) "TD" else item.dayLabel.take(2),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = JetBrainsMonoFontFamily
+                                        ),
+                                        fontSize = 8.5.sp,
                                         fontWeight = if (isSelected || isToday) FontWeight.ExtraBold else FontWeight.Medium,
-                                        color = if (isSelected || isToday) Emerald300 else MintTextSecondary.copy(alpha = 0.7f)
+                                        color = if (isSelected || isToday) AuroraCyan else MintTextSecondary.copy(alpha = 0.78f),
+                                        maxLines = 1
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(if (isSelected || isToday) 4.dp else 0.dp)
+                                            .background(if (isToday) AuroraGold else AuroraCyan, CircleShape)
                                     )
                                 }
                             }

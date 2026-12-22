@@ -13,6 +13,7 @@ import com.example.engine.DailyLedgerHelper
 import com.example.model.ExpenseFilterState
 import com.example.model.PeriodSummaryMetrics
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -33,20 +34,28 @@ object ExportService {
 
     /**
      * Pure CSV formatter producing an Excel / Google Sheets compatible table with exact columns:
-     * SN,Date & Time,Transaction Amount,Merchant Name,UPI App
-     * Followed by the mandatory bottom summary row: Total Amount =
+     * - Expense (default): SN,Date & Time,Transaction Amount,Merchant Name,UPI App + Total Amount =
+     * - Received (isCreditLedger = true): SN,Date & Time,Amount Received,Sender / Source,UPI App + Total Received =
      */
     fun buildLedgerCsvContent(
         transactions: List<TransactionItem>,
         summaryLabel: String? = null,
-        zoneId: ZoneId = AnalyticsEngine.defaultZoneId
+        zoneId: ZoneId = AnalyticsEngine.defaultZoneId,
+        isCreditLedger: Boolean = false
     ): String {
-        val sorted = transactions.sortedBy { it.timestamp }
+        val targetType = if (isCreditLedger) TransactionType.CREDIT else TransactionType.DEBIT
+        val sorted = transactions
+            .filter { it.type == targetType }
+            .sortedBy { it.timestamp }
         val total = sorted.sumOf { it.amount }
         val sb = StringBuilder()
 
-        // Exact 5-column header matching the 3D Daily Ledger Table
-        sb.append("SN,Date & Time,Transaction Amount,Merchant Name,UPI App\r\n")
+        if (isCreditLedger) {
+            sb.append("SN,Date & Time,Amount Received,Sender / Source,UPI App\r\n")
+        } else {
+            // Exact 5-column header matching the 3D Daily Ledger Table
+            sb.append("SN,Date & Time,Transaction Amount,Merchant Name,UPI App\r\n")
+        }
 
         sorted.forEachIndexed { index, tx ->
             val sn = index + 1
@@ -54,7 +63,8 @@ object ExportService {
                 .atZone(zoneId)
                 .format(dateTimeCsvFormatter)
             val amountStr = "%.2f".format(Locale.ROOT, tx.amount)
-            val merchant = tx.merchantName.ifBlank { "UPI Merchant" }
+            val fallbackName = if (isCreditLedger) "UPI Sender" else "UPI Merchant"
+            val merchant = tx.merchantName.ifBlank { fallbackName }
             val upiApp = DailyLedgerHelper.extractUpiApp(tx)
 
             sb.append(sn)
@@ -69,10 +79,12 @@ object ExportService {
                 .append("\r\n")
         }
 
-        // Exact bottom summary row displaying Total Amount =
+        // Exact bottom summary row displaying Total Amount = or Total Received =
         val formattedTotal = AnalyticsEngine.formatRupees(total)
         val periodNote = summaryLabel ?: "${sorted.size} ${if (sorted.size == 1) "entry" else "entries"}"
-        sb.append("Total Amount =,")
+        val footerLabel = if (isCreditLedger) "Total Received =" else "Total Amount ="
+        sb.append(footerLabel)
+            .append(',')
             .append(escapeCsv(periodNote))
             .append(',')
             .append(escapeCsv(formattedTotal))
@@ -88,20 +100,48 @@ object ExportService {
         context: Context,
         date: LocalDate,
         transactions: List<TransactionItem>,
-        zoneId: ZoneId = AnalyticsEngine.defaultZoneId
+        zoneId: ZoneId = AnalyticsEngine.defaultZoneId,
+        isCreditLedger: Boolean = false
     ): File = withContext(Dispatchers.IO) {
+        val targetType = if (isCreditLedger) TransactionType.CREDIT else TransactionType.DEBIT
         val startMs = AnalyticsEngine.toStartOfDay(date, zoneId)
         val endMs = AnalyticsEngine.toEndOfDay(date, zoneId)
-        val dayTxs = transactions.filter { it.timestamp in startMs..endMs }
-        val fileName = "DailyLedger_${date.format(fileDateFormatter)}.csv"
+        val dayTxs = transactions.filter { it.timestamp in startMs..endMs && it.type == targetType }
+        val prefix = if (isCreditLedger) "ReceivedMoney_" else "DailyLedger_"
+        val fileName = "${prefix}${date.format(fileDateFormatter)}.csv"
         val label = "${date.format(humanDateFormatter)} (12:00 AM - 11:59 PM)"
-        val content = buildLedgerCsvContent(dayTxs, summaryLabel = label, zoneId = zoneId)
+        val content = buildLedgerCsvContent(
+            dayTxs,
+            summaryLabel = label,
+            zoneId = zoneId,
+            isCreditLedger = isCreditLedger
+        )
+        writeUtf8BomCsvFile(context, fileName, content)
+    }
+
+    /**
+     * Generates an Excel-compatible CSV file strictly for Received Money (Credit) entries.
+     */
+    suspend fun generateReceivedCsv(
+        context: Context,
+        transactions: List<TransactionItem>,
+        label: String,
+        zoneId: ZoneId = AnalyticsEngine.defaultZoneId
+    ): File = withContext(Dispatchers.IO) {
+        val creditTxs = transactions.filter { it.type == TransactionType.CREDIT }
+        val fileName = "ReceivedMoney_${LocalDate.now(zoneId).format(fileDateFormatter)}.csv"
+        val content = buildLedgerCsvContent(
+            creditTxs,
+            summaryLabel = label,
+            zoneId = zoneId,
+            isCreditLedger = true
+        )
         writeUtf8BomCsvFile(context, fileName, content)
     }
 
     /**
      * Generates an Excel-compatible CSV file for any filtered range or all-time history
-     * using the exact same 5 columns + bottom Total Amount = summary row.
+     * using the exact same 5 columns + bottom Total Amount = summary row (DEBIT expenses only).
      */
     suspend fun generateCsv(
         context: Context,
@@ -110,6 +150,7 @@ object ExportService {
         metrics: PeriodSummaryMetrics
     ): File = withContext(Dispatchers.IO) {
         val zoneId = AnalyticsEngine.defaultZoneId
+        val debitOnly = transactions.filter { it.type == TransactionType.DEBIT }
         val startDate = AnalyticsEngine.toLocalDate(filter.range.startDate, zoneId)
         val endDate = AnalyticsEngine.toLocalDate(filter.range.endDate, zoneId)
         val isSingleDay = startDate == endDate
@@ -121,9 +162,9 @@ object ExportService {
         val label = if (isSingleDay) {
             "${startDate.format(humanDateFormatter)} (12:00 AM - 11:59 PM)"
         } else {
-            "${startDate.format(humanDateFormatter)} to ${endDate.format(humanDateFormatter)} (${transactions.size} entries)"
+            "${startDate.format(humanDateFormatter)} to ${endDate.format(humanDateFormatter)} (${debitOnly.size} entries)"
         }
-        val content = buildLedgerCsvContent(transactions, summaryLabel = label, zoneId = zoneId)
+        val content = buildLedgerCsvContent(debitOnly, summaryLabel = label, zoneId = zoneId)
         writeUtf8BomCsvFile(context, fileName, content)
     }
 
@@ -182,6 +223,7 @@ object ExportService {
                     val comma = if (index < transactions.size - 1) "," else ""
                     writer.appendLine("  {")
                     writer.appendLine("    \"id\": \"${tx.id}\",")
+                    writer.appendLine("    \"transactionType\": \"${tx.type.name}\",")
                     writer.appendLine("    \"amount\": ${tx.amount},")
                     writer.appendLine("    \"currency\": \"${tx.currency}\",")
                     writer.appendLine("    \"merchantName\": \"${escapeJson(tx.merchantName)}\",")
@@ -210,6 +252,7 @@ object ExportService {
         val startDateStr = AnalyticsEngine.toLocalDate(filter.range.startDate, zoneId).format(humanDateFormatter)
         val endDateStr = AnalyticsEngine.toLocalDate(filter.range.endDate, zoneId).format(humanDateFormatter)
 
+        val debitOnly = transactions.filter { it.type == TransactionType.DEBIT }
         val sb = StringBuilder()
         sb.appendLine("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         sb.appendLine("        EXPENSE TRACKER REPORT")
@@ -218,9 +261,9 @@ object ExportService {
         sb.appendLine("Preset: ${filter.range.preset.label} (${metrics.activeDays} days)")
         sb.appendLine("Generated: ${Instant.now().atZone(zoneId).format(humanDateFormatter)}")
         sb.appendLine("----------------------------------")
-        sb.appendLine("PERIOD SUMMARY:")
+        sb.appendLine("PERIOD SUMMARY (EXPENSES ONLY):")
         sb.appendLine("• Total Spent:         ${AnalyticsEngine.formatRupees(metrics.totalSpent)}")
-        sb.appendLine("• Total Transactions:  ${transactions.size}")
+        sb.appendLine("• Total Transactions:  ${debitOnly.size}")
         sb.appendLine("• Average Per Day:     ${AnalyticsEngine.formatRupees(metrics.averagePerDay)}")
         sb.appendLine("• Top Category:        ${metrics.topCategory?.category?.displayName ?: "N/A"} (${AnalyticsEngine.formatRupees(metrics.topCategory?.total ?: 0.0)})")
         sb.appendLine("• Top Merchant:        ${metrics.topMerchant?.name ?: "N/A"} (${AnalyticsEngine.formatRupees(metrics.topMerchant?.total ?: 0.0)})")
@@ -232,14 +275,14 @@ object ExportService {
             sb.appendLine("• ${cat.category.displayName.padEnd(14)}: ${AnalyticsEngine.formatRupees(cat.total)} (%.1f%%, %d tx)".format(cat.percentage, cat.count))
         }
         sb.appendLine("----------------------------------")
-        sb.appendLine("LEDGER ENTRIES (${transactions.take(30).size} of ${transactions.size}):")
-        transactions.sortedBy { it.timestamp }.take(30).forEachIndexed { idx, tx ->
+        sb.appendLine("LEDGER ENTRIES (${debitOnly.take(30).size} of ${debitOnly.size}):")
+        debitOnly.sortedBy { it.timestamp }.take(30).forEachIndexed { idx, tx ->
             val dateStr = Instant.ofEpochMilli(tx.timestamp).atZone(zoneId).format(dateFormatter)
             val app = DailyLedgerHelper.extractUpiApp(tx)
             sb.appendLine("${idx + 1}. $dateStr | ${tx.merchantName.padEnd(14)} | $app | ${AnalyticsEngine.formatRupees(tx.amount)}")
         }
         sb.appendLine("----------------------------------")
-        sb.appendLine("Total Amount = ${AnalyticsEngine.formatRupees(transactions.sumOf { it.amount })}")
+        sb.appendLine("Total Amount = ${AnalyticsEngine.formatRupees(debitOnly.sumOf { it.amount })}")
         sb.appendLine("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         sb.toString()
     }

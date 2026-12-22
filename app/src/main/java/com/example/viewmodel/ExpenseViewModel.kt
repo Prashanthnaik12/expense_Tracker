@@ -21,11 +21,14 @@ import com.example.model.PresetRange
 import com.example.model.TodaySpendSummary
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import com.example.model.WeekdayWeekendComparison
 import com.example.service.AnomalyFlag
 import com.example.service.ExportService
 import com.example.service.SmsSyncHelper
+import com.example.service.UpiDeduplicationHelper
 import com.example.service.UpiParserService
+import kotlinx.coroutines.sync.withLock
 import com.example.ui.components.ExportFormat
 import com.example.ui.components.ExportScope
 import kotlinx.coroutines.delay
@@ -45,7 +48,8 @@ import java.util.UUID
 
 enum class AppTab(val label: String) {
     ANALYTICS("Analytics"),
-    TRANSACTIONS("Transactions"),
+    TRANSACTIONS("Expenses"),
+    RECEIVED("Received"),
     MERCHANTS("Merchants")
 }
 
@@ -84,12 +88,44 @@ class ExpenseViewModel(
     )
     val filterState: StateFlow<ExpenseFilterState> = _filterState.asStateFlow()
 
+    private val _effectiveReferenceTime = MutableStateFlow(referenceTime)
+
     val allTransactions: StateFlow<List<TransactionItem>> = repository.allTransactions
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    // Single source of truth: strictly deduplicated by UTR first, then same amount within 3 min (180s)
+    val deduplicatedTransactions: StateFlow<List<TransactionItem>> = allTransactions
+        .map { list -> UpiDeduplicationHelper.deduplicateTransactions(list) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // Strictly DEBIT (sent/expense) deduplicated transactions — drives ALL expense metrics, orbs, charts & daily ledger
+    val allExpenses: StateFlow<List<TransactionItem>> = deduplicatedTransactions
+        .map { list -> list.filter { it.type == TransactionType.DEBIT } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // Strictly CREDIT (received/refund/cashback/deposit) deduplicated transactions — drives Received Money tab only
+    val allReceived: StateFlow<List<TransactionItem>> = deduplicatedTransactions
+        .map { list -> list.filter { it.type == TransactionType.CREDIT } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    private val _receivedSubtypeFilter = MutableStateFlow("ALL")
+    val receivedSubtypeFilter: StateFlow<String> = _receivedSubtypeFilter.asStateFlow()
 
     private val _currentTab = MutableStateFlow(AppTab.ANALYTICS)
     val currentTab: StateFlow<AppTab> = _currentTab.asStateFlow()
@@ -115,9 +151,9 @@ class ExpenseViewModel(
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
 
-    // Filtered transactions for current range & filters
+    // Filtered EXPENSE (DEBIT only) transactions for current range & filters
     val filteredTransactions: StateFlow<List<TransactionItem>> = combine(
-        allTransactions,
+        allExpenses,
         _filterState
     ) { txs, filter ->
         AnalyticsEngine.filterTransactions(txs, filter)
@@ -127,15 +163,16 @@ class ExpenseViewModel(
         initialValue = emptyList()
     )
 
-    // Current period summary metrics
+    // Current period summary metrics (single source of truth matching filtered deduplicated debits)
     val periodMetrics: StateFlow<PeriodSummaryMetrics> = combine(
         filteredTransactions,
-        _filterState
-    ) { txs, filter ->
+        _filterState,
+        _effectiveReferenceTime
+    ) { txs, filter, refTime ->
         AnalyticsEngine.computePeriodSummary(
             currentTransactions = txs,
             range = filter.range,
-            referenceTime = referenceTime
+            referenceTime = refTime
         )
     }.stateIn(
         scope = viewModelScope,
@@ -159,14 +196,14 @@ class ExpenseViewModel(
         initialValue = emptyMap()
     )
 
-    // Comparison metrics with previous equivalent period
+    // Comparison metrics with previous equivalent period (DEBIT expenses only)
     val comparisonMetrics: StateFlow<ComparisonMetrics> = combine(
-        allTransactions,
+        allExpenses,
         _filterState,
         periodMetrics
-    ) { allTxs, filter, currentMetrics ->
+    ) { expenses, filter, currentMetrics ->
         val (prevStart, prevEnd) = AnalyticsEngine.computePreviousEquivalentRange(filter.range)
-        val prevTransactions = allTxs.filter { it.timestamp in prevStart..prevEnd }
+        val prevTransactions = expenses.filter { it.timestamp in prevStart..prevEnd }
         AnalyticsEngine.computeComparisonMetrics(
             currentTotal = currentMetrics.totalSpent,
             previousTransactions = prevTransactions,
@@ -189,14 +226,14 @@ class ExpenseViewModel(
         )
     )
 
-    // Permanently archived daily totals across all dates stored in Room + frozen midnight status
+    // Permanently archived daily EXPENSE totals across all dates stored in Room + frozen midnight status
     val archivedDaySummaries: StateFlow<Map<LocalDate, DaySheetSummary>> = combine(
-        allTransactions,
+        allExpenses,
         _currentDay,
         _frozenDays
-    ) { allTxs, todayDate, frozenSet ->
+    ) { expenses, todayDate, frozenSet ->
         val zoneId = AnalyticsEngine.defaultZoneId
-        allTxs.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
+        expenses.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
             .mapValues { (date, txs) ->
                 DaySheetSummary(
                     date = date,
@@ -212,15 +249,15 @@ class ExpenseViewModel(
         initialValue = emptyMap()
     )
 
-    // Strict daily sheet transactions (12:00:00 AM - 11:59:59 PM) for the currently selected day
+    // Strict daily sheet EXPENSE transactions (12:00:00 AM - 11:59:59 PM) for the currently selected day
     val selectedDayTransactions: StateFlow<List<TransactionItem>> = combine(
-        allTransactions,
+        allExpenses,
         _selectedDay
-    ) { allTxs, activeDate ->
+    ) { expenses, activeDate ->
         val zoneId = AnalyticsEngine.defaultZoneId
         val startMs = AnalyticsEngine.toStartOfDay(activeDate, zoneId)
         val endMs = AnalyticsEngine.toEndOfDay(activeDate, zoneId)
-        allTxs
+        expenses
             .filter { it.timestamp in startMs..endMs }
             .sortedBy { it.timestamp }
     }.stateIn(
@@ -229,19 +266,106 @@ class ExpenseViewModel(
         initialValue = emptyList()
     )
 
-    // Selected-day summary & 7-day trend anchored to selectedDay (drives 3D Hero Orb & Bars)
+    // Strict daily RECEIVED (CREDIT only) transactions for the currently selected day
+    val selectedDayReceivedTransactions: StateFlow<List<TransactionItem>> = combine(
+        allReceived,
+        _selectedDay
+    ) { received, activeDate ->
+        val zoneId = AnalyticsEngine.defaultZoneId
+        val startMs = AnalyticsEngine.toStartOfDay(activeDate, zoneId)
+        val endMs = AnalyticsEngine.toEndOfDay(activeDate, zoneId)
+        received
+            .filter { it.timestamp in startMs..endMs }
+            .sortedBy { it.timestamp }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    // Filtered RECEIVED (CREDIT only) transactions for current range + subtype chip + search query
+    val filteredReceivedTransactions: StateFlow<List<TransactionItem>> = combine(
+        allReceived,
+        _filterState,
+        _receivedSubtypeFilter
+    ) { received, filter, subtype ->
+        val q = filter.searchQuery.trim().lowercase(Locale.ROOT)
+        received.filter { tx ->
+            if (tx.timestamp !in filter.range.startDate..filter.range.endDate) return@filter false
+            if (subtype != "ALL") {
+                val inferred = UpiParserService.inferCreditSubtype(tx.merchantName, tx.notes)
+                if (!inferred.equals(subtype, ignoreCase = true)) return@filter false
+            }
+            if (q.isNotBlank()) {
+                val matchesMerchant = tx.merchantName.lowercase(Locale.ROOT).contains(q)
+                val matchesNotes = tx.notes?.lowercase(Locale.ROOT)?.contains(q) == true
+                val matchesAmount = tx.amount.toString().contains(q)
+                if (!matchesMerchant && !matchesNotes && !matchesAmount) return@filter false
+            }
+            true
+        }.sortedByDescending { it.timestamp }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    val receivedPeriodTotal: StateFlow<Double> = filteredReceivedTransactions
+        .map { list -> list.sumOf { it.amount } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0.0
+        )
+
+    val receivedSelectedDayTotal: StateFlow<Double> = selectedDayReceivedTransactions
+        .map { list -> list.sumOf { it.amount } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0.0
+        )
+
+    val receivedLast7Days: StateFlow<List<DailySpendingItem>> = combine(
+        allReceived,
+        _selectedDay
+    ) { received, activeDate ->
+        val zoneId = AnalyticsEngine.defaultZoneId
+        val dateFmt = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+        val dayFmt = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
+        val byDate = received.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
+        (6L downTo 0L).map { offset ->
+            val d = activeDate.minusDays(offset)
+            val txs = byDate[d].orEmpty()
+            val total = txs.sumOf { it.amount }
+            DailySpendingItem(
+                dateString = d.format(dateFmt),
+                dayLabel = d.format(dayFmt),
+                timestamp = AnalyticsEngine.toStartOfDay(d, zoneId),
+                total = total,
+                count = txs.size,
+                isZeroSpend = total == 0.0
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    // Selected-day EXPENSE summary & 7-day trend anchored to selectedDay (drives 3D Hero Orb & Bars — DEBIT ONLY)
     val todaySpendSummary: StateFlow<TodaySpendSummary> = combine(
-        allTransactions,
+        allExpenses,
         _selectedDay,
         _currentDay
-    ) { allTxs, activeDate, todayDate ->
+    ) { expenses, activeDate, todayDate ->
         val zoneId = AnalyticsEngine.defaultZoneId
         val yesterdayDate = activeDate.minusDays(1)
         val dateFmt = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
         val dayFmt = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
         val orbFmt = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
 
-        val byDate = allTxs.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
+        val byDate = expenses.groupBy { AnalyticsEngine.toLocalDate(it.timestamp, zoneId) }
         val activeList = byDate[activeDate].orEmpty()
         val prevList = byDate[yesterdayDate].orEmpty()
 
@@ -276,9 +400,24 @@ class ExpenseViewModel(
     )
 
     init {
-        // Freeze & archive any completed prior days as soon as Room emits stored transactions
+        // Freeze & archive any completed prior days and silently merge any pre-existing auto-tracked duplicates
         viewModelScope.launch {
             allTransactions.collect { txs ->
+                if (txs.size > 1) {
+                    val entities = txs.map { com.example.data.local.TransactionEntity.fromDomain(it) }
+                    val mergePlan = UpiDeduplicationHelper.computeDbMergePlan(entities)
+                    if (mergePlan.idsToDelete.isNotEmpty() || mergePlan.entitiesToUpdate.isNotEmpty()) {
+                        UpiDeduplicationHelper.saveMutex.withLock {
+                            mergePlan.entitiesToUpdate.forEach { entity ->
+                                repository.updateTransaction(entity.toDomain())
+                            }
+                            mergePlan.idsToDelete.forEach { dupId ->
+                                repository.deleteTransaction(dupId)
+                            }
+                        }
+                        return@collect
+                    }
+                }
                 if (archiveManager != null && txs.isNotEmpty()) {
                     val newlyFrozen = archiveManager.freezeAndArchiveCompletedDays(
                         today = _currentDay.value,
@@ -314,6 +453,7 @@ class ExpenseViewModel(
         if (actualToday.isAfter(trackedToday) || actualToday.isBefore(trackedToday)) {
             val wasFollowingToday = _selectedDay.value == trackedToday || _filterState.value.range.preset == PresetRange.TODAY
             _currentDay.value = actualToday
+            _effectiveReferenceTime.value = nowMillis
 
             viewModelScope.launch {
                 val manager = archiveManager ?: return@launch
@@ -490,6 +630,11 @@ class ExpenseViewModel(
         _filterState.value = _filterState.value.copy(minAmount = min, maxAmount = max)
     }
 
+    fun setReceivedSubtypeFilter(subtype: String) {
+        val current = _receivedSubtypeFilter.value
+        _receivedSubtypeFilter.value = if (current.equals(subtype, ignoreCase = true)) "ALL" else subtype
+    }
+
     fun clearAllFilters() {
         _filterState.value = _filterState.value.copy(
             category = "ALL",
@@ -528,7 +673,8 @@ class ExpenseViewModel(
         paymentMethod: PaymentMethod,
         timestamp: Long,
         notes: String?,
-        isRecurring: Boolean
+        isRecurring: Boolean,
+        type: TransactionType = TransactionType.DEBIT
     ) {
         viewModelScope.launch {
             val item = TransactionItem(
@@ -537,18 +683,27 @@ class ExpenseViewModel(
                 currency = "INR",
                 timestamp = timestamp,
                 merchantName = merchant.trim(),
-                category = category,
+                category = if (type == TransactionType.CREDIT) TransactionCategory.Other else category,
                 paymentMethod = paymentMethod,
                 notes = notes?.trim()?.ifBlank { null },
-                isRecurring = isRecurring,
-                createdAt = System.currentTimeMillis()
+                isRecurring = if (type == TransactionType.CREDIT) false else isRecurring,
+                createdAt = System.currentTimeMillis(),
+                type = type
             )
             if (id == null) {
                 repository.insertTransaction(item)
-                _toastMessage.value = "Expense of ${AnalyticsEngine.formatRupees(amount)} added"
+                _toastMessage.value = if (type == TransactionType.CREDIT) {
+                    "Received +${AnalyticsEngine.formatRupees(amount)} routed to Received Money"
+                } else {
+                    "Expense of ${AnalyticsEngine.formatRupees(amount)} added"
+                }
             } else {
                 repository.updateTransaction(item)
-                _toastMessage.value = "Transaction updated"
+                _toastMessage.value = if (type == TransactionType.CREDIT) {
+                    "Received entry updated"
+                } else {
+                    "Expense updated"
+                }
             }
             _isAddSheetOpen.value = false
             _editingTransaction.value = null
@@ -576,14 +731,16 @@ class ExpenseViewModel(
     fun exportDailyLedgerCsv(
         context: Context,
         date: LocalDate,
-        transactions: List<TransactionItem>
+        transactions: List<TransactionItem>,
+        isCreditLedger: Boolean = false
     ) {
         viewModelScope.launch {
             try {
                 val file = ExportService.generateDailyLedgerCsv(
                     context = context,
                     date = date,
-                    transactions = transactions
+                    transactions = transactions,
+                    isCreditLedger = isCreditLedger
                 )
                 val savedUri = ExportService.saveCsvToDownloads(context, file)
                 ExportService.shareFile(context, file, "text/csv")
@@ -599,17 +756,42 @@ class ExpenseViewModel(
         }
     }
 
+    fun exportReceivedCsv(
+        context: Context,
+        transactions: List<TransactionItem>,
+        label: String
+    ) {
+        viewModelScope.launch {
+            try {
+                val file = ExportService.generateReceivedCsv(
+                    context = context,
+                    transactions = transactions,
+                    label = label
+                )
+                val savedUri = ExportService.saveCsvToDownloads(context, file)
+                ExportService.shareFile(context, file, "text/csv")
+                _toastMessage.value = if (savedUri != null) {
+                    "Saved ${file.name} to Downloads (${transactions.size} received)"
+                } else {
+                    "Exported ${file.name}"
+                }
+            } catch (e: Exception) {
+                _toastMessage.value = "Export failed: ${e.localizedMessage}"
+            }
+        }
+    }
+
     fun exportData(context: Context, format: ExportFormat, scope: ExportScope) {
         viewModelScope.launch {
             try {
                 val targetTransactions = when (scope) {
                     ExportScope.SELECTED_DAY -> selectedDayTransactions.value
                     ExportScope.CURRENT_PERIOD -> filteredTransactions.value
-                    ExportScope.ALL_TIME -> allTransactions.value
+                    ExportScope.ALL_TIME -> if (format == ExportFormat.JSON) allTransactions.value else allExpenses.value
                 }
 
                 if (scope != ExportScope.SELECTED_DAY && targetTransactions.isEmpty()) {
-                    _toastMessage.value = "No transactions found to export"
+                    _toastMessage.value = "No expenses found to export"
                     return@launch
                 }
 
@@ -720,11 +902,16 @@ class ExpenseViewModel(
         viewModelScope.launch {
             _isSyncingSms.value = true
             try {
-                val count = SmsSyncHelper.scanExistingSms(context)
-                if (count > 0) {
-                    _toastMessage.value = "Synced $count UPI transactions from SMS"
-                } else {
-                    _toastMessage.value = "No new UPI debit SMS found"
+                val result = SmsSyncHelper.scanExistingSmsDetailed(context)
+                _toastMessage.value = when {
+                    result.debitCount > 0 && result.creditCount > 0 ->
+                        "Synced ${result.debitCount} expenses & ${result.creditCount} received from SMS"
+                    result.debitCount > 0 ->
+                        "Synced ${result.debitCount} expenses from SMS"
+                    result.creditCount > 0 ->
+                        "Synced ${result.creditCount} received entries to Received Money"
+                    else ->
+                        "No new UPI SMS found"
                 }
             } catch (e: Exception) {
                 _toastMessage.value = "SMS sync failed: ${e.localizedMessage}"
@@ -738,24 +925,64 @@ class ExpenseViewModel(
         viewModelScope.launch {
             val parsed = UpiParserService.parseUpiMessage(sharedText)
             if (parsed == null || parsed.amount <= 0.0) {
-                _toastMessage.value = "No UPI debit amount detected in shared message"
+                _toastMessage.value = "No UPI transaction amount detected in shared message"
                 return@launch
             }
             val now = System.currentTimeMillis()
-            val item = TransactionItem(
-                id = UUID.randomUUID().toString(),
-                amount = parsed.amount,
-                currency = "INR",
-                timestamp = now,
-                merchantName = parsed.merchantName,
-                category = parsed.category,
-                paymentMethod = parsed.paymentMethod,
-                notes = "Auto-saved (${parsed.upiApp})${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
-                isRecurring = false,
-                createdAt = now
-            )
-            repository.insertTransaction(item)
-            _toastMessage.value = "Auto-saved ${AnalyticsEngine.formatRupees(parsed.amount)} to ${parsed.merchantName}"
+            UpiDeduplicationHelper.saveMutex.withLock {
+                val existingList = allTransactions.value
+                val duplicate = existingList.firstOrNull { tx ->
+                    UpiDeduplicationHelper.isSameTransaction(
+                        existingType = tx.type.name,
+                        existingTimestamp = tx.timestamp,
+                        existingAmount = tx.amount,
+                        existingNotes = tx.notes,
+                        candidateType = parsed.type,
+                        candidateTimestamp = now,
+                        candidateAmount = parsed.amount,
+                        candidateRef = parsed.upiRef
+                    )
+                }
+                if (duplicate != null) {
+                    val enriched = UpiDeduplicationHelper.buildEnrichedItemOrNull(
+                        existing = duplicate,
+                        parsed = parsed,
+                        preferredAppLabel = parsed.upiApp
+                    )
+                    if (enriched != null) {
+                        repository.updateTransaction(enriched)
+                        _toastMessage.value = "Merged duplicate ${AnalyticsEngine.formatRupees(parsed.amount)} (${enriched.merchantName})"
+                    } else {
+                        _toastMessage.value = "Already logged ${AnalyticsEngine.formatRupees(parsed.amount)} (duplicate skipped)"
+                    }
+                    return@withLock
+                }
+
+                val subtypePrefix = if (parsed.type == TransactionType.CREDIT) {
+                    "${UpiParserService.inferCreditSubtype(parsed.merchantName, sharedText)} • "
+                } else {
+                    ""
+                }
+                val item = TransactionItem(
+                    id = UUID.randomUUID().toString(),
+                    amount = parsed.amount,
+                    currency = "INR",
+                    timestamp = now,
+                    merchantName = parsed.merchantName,
+                    category = if (parsed.type == TransactionType.CREDIT) TransactionCategory.Other else parsed.category,
+                    paymentMethod = parsed.paymentMethod,
+                    notes = "${subtypePrefix}Auto-saved (${parsed.upiApp})${if (parsed.upiRef != null) " • Ref: ${parsed.upiRef}" else ""}",
+                    isRecurring = false,
+                    createdAt = now,
+                    type = parsed.type
+                )
+                repository.insertTransaction(item)
+                _toastMessage.value = if (parsed.type == TransactionType.CREDIT) {
+                    "Auto-saved +${AnalyticsEngine.formatRupees(parsed.amount)} received from ${parsed.merchantName}"
+                } else {
+                    "Auto-saved ${AnalyticsEngine.formatRupees(parsed.amount)} expense to ${parsed.merchantName}"
+                }
+            }
         }
     }
 

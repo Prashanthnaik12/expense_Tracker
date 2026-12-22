@@ -2,6 +2,7 @@ package com.example.engine
 
 import com.example.model.PaymentMethod
 import com.example.model.TransactionItem
+import com.example.model.TransactionType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -146,13 +147,14 @@ object DailyLedgerHelper {
     fun buildDailyLedger(
         date: LocalDate,
         transactions: List<TransactionItem>,
-        zoneId: ZoneId = AnalyticsEngine.defaultZoneId
+        zoneId: ZoneId = AnalyticsEngine.defaultZoneId,
+        transactionType: TransactionType = TransactionType.DEBIT
     ): DailyLedgerTable {
         val startMs = AnalyticsEngine.toStartOfDay(date, zoneId)
         val endMs = AnalyticsEngine.toEndOfDay(date, zoneId)
 
         val dayTransactions = transactions
-            .filter { it.timestamp in startMs..endMs }
+            .filter { it.timestamp in startMs..endMs && it.type == transactionType }
             .sortedBy { it.timestamp }
 
         val rows = dayTransactions.mapIndexed { index, tx ->

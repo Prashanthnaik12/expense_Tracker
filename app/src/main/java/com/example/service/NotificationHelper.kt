@@ -44,8 +44,17 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val title = "UPI Spent: ${AnalyticsEngine.formatRupees(item.amount)}"
-        val content = "${item.merchantName} (${item.category.displayName}) auto-recorded"
+        val isCredit = item.type == com.example.model.TransactionType.CREDIT
+        val title = if (isCredit) {
+            "UPI Received: +${AnalyticsEngine.formatRupees(item.amount)}"
+        } else {
+            "UPI Spent: ${AnalyticsEngine.formatRupees(item.amount)}"
+        }
+        val content = if (isCredit) {
+            "From ${item.merchantName} routed to Received Money"
+        } else {
+            "${item.merchantName} (${item.category.displayName}) auto-recorded"
+        }
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
