@@ -133,15 +133,15 @@ fun AddEditTransactionSheet(
     val creditSubtypes = listOf("Received", "Refund", "Cashback", "Salary", "Deposit", "Added")
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = Color(0xBB1E1542),
-        unfocusedContainerColor = Color(0x99130C2B),
-        focusedBorderColor = Emerald400,
-        unfocusedBorderColor = BevelBorderMint,
+        focusedContainerColor = Color(0x36FFFFFF),
+        unfocusedContainerColor = Color(0x22FFFFFF),
+        focusedBorderColor = Color(0xFF67E8F9),
+        unfocusedBorderColor = Color(0x88FFFFFF),
         focusedTextColor = MintTextPrimary,
         unfocusedTextColor = MintTextPrimary,
-        focusedLabelColor = Emerald300,
+        focusedLabelColor = Color.White,
         unfocusedLabelColor = MintTextSecondary,
-        cursorColor = Emerald400
+        cursorColor = Color(0xFF67E8F9)
     )
 
     ModalBottomSheet(
@@ -442,9 +442,9 @@ fun AddEditTransactionSheet(
                         onClick = { merchantText = m },
                         label = { Text(m, fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xBB0F2D82),
+                            containerColor = Color(0x26FFFFFF),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedContainerColor = Color(0xCC8B5CF6),
                             selectedLabelColor = Color.White
                         )
                     )
@@ -474,9 +474,9 @@ fun AddEditTransactionSheet(
                             onClick = { selectedCreditSubtype = subtype },
                             label = { Text(subtype, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0xBB0F2D82),
+                                containerColor = Color(0x26FFFFFF),
                                 labelColor = MintTextSecondary,
-                                selectedContainerColor = Color(0xFF2563EB),
+                                selectedContainerColor = Color(0xCC8B5CF6),
                                 selectedLabelColor = Color.White
                             )
                         )
@@ -511,9 +511,9 @@ fun AddEditTransactionSheet(
                             },
                             label = { Text(cat.displayName, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0xBB0F2D82),
+                                containerColor = Color(0x26FFFFFF),
                                 labelColor = MintTextSecondary,
-                                selectedContainerColor = cat.color,
+                                selectedContainerColor = cat.color.copy(alpha = 0.80f),
                                 selectedLabelColor = Color.White
                             )
                         )
@@ -543,9 +543,9 @@ fun AddEditTransactionSheet(
                         onClick = { selectedPaymentMethod = method },
                         label = { Text(method.displayName, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xBB0F2D82),
+                            containerColor = Color(0x26FFFFFF),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedContainerColor = Color(0xCC8B5CF6),
                             selectedLabelColor = Color.White
                         )
                     )
@@ -574,9 +574,9 @@ fun AddEditTransactionSheet(
                                 onClick = { selectedUpiApp = app },
                                 label = { Text(app, fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = Color(0xBB0F2D82),
+                                    containerColor = Color(0x26FFFFFF),
                                     labelColor = MintTextSecondary,
-                                    selectedContainerColor = Color(0xFF2563EB),
+                                    selectedContainerColor = Color(0xCC8B5CF6),
                                     selectedLabelColor = Color.White
                                 ),
                                 modifier = Modifier.testTag("sheet_upi_app_$app")

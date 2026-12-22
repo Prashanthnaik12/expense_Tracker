@@ -567,18 +567,19 @@ object UpiParserService {
 
     private val UPI_APP_RULES: List<Pair<Regex, String>> = listOf(
         // Google Pay (handles, names, sender IDs)
-        Regex("""(?:@okhdfcbank|@okaxis|@oksbi|@okicici|@okbizaxis|@okbizicici|@okbizhdfc|@okbizsbi|\bgoogle[\s-]*pay\b|\bg[\s-]*pay\b|\bgpayin\b|\btez\b|\bokhdfc\b|\bokaxis\b|\boksbi\b|\bokicici\b)""", RegexOption.IGNORE_CASE) to "Google Pay",
+        Regex("""(?:@okhdfcbank|@okhdfc|@okaxis|@oksbi|@okicici|@okicic|@okbizaxis|@okbizicici|@okbizhdfc|@okbizsbi|\bgoogle[\s-]*pay\b|\bg[\s-]*pay\b|\bgpayin\b|\bgpay\.in\b|\btez\b|\bokhdfc\b|\bokaxis\b|\boksbi\b|\bokicici\b|\bokicic\b)""", RegexOption.IGNORE_CASE) to "Google Pay",
         // PhonePe (handles, names, sender IDs)
-        Regex("""(?:@ybl|@ibl|@axl|\bphone[\s-]*pe\b|\bphonepay\b|\bphonpe\b|\bphnpe\b)""", RegexOption.IGNORE_CASE) to "PhonePe",
+        Regex("""(?:@ybl|@ibl|@axl|\bphone[\s-]*pe\b|\bphonepay\b|\bphonpe\b|\bphnpe\b|\bphpe\b|\bphonepe\.com\b)""", RegexOption.IGNORE_CASE) to "PhonePe",
         // Paytm (handles, names, sender IDs)
-        Regex("""(?:@paytm|@paytmqr|@pthdfc|@ptaxis|@ptsbi|@ptyes|@ptpay|\bpaytm(?:b|upi|qr)?\b)""", RegexOption.IGNORE_CASE) to "Paytm UPI",
+        Regex("""(?:@paytm|@paytmqr|@pthdfc|@ptaxis|@ptsbi|@ptyes|@ptpay|\bpaytm(?:b|bank|wallet|merchant|upi|qr)?\b|\bpaytm\.com\b)""", RegexOption.IGNORE_CASE) to "Paytm UPI",
         // Amazon Pay
         Regex("""(?:@apl|@yapl|@rapl|\bamazon[\s-]*pay\b|\bamazonpay\b|\bamzpay\b)""", RegexOption.IGNORE_CASE) to "Amazon Pay",
         // WhatsApp Pay
-        Regex("""(?:@waaxis|@wahdfcbank|@wasbi|@waicici|\bwhatsapp(?:\s*pay)?\b|\bwa[\s-]*pay\b)""", RegexOption.IGNORE_CASE) to "WhatsApp Pay",
+        Regex("""(?:@waaxis|@wahdfcbank|@wahdfc|@wasbi|@waicici|@waicic|\bwhatsapp(?:\s*pay)?\b|\bwa[\s-]*pay\b)""", RegexOption.IGNORE_CASE) to "WhatsApp Pay",
         // CRED (strict word boundaries so "credited" / "credit" NEVER match!)
         Regex("""(?:@axisb|\bcred[\s-]*pay\b|\bcredin\b|\bcred\.club\b|\bcred\s+upi\b|\bcred\b)""", RegexOption.IGNORE_CASE) to "CRED UPI",
         // BHIM
+        Regex("""(?:\bbhim[\s-]*sbi[\s-]*pay\b)""", RegexOption.IGNORE_CASE) to "BHIM SBI Pay",
         Regex("""(?:\bbhim(?:up|upi)?\b)""", RegexOption.IGNORE_CASE) to "BHIM UPI",
         // PayZapp
         Regex("""(?:@payzapp|@pz\b|\bpayzapp\b|\bpzapp\b)""", RegexOption.IGNORE_CASE) to "PayZapp",
@@ -611,27 +612,35 @@ object UpiParserService {
         // POP UPI
         Regex("""(?:@popyes|\bpop[\s-]*upi\b|\bpopclub\b)""", RegexOption.IGNORE_CASE) to "POP UPI",
         // Groww Pay
-        Regex("""(?:\bgroww[\s-]*pay\b|\bgroww\b)""", RegexOption.IGNORE_CASE) to "Groww Pay"
+        Regex("""(?:\bgroww[\s-]*pay\b|\bgroww\b)""", RegexOption.IGNORE_CASE) to "Groww Pay",
+        // Major Indian Bank UPI apps when explicitly mentioned
+        Regex("""(?:\bimobile(?:\s*pay)?\b)""", RegexOption.IGNORE_CASE) to "iMobile Pay",
+        Regex("""(?:\byono(?:\s*sbi)?\b)""", RegexOption.IGNORE_CASE) to "YONO SBI",
+        Regex("""(?:\bbob\s*world\b)""", RegexOption.IGNORE_CASE) to "bob World",
+        Regex("""(?:\bcanara\s*ai1\b)""", RegexOption.IGNORE_CASE) to "Canara ai1",
+        Regex("""(?:\bpnb\s*one\b)""", RegexOption.IGNORE_CASE) to "PNB One",
+        Regex("""(?:\bvyom(?:\s*upi)?\b)""", RegexOption.IGNORE_CASE) to "Vyom UPI",
+        Regex("""(?:\bkotak\s*811\b)""", RegexOption.IGNORE_CASE) to "Kotak811"
     )
 
-    // Indian bank SMS narrations often strip the '@' symbol (e.g. "UPI/DR/123/SHOP/YBL" or "UPI-SHOP-OKHDFCBANK-123").
+    // Indian bank SMS narrations often strip the '@' symbol (e.g. "UPI/DR/123/SHOP/YBL." or "Refno:123(ybl)").
     private val NARRATION_PSP_TOKEN_RULES: List<Pair<Regex, String>> = listOf(
-        Regex("""(?:^|[/@\-_\s])(okhdfcbank|okhdfc|okaxis|oksbi|okicici|okbizaxis|okbizicici|okbizhdfc|okbizsbi|gpay)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Google Pay",
-        Regex("""(?:^|[/@\-_\s])(ybl|ibl|axl|phpe|phonpe|phnpe)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "PhonePe",
-        Regex("""(?:^|[/@\-_\s])(paytm|pthdfc|ptaxis|ptsbi|ptyes|ptpay|pytm|paytmqr)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Paytm UPI",
-        Regex("""(?:^|[/@\-_\s])(apl|yapl|rapl|amzpay)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Amazon Pay",
-        Regex("""(?:^|[/@\-_\s])(waaxis|wahdfcbank|wasbi|waicici)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "WhatsApp Pay",
-        Regex("""(?:^|[/@\-_\s])(axisb)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "CRED UPI",
-        Regex("""(?:^|[/@\-_\s])(ikwik)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "MobiKwik",
-        Regex("""(?:^|[/@\-_\s])(sliceaxis)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Slice",
-        Regex("""(?:^|[/@\-_\s])(superyes)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "super.money",
-        Regex("""(?:^|[/@\-_\s])(naviaxis)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Navi UPI",
-        Regex("""(?:^|[/@\-_\s])(jupiteraxis)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Jupiter",
-        Regex("""(?:^|[/@\-_\s])(fifederal)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Fi Money",
-        Regex("""(?:^|[/@\-_\s])(popyes)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "POP UPI",
-        Regex("""(?:^|[/@\-_\s])(tapicici)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Tata Neu",
-        Regex("""(?:^|[/@\-_\s])(pingpay)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Samsung Pay",
-        Regex("""(?:^|[/@\-_\s])(payzapp)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "PayZapp"
+        Regex("""(?:^|[/@\-_\s.:,();])(okhdfcbank|okhdfc|okaxis|oksbi|okicici|okicic|okbizaxis|okbizicici|okbizhdfc|okbizsbi|gpay)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Google Pay",
+        Regex("""(?:^|[/@\-_\s.:,();])(ybl|ibl|axl|phpe|phonpe|phnpe)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "PhonePe",
+        Regex("""(?:^|[/@\-_\s.:,();])(paytm|pthdfc|ptaxis|ptsbi|ptyes|ptpay|pytm|paytmqr)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Paytm UPI",
+        Regex("""(?:^|[/@\-_\s.:,();])(apl|yapl|rapl|amzpay)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Amazon Pay",
+        Regex("""(?:^|[/@\-_\s.:,();])(waaxis|wahdfcbank|wahdfc|wasbi|waicici|waicic)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "WhatsApp Pay",
+        Regex("""(?:^|[/@\-_\s.:,();])(axisb)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "CRED UPI",
+        Regex("""(?:^|[/@\-_\s.:,();])(ikwik)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "MobiKwik",
+        Regex("""(?:^|[/@\-_\s.:,();])(sliceaxis)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Slice",
+        Regex("""(?:^|[/@\-_\s.:,();])(superyes)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "super.money",
+        Regex("""(?:^|[/@\-_\s.:,();])(naviaxis)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Navi UPI",
+        Regex("""(?:^|[/@\-_\s.:,();])(jupiteraxis)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Jupiter",
+        Regex("""(?:^|[/@\-_\s.:,();])(fifederal)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Fi Money",
+        Regex("""(?:^|[/@\-_\s.:,();])(popyes)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "POP UPI",
+        Regex("""(?:^|[/@\-_\s.:,();])(tapicici)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Tata Neu",
+        Regex("""(?:^|[/@\-_\s.:,();])(pingpay)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "Samsung Pay",
+        Regex("""(?:^|[/@\-_\s.:,();])(payzapp)(?:$|[/@\-_\s.:,();])""", RegexOption.IGNORE_CASE) to "PayZapp"
     )
 
     private val BHIM_AT_UPI_FALLBACK = Regex("""@upi\b""", RegexOption.IGNORE_CASE)

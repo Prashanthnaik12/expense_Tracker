@@ -153,9 +153,9 @@ fun DateRangeBottomSheet(
                         },
                         label = { Text(preset.label, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xBB0F2D82),
+                            containerColor = Color(0x26FFFFFF),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedContainerColor = Color(0xCC8B5CF6),
                             selectedLabelColor = Color.White
                         ),
                         modifier = Modifier.testTag("preset_chip_${preset.name}")
@@ -171,8 +171,8 @@ fun DateRangeBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0x99100A26))
-                    .border(0.9.dp, BevelBorderMint, RoundedCornerShape(14.dp))
+                    .background(Color(0x26FFFFFF))
+                    .border(0.9.dp, Color(0x77FFFFFF), RoundedCornerShape(14.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Row(

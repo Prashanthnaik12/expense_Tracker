@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.SwipeRight
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Icon
@@ -44,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,8 +62,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +79,7 @@ import com.example.engine.DailyLedgerHelper
 import com.example.engine.DailyLedgerRow
 import com.example.model.TransactionItem
 import com.example.model.TransactionType
+import com.example.service.SmsSyncHelper
 import com.example.service.UpiParserService
 import com.example.ui.theme.Amber300
 import com.example.ui.theme.Amber500
@@ -152,6 +159,27 @@ fun DailyLedgerTableCard(
     val horizontalScrollState = rememberScrollState()
     val bodyScrollState = rememberScrollState()
     val slabShape = RoundedCornerShape(24.dp)
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasNotifListener by remember {
+        mutableStateOf(SmsSyncHelper.hasNotificationListenerPermission(context))
+    }
+    LaunchedEffect(Unit) {
+        hasNotifListener = SmsSyncHelper.hasNotificationListenerPermission(context)
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasNotifListener = SmsSyncHelper.hasNotificationListenerPermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val hasGenericUpiRow = remember(ledger.rows) {
+        ledger.rows.any { it.upiApp.equals("UPI", ignoreCase = true) }
+    }
+    val showNotifTipBanner = !hasNotifListener && (ledger.rows.isEmpty() || hasGenericUpiRow)
 
     // Trigger subtle pulse animation whenever a new transaction changes the count or total
     val totalPulseScale = remember { Animatable(1f) }
@@ -181,10 +209,10 @@ fun DailyLedgerTableCard(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .offset(y = 5.dp)
+                .offset(y = 4.dp)
                 .clip(slabShape)
-                .background(Color(0xFF030B2B))
-                .border(0.8.dp, Color(0xFF60A5FA).copy(alpha = 0.65f), slabShape)
+                .background(Color(0x6604060C))
+                .border(0.8.dp, Color(0xFF67E8F9).copy(alpha = 0.35f), slabShape)
         )
 
         Glass3DCard(
@@ -192,9 +220,9 @@ fun DailyLedgerTableCard(
                 .fillMaxWidth()
                 .testTag(if (isCredit) "received_ledger_table_card" else "daily_ledger_table_card"),
             shape = slabShape,
-            elevation = 18.dp,
-            accentGlow = if (isCredit) AuroraCyan else Emerald500,
-            glowIntensity = 0.22f,
+            elevation = 14.dp,
+            accentGlow = if (isCredit) AuroraCyan else Color(0xFFA78BFA),
+            glowIntensity = 0.18f,
             enableTilt = true,
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -206,8 +234,9 @@ fun DailyLedgerTableCard(
                         .background(
                             brush = Brush.horizontalGradient(
                                 listOf(
-                                    Color(0xE0163B9E),
-                                    Color(0xD80B2268)
+                                    Color(0x30A78BFA),
+                                    Color(0x2067E8F9),
+                                    Color(0x24151B2B)
                                 )
                             )
                         )
@@ -301,8 +330,8 @@ fun DailyLedgerTableCard(
                                         spotColor = Emerald500.copy(alpha = 0.55f)
                                     )
                                     .clip(btnShape)
-                                    .background(Color(0xFF081F63))
-                                    .padding(bottom = 2.5.dp)
+                                    .background(Color(0x66060911))
+                                    .padding(bottom = 2.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -373,6 +402,75 @@ fun DailyLedgerTableCard(
                         )
                 )
 
+                if (showNotifTipBanner) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    listOf(Color(0x36FBBF24), Color(0x28A78BFA), Color(0x2C22D3EE))
+                                )
+                            )
+                            .border(0.6.dp, Color(0x66FFFFFF))
+                            .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
+                            .testTag("ledger_notif_capture_tip_banner"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0x33FBBF24))
+                                .border(0.8.dp, Color(0x99FFFFFF), RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.NotificationsActive,
+                                contentDescription = "Notification capture tip",
+                                tint = Amber300,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Text(
+                            text = "Bank SMS often omits PhonePe/GPay. Turn on Notification Capture to auto-tag the exact app (or tap a row to edit).",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MintTextPrimary,
+                            fontSize = 10.sp,
+                            lineHeight = 13.5.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        val enableShape = RoundedCornerShape(10.dp)
+                        Box(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .heightIn(min = 48.dp)
+                                .clickable(
+                                    role = Role.Button,
+                                    onClick = { SmsSyncHelper.openNotificationListenerSettings(context) }
+                                )
+                                .padding(horizontal = 2.dp)
+                                .testTag("ledger_enable_notif_capture_btn"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Enable",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                fontSize = 10.5.sp,
+                                modifier = Modifier
+                                    .clip(enableShape)
+                                    .background(
+                                        brush = Brush.verticalGradient(listOf(Emerald400, Emerald600))
+                                    )
+                                    .border(0.9.dp, Color.White.copy(alpha = 0.85f), enableShape)
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+
                 // Unified 5-column ledger table: swipe completely left-to-right across all columns
                 // with zero middle split, seam line, or scrollbar control bar clipping merchant names.
                 val tableWidth = ColSnWidth + ColDateTimeWidth + ColAmountWidth + ColMerchantWidth + ColUpiAppWidth + 28.dp
@@ -388,11 +486,11 @@ fun DailyLedgerTableCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    brush = Brush.verticalGradient(
-                                        listOf(Color(0xE8163A9C), Color(0xE80D2570))
+                                    brush = Brush.horizontalGradient(
+                                        listOf(Color(0x36FFFFFF), Color(0x28A78BFA), Color(0x2C22D3EE))
                                     )
                                 )
-                                .border(0.6.dp, BevelBorderMint.copy(alpha = 0.45f))
+                                .border(0.6.dp, Color(0x55FFFFFF))
                                 .padding(horizontal = 10.dp, vertical = 9.dp)
                                 .testTag("daily_ledger_header_row"),
                             verticalAlignment = Alignment.CenterVertically
@@ -410,14 +508,18 @@ fun DailyLedgerTableCard(
                                 width = ColMerchantWidth,
                                 textAlign = TextAlign.Start
                             )
-                            HeaderCell(text = "UPI App", width = ColUpiAppWidth, textAlign = TextAlign.Center)
+                            HeaderCell(
+                                text = if (isCredit) "Received\nVia" else "Sent From",
+                                width = ColUpiAppWidth,
+                                textAlign = TextAlign.Center
+                            )
                         }
 
                         if (ledger.rows.isEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(Color(0x99081B57))
+                                    .background(Color(0x33080C16))
                                     .padding(vertical = 24.dp, horizontal = 16.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {
@@ -477,7 +579,7 @@ fun DailyLedgerTableCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF040F36))
+                        .background(Color(0x66060911))
                         .padding(horizontal = 8.dp, vertical = 9.dp)
                         .testTag("daily_ledger_footer_row")
                 ) {
@@ -510,7 +612,7 @@ fun DailyLedgerTableCard(
                                 .clip(footerShape)
                                 .background(
                                     Brush.horizontalGradient(
-                                        listOf(Color(0xFF071C5C), Color(0xFF1D4ED8), Color(0xFF0D2B85))
+                                        listOf(Color(0x88312E81), Color(0x884C1D95), Color(0x880E7490))
                                     )
                                 )
                         )
@@ -521,9 +623,9 @@ fun DailyLedgerTableCard(
                                 .background(
                                     brush = Brush.horizontalGradient(
                                         listOf(
-                                            Color(0xF5113394),
-                                            Color(0xF51E46B8),
-                                            Color(0xF50E2A7D)
+                                            Color(0x4867E8F9),
+                                            Color(0x48A78BFA),
+                                            Color(0x48FBBF24)
                                         )
                                     )
                                 )
@@ -671,9 +773,9 @@ private fun DailyLedgerDataRow(
 
     val rowBg by animateColorAsState(
         targetValue = when {
-            isActive -> Color(0xD81D45B5)
-            isStriped -> Color(0xAA0F2D82)
-            else -> Color(0x880A2166)
+            isActive -> Color(0x40A78BFA)
+            isStriped -> Color(0x1CFFFFFF)
+            else -> Color(0x10FFFFFF)
         },
         label = "ledger_row_bg"
     )
@@ -737,7 +839,7 @@ private fun DailyLedgerDataRow(
                     .clip(CircleShape)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF06174A), Color(0xFF1D4ED8))
+                            listOf(Color(0x55FFFFFF), Color(0x44A78BFA))
                         )
                     )
                     .border(
@@ -1121,7 +1223,7 @@ fun UpiApp3DPillBadge(
             else -> BadgePalette(
                 faceTop = Emerald500,
                 faceBottom = Emerald700,
-                depthLip = Color(0xFF0A2472),
+                depthLip = Color(0xFF2E1065),
                 borderTop = Emerald200,
                 textColor = Color.White
             )

@@ -137,11 +137,23 @@ class UpiNotificationListenerService : NotificationListenerService() {
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty()
+        val summaryText = extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT)?.toString().orEmpty()
+        val infoText = extras.getCharSequence(Notification.EXTRA_INFO_TEXT)?.toString().orEmpty()
+        val tickerText = sbn.notification?.tickerText?.toString().orEmpty()
         val linesText = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
             ?.joinToString(" ") { it?.toString().orEmpty() }
             .orEmpty()
+        @Suppress("DEPRECATION")
+        val messagesText = (extras.getParcelableArray(Notification.EXTRA_MESSAGES))
+            ?.mapNotNull { it as? android.os.Bundle }
+            ?.joinToString(" ") { bundle ->
+                val msg = bundle.getCharSequence("text")?.toString().orEmpty()
+                val sender = bundle.getCharSequence("sender")?.toString().orEmpty()
+                "$sender $msg".trim()
+            }
+            .orEmpty()
 
-        val combined = listOf(title, bigTitle, bigText, text, subText, linesText)
+        val combined = listOf(title, bigTitle, bigText, text, subText, summaryText, infoText, tickerText, linesText, messagesText)
             .filter { it.isNotBlank() }
             .distinct()
             .joinToString(" ")

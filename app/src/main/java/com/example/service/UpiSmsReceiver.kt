@@ -58,8 +58,19 @@ class UpiSmsReceiver : BroadcastReceiver() {
                     val db = AppDatabase.getDatabase(context)
                     val existing = db.transactionDao().getAllTransactionsList()
 
-                    // Match existing duplicate (UTR first, then exact same amount within 3 min)
+                    // Match existing duplicate (UTR first, then exact same amount within 3 min,
+                    // or enrich a generic "UPI" row within 10 min when this SMS names the app)
                     val duplicate = UpiDeduplicationHelper.findMatchingEntity(existing, parsed, timestamp)
+                        ?: if (parsed.upiApp != "UPI") {
+                            UpiDeduplicationHelper.findGenericAppEntityToEnrich(
+                                existingList = existing,
+                                amount = parsed.amount,
+                                type = parsed.type,
+                                timestamp = timestamp
+                            )
+                        } else {
+                            null
+                        }
 
                     if (duplicate != null) {
                         val enriched = UpiDeduplicationHelper.buildEnrichedEntityOrNull(

@@ -613,16 +613,16 @@ private fun Floating3DTabBar(
                 .height(66.dp)
                 .offset(y = 3.dp)
                 .shadow(
-                    elevation = 8.dp,
+                    elevation = 10.dp,
                     shape = dockShape,
                     ambientColor = Color.Black,
-                    spotColor = Color(0xFF60A5FA).copy(alpha = 0.35f)
+                    spotColor = Color(0xFF67E8F9).copy(alpha = 0.28f)
                 )
                 .clip(dockShape)
-                .background(Color(0xFF030D2E))
+                .background(Color(0x6604060C))
         )
 
-        // Frosted translucent deep royal blue dock body
+        // Floating frosted translucent crystal capsule dock
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -631,9 +631,9 @@ private fun Floating3DTabBar(
                 .background(
                     brush = Brush.horizontalGradient(
                         listOf(
-                            Color(0xF00B226E),
-                            Color(0xF5113094),
-                            Color(0xF0091E63)
+                            Color(0x46F0F6FF),
+                            Color(0x2EA6B8D6),
+                            Color(0x3C1A2134)
                         )
                     )
                 )
@@ -642,9 +642,9 @@ private fun Floating3DTabBar(
                         brush = Brush.horizontalGradient(
                             listOf(
                                 Color(0x00FFFFFF),
-                                Color(0xCCBFDBFE),
-                                Color(0xEEFFFFFF),
-                                Color(0xCC93C5FD),
+                                Color(0xCCF0ABFC),
+                                Color(0xF0FFFFFF),
+                                Color(0xCC67E8F9),
                                 Color(0x00FFFFFF)
                             )
                         ),
@@ -655,12 +655,13 @@ private fun Floating3DTabBar(
                 }
                 .border(
                     border = BorderStroke(
-                        width = 1.15.dp,
+                        width = 1.2.dp,
                         brush = Brush.linearGradient(
                             listOf(
-                                Color(0xCCFFFFFF),
-                                Color(0x9960A5FA),
-                                Color(0xBBDBEAFE)
+                                Color(0xDDFFFFFF),
+                                Color(0x99A78BFA),
+                                Color(0x9967E8F9),
+                                Color(0x88F0ABFC)
                             )
                         )
                     ),
@@ -741,13 +742,13 @@ private fun Floating3DTabItem(
                 if (selected) {
                     Modifier
                         .shadow(
-                            elevation = 6.dp,
-                            shape = RoundedCornerShape(22.dp),
-                            ambientColor = Color.Black,
-                            spotColor = Color(0xFF60A5FA).copy(alpha = 0.65f)
+                            elevation = 8.dp,
+                            shape = RoundedCornerShape(24.dp),
+                            ambientColor = Color(0xFFA78BFA),
+                            spotColor = Color(0xFF67E8F9).copy(alpha = 0.65f)
                         )
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Color(0xFF0A226E))
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color(0x440B0F1A))
                         .padding(bottom = 1.5.dp)
                 } else {
                     Modifier
@@ -757,16 +758,16 @@ private fun Floating3DTabItem(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .then(
                     if (selected) {
                         Modifier
                             .background(
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        Color(0xFF3B82F6).copy(alpha = 0.70f),
-                                        Color(0xFF1D4ED8).copy(alpha = 0.80f),
-                                        Color(0xFF1E3A8A).copy(alpha = 0.75f)
+                                        Color(0xB8E0F2FE),
+                                        Color(0x99C4B5FD),
+                                        Color(0x8867E8F9)
                                     )
                                 )
                             )
@@ -774,12 +775,12 @@ private fun Floating3DTabItem(
                                 width = 1.25.dp,
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        Color.White.copy(alpha = 0.95f),
-                                        Color(0xFF93C5FD).copy(alpha = 0.82f),
-                                        Color.White.copy(alpha = 0.75f)
+                                        Color.White.copy(alpha = 0.96f),
+                                        Color(0xFFF0ABFC).copy(alpha = 0.80f),
+                                        Color(0xFF67E8F9).copy(alpha = 0.88f)
                                     )
                                 ),
-                                shape = RoundedCornerShape(22.dp)
+                                shape = RoundedCornerShape(24.dp)
                             )
                     } else {
                         Modifier
@@ -819,7 +820,7 @@ private fun Floating3DTabItem(
                             .size(width = 14.dp, height = 2.5.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .background(
-                                Brush.horizontalGradient(listOf(Color(0xFF93C5FD), Color.White, Color(0xFF93C5FD)))
+                                Brush.horizontalGradient(listOf(Color(0xFFF0ABFC), Color.White, Color(0xFF67E8F9)))
                             )
                     )
                 }

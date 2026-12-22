@@ -133,10 +133,11 @@ fun DateRangeSelectorBar(
                 )
                 .clip(barShape)
                 .background(
-                    brush = Brush.verticalGradient(
+                    brush = Brush.linearGradient(
                         listOf(
-                            Color(0xE6163B9E),
-                            ObsidianGlass
+                            Color(0x40F2F7FF),
+                            Color(0x229BB0D4),
+                            Color(0x32181F30)
                         )
                     )
                 )
@@ -146,8 +147,9 @@ fun DateRangeSelectorBar(
                         Brush.linearGradient(
                             listOf(
                                 Color.White.copy(alpha = 0.85f),
-                                Color(0xFF60A5FA).copy(alpha = 0.72f),
-                                Color(0xFFDBEAFE).copy(alpha = 0.78f)
+                                Color(0xFF67E8F9).copy(alpha = 0.70f),
+                                Color(0xFFA78BFA).copy(alpha = 0.65f),
+                                Color(0xFFFCD34D).copy(alpha = 0.55f)
                             )
                         )
                     ),
@@ -161,24 +163,25 @@ fun DateRangeSelectorBar(
             ObsidianVaultLogo(size = 38.dp)
 
             // Range Pill Button
-            val pillShape = RoundedCornerShape(16.dp)
+            val pillShape = RoundedCornerShape(18.dp)
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
                     .clip(pillShape)
                     .background(
-                        brush = Brush.verticalGradient(
+                        brush = Brush.horizontalGradient(
                             listOf(
-                                Emerald500.copy(alpha = 0.26f),
-                                Emerald900.copy(alpha = 0.55f)
+                                Color(0x38F472B6),
+                                Color(0x2AA78BFA),
+                                Color(0x2822D3EE)
                             )
                         )
                     )
                     .border(
                         width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            listOf(Emerald300.copy(alpha = 0.45f), Emerald500.copy(alpha = 0.16f))
+                        brush = Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.75f), Color(0xFFF0ABFC).copy(alpha = 0.45f), Color(0xFF67E8F9).copy(alpha = 0.50f))
                         ),
                         shape = pillShape
                     )
@@ -242,21 +245,21 @@ fun DateRangeSelectorBar(
                 )
             }
 
-            // Elevated Export Pill
-            val exportShape = RoundedCornerShape(14.dp)
+            // Elevated Export Pill — warm amber-gold fading into frosted crystal cyan
+            val exportShape = RoundedCornerShape(16.dp)
             Row(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .clip(exportShape)
                     .background(
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xCC1E3452), Color(0xCC232648), Color(0xCC2E214A))
+                            listOf(Color(0xCCF59E0B), Color(0x99FBBF24), Color(0xB838BDF8))
                         )
                     )
                     .border(
-                        width = 1.2.dp,
+                        width = 1.25.dp,
                         brush = Brush.linearGradient(
-                            listOf(AuroraCyan.copy(alpha = 0.85f), AuroraViolet.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.80f))
+                            listOf(Color.White.copy(alpha = 0.90f), Color(0xFFFDE68A).copy(alpha = 0.85f), AuroraCyan.copy(alpha = 0.90f))
                         ),
                         shape = exportShape
                     )

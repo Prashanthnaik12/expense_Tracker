@@ -427,18 +427,18 @@ object SmsSyncHelper {
 
                         val parsed = UpiParserService.parseUpiMessage(body, address)
                         if (parsed != null && parsed.amount > 0.0) {
-                            val dbMatchIdx = existingTxs.indexOfFirst { tx ->
-                                UpiDeduplicationHelper.isSameTransaction(
-                                    existingType = tx.transactionType,
-                                    existingTimestamp = tx.timestamp,
-                                    existingAmount = tx.amount,
-                                    existingNotes = tx.notes,
-                                    candidateType = parsed.type,
-                                    candidateTimestamp = date,
-                                    candidateAmount = parsed.amount,
-                                    candidateRef = parsed.upiRef
-                                )
-                            }
+                            val matchedEntity = UpiDeduplicationHelper.findMatchingEntity(existingTxs, parsed, date)
+                                ?: if (parsed.upiApp != "UPI") {
+                                    UpiDeduplicationHelper.findGenericAppEntityToEnrich(
+                                        existingList = existingTxs,
+                                        amount = parsed.amount,
+                                        type = parsed.type,
+                                        timestamp = date
+                                    )
+                                } else {
+                                    null
+                                }
+                            val dbMatchIdx = if (matchedEntity != null) existingTxs.indexOfFirst { it.id == matchedEntity.id } else -1
                             if (dbMatchIdx != -1) {
                                 val existingMatch = existingTxs[dbMatchIdx]
                                 val enriched = UpiDeduplicationHelper.buildEnrichedEntityOrNull(

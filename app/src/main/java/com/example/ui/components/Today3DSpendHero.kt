@@ -693,21 +693,21 @@ fun Today3DSpendHero(
                                         val (topColor, frontTop, frontBot, sideColor) = when {
                                             isToday || isSelected -> listOf(
                                                 Color.White,
-                                                Color(0xFFDBEAFE),
-                                                Color(0xFF3B82F6),
-                                                Color(0xFF1E3A8A)
+                                                Color(0xFF67E8F9),
+                                                Color(0xFF8B5CF6),
+                                                Color(0xFF4C1D95)
                                             )
                                             item.isZeroSpend -> listOf(
-                                                Color(0xFF2349B5),
-                                                Color(0xFF15348F),
-                                                Color(0xFF0C2266),
-                                                Color(0xFF061547)
+                                                Color(0x55FFFFFF),
+                                                Color(0x36FFFFFF),
+                                                Color(0x2264748B),
+                                                Color(0x181E293B)
                                             )
                                             else -> listOf(
-                                                Color(0xFF93C5FD),
-                                                Color(0xFF3B82F6),
-                                                Color(0xFF1D4ED8),
-                                                Color(0xFF0F2A70)
+                                                Color(0xFFE0F2FE),
+                                                Color(0xFF67E8F9),
+                                                Color(0xFF6366F1),
+                                                Color(0xFF312E81)
                                             )
                                         }
 

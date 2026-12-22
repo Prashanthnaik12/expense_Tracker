@@ -168,9 +168,9 @@ fun ReceivedMoneyScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xBB0F2D82),
+                            containerColor = Color(0x26FFFFFF),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedContainerColor = Color(0xCC8B5CF6),
                             selectedLabelColor = Color.White
                         ),
                         border = FilterChipDefaults.filterChipBorder(

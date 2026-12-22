@@ -27,32 +27,32 @@ val JetBrainsMonoFontFamily = FontFamily(
     Font(R.font.jetbrains_mono, FontWeight.ExtraBold)
 )
 
-// Sculpted white 3D extrusion shadows anchored in deep royal navy
+// Crisp white sans-serif shadows tuned for frosted transparent crystal glass over obsidian
 val White3DDisplayShadow = Shadow(
-    color = Color(0xF0020826),
-    offset = Offset(3.0f, 5.0f),
-    blurRadius = 4.5f
+    color = Color(0xCC000208),
+    offset = Offset(0f, 3.0f),
+    blurRadius = 6.5f
 )
 
 val White3DTitleShadow = Shadow(
-    color = Color(0xE6020826),
-    offset = Offset(2.0f, 3.2f),
-    blurRadius = 3.2f
+    color = Color(0xB8000208),
+    offset = Offset(0f, 2.0f),
+    blurRadius = 4.5f
 )
 
 val White3DBodyShadow = Shadow(
-    color = Color(0xD0020826),
-    offset = Offset(1.2f, 2.0f),
-    blurRadius = 2.4f
+    color = Color(0x99000208),
+    offset = Offset(0f, 1.2f),
+    blurRadius = 3.0f
 )
 
 val White3DLabelShadow = Shadow(
-    color = Color(0xCC020826),
-    offset = Offset(1.0f, 1.8f),
-    blurRadius = 2.0f
+    color = Color(0x99000208),
+    offset = Offset(0f, 1.0f),
+    blurRadius = 2.5f
 )
 
-/** Tabular monospace style for SN, Date & Time, and ₹ currency columns with crisp white 3D depth. */
+/** Tabular monospace style for SN, Date & Time, and ₹ currency columns floating cleanly on crystal glass. */
 val VaultMonoStyle = TextStyle(
     fontFamily = JetBrainsMonoFontFamily,
     fontFeatureSettings = "tnum",

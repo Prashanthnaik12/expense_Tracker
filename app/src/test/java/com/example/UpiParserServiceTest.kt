@@ -448,5 +448,12 @@ class UpiParserServiceTest {
         )
         assertNotNull(match)
         assertEquals("sms-100", match!!.id)
+
+        // Punctuation-delimited PSP tokens & explicit bank UPI apps
+        assertEquals("PhonePe", UpiParserService.parseUpiMessage("Rs.100.00 debited UPI/DR/123456/REDDY/YBL.")?.upiApp)
+        assertEquals("Google Pay", UpiParserService.parseUpiMessage("Rs.120.00 debited to vpa:shop(okaxis) Ref 12345678")?.upiApp)
+        assertEquals("Paytm UPI", UpiParserService.parseUpiMessage("Rs.90.00 debited Info:UPI:REDDY:PYTM, Ref 12345678")?.upiApp)
+        assertEquals("iMobile Pay", UpiParserService.parseUpiMessage("Rs.250.00 paid via iMobile Pay to Store")?.upiApp)
+        assertEquals("YONO SBI", UpiParserService.parseUpiMessage("Rs.400.00 sent via YONO SBI to Merchant")?.upiApp)
     }
 }

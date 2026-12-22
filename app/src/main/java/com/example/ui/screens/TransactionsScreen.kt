@@ -170,13 +170,13 @@ fun TransactionsScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color(0xCC1E1542),
-                    unfocusedContainerColor = Color(0xAA130C2B),
-                    focusedBorderColor = Emerald400,
-                    unfocusedBorderColor = BevelBorderMint,
+                    focusedContainerColor = Color(0x36FFFFFF),
+                    unfocusedContainerColor = Color(0x22FFFFFF),
+                    focusedBorderColor = Color(0xFF67E8F9),
+                    unfocusedBorderColor = Color(0x88FFFFFF),
                     focusedTextColor = MintTextPrimary,
                     unfocusedTextColor = MintTextPrimary,
-                    cursorColor = Emerald400
+                    cursorColor = Color(0xFF67E8F9)
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -217,8 +217,8 @@ fun TransactionsScreen(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xAA21174A))
-                                .border(0.7.dp, Emerald400.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
+                                .background(Color(0x26FFFFFF))
+                                .border(0.7.dp, Color(0x66FFFFFF), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 9.dp, vertical = 5.dp)
                         ) {
                             Text(
@@ -248,9 +248,9 @@ fun TransactionsScreen(
                 onClick = { onCategorySelected("ALL") },
                 label = { Text("All Categories", fontSize = 12.sp) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = Color(0xBB0F2D82),
+                    containerColor = Color(0x26FFFFFF),
                     labelColor = MintTextSecondary,
-                    selectedContainerColor = Color(0xFF2563EB),
+                    selectedContainerColor = Color(0xCC8B5CF6),
                     selectedLabelColor = Color.White
                 )
             )
@@ -270,9 +270,9 @@ fun TransactionsScreen(
                     },
                     label = { Text(cat.displayName, fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Color(0xBB0F2D82),
+                        containerColor = Color(0x26FFFFFF),
                         labelColor = MintTextSecondary,
-                        selectedContainerColor = cat.color,
+                        selectedContainerColor = cat.color.copy(alpha = 0.80f),
                         selectedLabelColor = Color.White
                     )
                 )
