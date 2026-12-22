@@ -141,51 +141,51 @@ fun ObsidianBackdrop(
 
                 val baseBrush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF071124),
-                        Color(0xFF0A1328),
-                        Color(0xFF070E1E),
-                        Color(0xFF050A16)
+                        Color(0xFF0D2982),
+                        Color(0xFF0A226E),
+                        Color(0xFF06164D),
+                        Color(0xFF030B2B)
                     )
                 )
 
                 val orb1Center = Offset(x = w * 0.14f, y = h * 0.08f)
-                val orb1Radius = w * 0.74f
+                val orb1Radius = w * 0.78f
                 val orb1Brush = Brush.radialGradient(
                     colors = listOf(
-                        AuroraCyan.copy(alpha = 0.24f),
-                        Color(0xFF0E7490).copy(alpha = 0.12f),
+                        Color(0xFF3B82F6).copy(alpha = 0.34f),
+                        Color(0xFF1D4ED8).copy(alpha = 0.16f),
                         Color.Transparent
                     ),
                     center = orb1Center,
                     radius = orb1Radius
                 )
 
-                val orb2Center = Offset(x = w * 0.92f, y = h * 0.36f)
-                val orb2Radius = w * 0.68f
+                val orb2Center = Offset(x = w * 0.90f, y = h * 0.36f)
+                val orb2Radius = w * 0.70f
                 val orb2Brush = Brush.radialGradient(
                     colors = listOf(
-                        AuroraCoral.copy(alpha = 0.22f),
-                        AuroraViolet.copy(alpha = 0.18f),
+                        Color(0xFF60A5FA).copy(alpha = 0.24f),
+                        Color(0xFF1E40AF).copy(alpha = 0.18f),
                         Color.Transparent
                     ),
                     center = orb2Center,
                     radius = orb2Radius
                 )
 
-                val orb3Center = Offset(x = w * 0.80f, y = h * 0.82f)
-                val orb3Radius = w * 0.64f
+                val orb3Center = Offset(x = w * 0.78f, y = h * 0.84f)
+                val orb3Radius = w * 0.68f
                 val orb3Brush = Brush.radialGradient(
                     colors = listOf(
-                        AuroraViolet.copy(alpha = 0.18f),
-                        AuroraCoral.copy(alpha = 0.14f),
+                        Color(0xFF2563EB).copy(alpha = 0.24f),
+                        Color(0xFF1E3A8A).copy(alpha = 0.14f),
                         Color.Transparent
                     ),
                     center = orb3Center,
                     radius = orb3Radius
                 )
 
-                val hGridColor = AuroraCyan.copy(alpha = 0.032f)
-                val vGridColor = AuroraViolet.copy(alpha = 0.028f)
+                val hGridColor = Color.White.copy(alpha = 0.036f)
+                val vGridColor = Color(0xFF93C5FD).copy(alpha = 0.030f)
                 val step = 54.dp.toPx()
 
                 onDrawBehind {
@@ -390,9 +390,9 @@ fun Glass3DCard(
             .background(
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        Color(0xD8152340),
-                        Color(0xCE0E1830),
-                        Color(0xD811152D)
+                        Color(0xE016379C),
+                        Color(0xD80D2675),
+                        Color(0xE0091D5E)
                     ),
                     start = Offset(0f, 0f),
                     end = Offset(600f, 900f)
@@ -401,9 +401,9 @@ fun Glass3DCard(
             .drawWithCache {
                 val reflectionBrush = Brush.linearGradient(
                     colors = listOf(
-                        AuroraCyan.copy(alpha = 0.075f),
-                        AuroraViolet.copy(alpha = 0.045f),
-                        AuroraCoral.copy(alpha = 0.025f),
+                        Color.White.copy(alpha = 0.095f),
+                        Color(0xFF93C5FD).copy(alpha = 0.05f),
+                        Color(0xFF3B82F6).copy(alpha = 0.02f),
                         Color.Transparent
                     ),
                     start = Offset(0f, 0f),
@@ -451,20 +451,20 @@ fun Glass3DCard(
                 val tlGlowStroke = Stroke(width = 6.5.dp.toPx())
                 val tlEdgeStroke = Stroke(width = 2.6.dp.toPx())
                 val tlEdgeBrush = Brush.linearGradient(
-                    colors = listOf(Color(0xFFECFEFF), AuroraCyan, AuroraCyan.copy(alpha = 0.32f)),
+                    colors = listOf(Color.White, Color(0xFFBFDBFE), Color(0xFF60A5FA).copy(alpha = 0.35f)),
                     start = Offset(0f, 0f),
                     end = Offset(bracketLenX, bracketLenY)
                 )
-                val tlGlowColor = AuroraCyan.copy(alpha = 0.28f)
+                val tlGlowColor = Color(0xFF93C5FD).copy(alpha = 0.30f)
 
                 val brGlowStroke = Stroke(width = 6.0.dp.toPx())
                 val brEdgeStroke = Stroke(width = 2.4.dp.toPx())
                 val brEdgeBrush = Brush.linearGradient(
-                    colors = listOf(AuroraViolet.copy(alpha = 0.45f), AuroraCoral, Color(0xFFFCE7F3)),
+                    colors = listOf(Color(0xFF3B82F6).copy(alpha = 0.45f), Color(0xFF93C5FD), Color.White),
                     start = Offset(size.width - brLenX, size.height),
                     end = Offset(size.width, size.height - brLenY)
                 )
-                val brGlowColor = AuroraCoral.copy(alpha = 0.26f)
+                val brGlowColor = Color(0xFF60A5FA).copy(alpha = 0.28f)
 
                 onDrawWithContent {
                     drawContent()
@@ -477,7 +477,7 @@ fun Glass3DCard(
             }
             .border(
                 border = BorderStroke(
-                    width = 1.1.dp,
+                    width = 1.15.dp,
                     brush = if (borderColor != null) {
                         Brush.linearGradient(
                             colors = listOf(topBorder, sideBorder, bottomBorder),
@@ -485,12 +485,12 @@ fun Glass3DCard(
                             end = Offset(500f, 600f)
                         )
                     } else {
-                        // Cyber-glass cyan -> violet -> soft pink neon gradient border
+                        // Deep royal blue gleaming white -> sapphire -> ice-blue bevel border
                         Brush.linearGradient(
                             colors = listOf(
-                                AuroraCyan.copy(alpha = 0.72f),
-                                AuroraViolet.copy(alpha = 0.52f),
-                                AuroraCoral.copy(alpha = 0.65f)
+                                Color.White.copy(alpha = 0.78f),
+                                Color(0xFF60A5FA).copy(alpha = 0.60f),
+                                Color(0xFFDBEAFE).copy(alpha = 0.68f)
                             ),
                             start = Offset(0f, 0f),
                             end = Offset(560f, 700f)
@@ -517,8 +517,8 @@ fun Tactile3DButton(
     shape: Shape = RoundedCornerShape(14.dp),
     faceStartColor: Color = Emerald400,
     faceEndColor: Color = Emerald600,
-    depthColor: Color = Color(0xFF22144C),
-    contentColor: Color = ObsidianDeep,
+    depthColor: Color = Color(0xFF071A59),
+    contentColor: Color = Color.White,
     depthHeight: Dp = 4.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
     content: @Composable RowScope.() -> Unit
@@ -544,7 +544,7 @@ fun Tactile3DButton(
                 elevation = shadowElev,
                 shape = shape,
                 ambientColor = Color.Black,
-                spotColor = if (enabled) AuroraCyan.copy(alpha = 0.55f) else Color.Transparent
+                spotColor = if (enabled) Color(0xFF60A5FA).copy(alpha = 0.6f) else Color.Transparent
             )
             .clip(shape)
             .background(if (enabled) depthColor else ObsidianSurface)
@@ -558,17 +558,17 @@ fun Tactile3DButton(
                 .clip(shape)
                 .background(
                     brush = if (enabled) {
-                        Brush.horizontalGradient(listOf(faceStartColor, faceEndColor, Color(0xFF00B8D4)))
+                        Brush.horizontalGradient(listOf(faceStartColor, faceEndColor, Color(0xFF2563EB)))
                     } else {
                         Brush.verticalGradient(listOf(ObsidianSurfaceElevated, ObsidianSurface))
                     }
                 )
                 .border(
-                    width = 1.dp,
+                    width = 1.1.dp,
                     brush = Brush.verticalGradient(
                         listOf(
-                            if (enabled) Color(0x88D1FAE5) else BevelBorderMint.copy(alpha = 0.2f),
-                            if (enabled) Emerald700.copy(alpha = 0.5f) else Color.Transparent
+                            if (enabled) Color(0xCCFFFFFF) else BevelBorderMint.copy(alpha = 0.2f),
+                            if (enabled) Emerald700.copy(alpha = 0.65f) else Color.Transparent
                         )
                     ),
                     shape = shape
@@ -621,7 +621,7 @@ fun Tactile3DOutlinedButton(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(Color(0xFF0B1120))
+            .background(Color(0xFF04113B))
     ) {
         Row(
             modifier = Modifier
@@ -633,9 +633,9 @@ fun Tactile3DOutlinedButton(
                 .background(
                     brush = Brush.horizontalGradient(
                         listOf(
-                            Color(0xDD112B4C),
-                            Color(0xDD1E2050),
-                            Color(0xDD2E1B4D)
+                            Color(0xE013369A),
+                            Color(0xE01A44B8),
+                            Color(0xE0112F8A)
                         )
                     )
                 )
@@ -643,16 +643,16 @@ fun Tactile3DOutlinedButton(
                     width = 1.35.dp,
                     brush = Brush.linearGradient(
                         listOf(
-                            AuroraCyan.copy(alpha = 0.92f),
-                            AuroraViolet.copy(alpha = 0.85f),
-                            AuroraCoral.copy(alpha = 0.82f)
+                            Color.White.copy(alpha = 0.90f),
+                            Color(0xFF60A5FA).copy(alpha = 0.85f),
+                            Color(0xFFBFDBFE).copy(alpha = 0.85f)
                         )
                     ),
                     shape = shape
                 )
                 .clickable(
                     interactionSource = interactionSource,
-                    indication = ripple(color = AuroraCyan.copy(alpha = 0.3f)),
+                    indication = ripple(color = Color.White.copy(alpha = 0.3f)),
                     enabled = enabled,
                     role = Role.Button,
                     onClick = onClick
@@ -662,7 +662,7 @@ fun Tactile3DOutlinedButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides if (enabled) Color(0xFFF1F5FF) else Color(0xFFF1F5FF).copy(alpha = 0.45f)
+                LocalContentColor provides if (enabled) Color.White else Color.White.copy(alpha = 0.45f)
             ) {
                 ProvideTextStyle(MaterialTheme.typography.labelMedium) {
                     content()
@@ -725,9 +725,9 @@ fun Tactile3DFab(
                 .drawWithCache {
                     val haloBrush = Brush.radialGradient(
                         colors = listOf(
-                            AuroraCyan.copy(alpha = 0.62f),
-                            AuroraViolet.copy(alpha = 0.34f),
-                            AuroraCoral.copy(alpha = 0.18f),
+                            Color(0xFF93C5FD).copy(alpha = 0.62f),
+                            Color(0xFF2563EB).copy(alpha = 0.36f),
+                            Color(0xFF1D4ED8).copy(alpha = 0.16f),
                             Color.Transparent
                         )
                     )
@@ -741,15 +741,15 @@ fun Tactile3DFab(
             modifier = Modifier
                 .size(58.dp)
                 .offset(y = 3.5.dp)
-                .shadow(8.dp, CircleShape, ambientColor = Color.Black, spotColor = AuroraCoral)
+                .shadow(8.dp, CircleShape, ambientColor = Color.Black, spotColor = Color(0xFF60A5FA))
                 .clip(CircleShape)
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF0E7490), Color(0xFF6B21A8), Color(0xFFA21CAF))
+                        listOf(Color(0xFF0A2472), Color(0xFF1E3A8A), Color(0xFF1D4ED8))
                     )
                 )
         )
-        // Holographic cyan -> violet -> magenta glowing orb face
+        // Royal blue sapphire glowing orb face with crisp white bevel rim
         Box(
             modifier = Modifier
                 .size(58.dp)
@@ -758,10 +758,10 @@ fun Tactile3DFab(
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            Color(0xFF42F5FF),
-                            Color(0xFF38BDF8),
-                            Color(0xFF8B5CF6),
-                            Color(0xFFF472B6)
+                            Color(0xFF60A5FA),
+                            Color(0xFF3B82F6),
+                            Color(0xFF1D4ED8),
+                            Color(0xFF1E3A8A)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(130f, 130f)
@@ -780,7 +780,7 @@ fun Tactile3DFab(
                 .border(
                     width = 1.6.dp,
                     brush = Brush.linearGradient(
-                        listOf(Color(0xEEECFEFF), AuroraCyan, AuroraCoral)
+                        listOf(Color.White, Color(0xFFBFDBFE), Color(0xFF60A5FA))
                     ),
                     shape = CircleShape
                 )

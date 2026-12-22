@@ -245,10 +245,10 @@ fun DailySpendingChart(
 
                                 val (topCol, frontTop, frontBot, sideCol) = when {
                                     isSelected -> listOf(
-                                        Color(0xFFFDE68A),
-                                        Amber500,
-                                        Color(0xFFB45309),
-                                        Color(0xFF78350F)
+                                        Color.White,
+                                        Color(0xFFDBEAFE),
+                                        Color(0xFF3B82F6),
+                                        Color(0xFF1E3A8A)
                                     )
                                     isPeak -> listOf(
                                         Color(0xFFFECDD3),
@@ -257,16 +257,16 @@ fun DailySpendingChart(
                                         Color(0xFF881337)
                                     )
                                     item.isZeroSpend -> listOf(
-                                        Color(0xFF2D2156),
-                                        Color(0xFF1D153B),
-                                        Color(0xFF130D29),
-                                        Color(0xFF0A0618)
+                                        Color(0xFF2349B5),
+                                        Color(0xFF15348F),
+                                        Color(0xFF0C2266),
+                                        Color(0xFF061547)
                                     )
                                     else -> listOf(
-                                        Emerald200,
-                                        Emerald400,
-                                        Color(0xFF7C3AED),
-                                        Color(0xFF3B1A78)
+                                        Color(0xFFBFDBFE),
+                                        Color(0xFF60A5FA),
+                                        Color(0xFF1D4ED8),
+                                        Color(0xFF0F2A70)
                                     )
                                 }
 

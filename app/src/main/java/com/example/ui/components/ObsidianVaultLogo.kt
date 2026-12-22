@@ -169,7 +169,7 @@ fun ActiveLogStatusPill(
                     fontFeatureSettings = "tnum"
                 ),
                 fontWeight = FontWeight.Bold,
-                color = if (isLiveToday) Emerald200 else Color(0xFFFDE68A),
+                color = if (isLiveToday) Color.White else Color(0xFFDBEAFE),
                 fontSize = 8.2.sp,
                 letterSpacing = 0.3.sp,
                 maxLines = 1,

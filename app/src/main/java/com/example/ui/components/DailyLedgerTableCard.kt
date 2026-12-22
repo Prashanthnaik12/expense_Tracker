@@ -104,10 +104,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val ColSnWidth: Dp = 38.dp
-private val ColDateTimeWidth: Dp = 76.dp
-private val ColAmountWidth: Dp = 86.dp
-private val ColMerchantWidth: Dp = 160.dp
-private val ColUpiAppWidth: Dp = 100.dp
+private val ColDateTimeWidth: Dp = 78.dp
+private val ColAmountWidth: Dp = 88.dp
+private val ColMerchantWidth: Dp = 172.dp
+private val ColUpiAppWidth: Dp = 104.dp
 
 /**
  * Obsidian Vault Signature 3D Daily Ledger Slab:
@@ -183,8 +183,8 @@ fun DailyLedgerTableCard(
                 .matchParentSize()
                 .offset(y = 5.dp)
                 .clip(slabShape)
-                .background(Color(0xFF070416))
-                .border(0.8.dp, Color(0xFF3A1F78).copy(alpha = 0.65f), slabShape)
+                .background(Color(0xFF030B2B))
+                .border(0.8.dp, Color(0xFF60A5FA).copy(alpha = 0.65f), slabShape)
         )
 
         Glass3DCard(
@@ -206,8 +206,8 @@ fun DailyLedgerTableCard(
                         .background(
                             brush = Brush.horizontalGradient(
                                 listOf(
-                                    Color(0xDD22174A),
-                                    Color(0xCC120C2B)
+                                    Color(0xE0163B9E),
+                                    Color(0xD80B2268)
                                 )
                             )
                         )
@@ -301,7 +301,7 @@ fun DailyLedgerTableCard(
                                         spotColor = Emerald500.copy(alpha = 0.55f)
                                     )
                                     .clip(btnShape)
-                                    .background(Color(0xFF28165A))
+                                    .background(Color(0xFF081F63))
                                     .padding(bottom = 2.5.dp)
                             ) {
                                 Row(
@@ -311,9 +311,9 @@ fun DailyLedgerTableCard(
                                             brush = Brush.verticalGradient(listOf(Emerald400, Emerald600))
                                         )
                                         .border(
-                                            width = 0.8.dp,
+                                            width = 0.9.dp,
                                             brush = Brush.verticalGradient(
-                                                listOf(Color(0xCCECFEFF), Emerald700.copy(alpha = 0.5f))
+                                                listOf(Color.White.copy(alpha = 0.85f), Emerald700.copy(alpha = 0.6f))
                                             ),
                                             shape = btnShape
                                         )
@@ -324,14 +324,14 @@ fun DailyLedgerTableCard(
                                     Icon(
                                         imageVector = Icons.Default.Download,
                                         contentDescription = "Export this day's ledger CSV",
-                                        tint = ObsidianDeep,
+                                        tint = Color.White,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
                                         text = "Export CSV",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = ObsidianDeep,
+                                        color = Color.White,
                                         fontSize = 10.sp
                                     )
                                 }
@@ -373,176 +373,101 @@ fun DailyLedgerTableCard(
                         )
                 )
 
-                // 5-column ledger table: SN, Date & Time, Transaction Amount pinned left (never cropped on mobile);
-                // Merchant Name & UPI App scroll horizontally in lockstep beside them.
-                val hasScrolledRight = horizontalScrollState.value > 0
-                val seamColor = if (hasScrolledRight) AuroraCyan.copy(alpha = 0.48f) else Color(0x28FFFFFF)
+                // Unified 5-column ledger table: swipe completely left-to-right across all columns
+                // with zero middle split, seam line, or scrollbar control bar clipping merchant names.
+                val tableWidth = ColSnWidth + ColDateTimeWidth + ColAmountWidth + ColMerchantWidth + ColUpiAppWidth + 28.dp
 
-                // Exact 5-Column Header Row
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            brush = Brush.verticalGradient(
-                                listOf(Color(0xE622174A), Color(0xE6150E32))
-                            )
-                        )
-                        .border(0.6.dp, BevelBorderMint.copy(alpha = 0.45f))
-                        .testTag("daily_ledger_header_row"),
-                    verticalAlignment = Alignment.CenterVertically
+                        .horizontalScroll(horizontalScrollState)
                 ) {
-                    // Pinned Left Header: SN | Date & Time | Transaction Amount
-                    Row(
-                        modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        HeaderCell(text = "SN", width = ColSnWidth, textAlign = TextAlign.Center)
-                        HeaderCell(text = "Date &\nTime", width = ColDateTimeWidth, textAlign = TextAlign.Start)
-                        HeaderCell(
-                            text = if (isCredit) "Amount\n(+₹)" else "Transaction\nAmount",
-                            width = ColAmountWidth,
-                            textAlign = TextAlign.End
-                        )
-                    }
-                    // Subtle vertical seam separating pinned left block from scrollable right block
-                    Box(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .height(34.dp)
-                            .background(seamColor)
-                    )
-                    // Scrollable Right Header: Merchant Name | UPI App
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .horizontalScroll(horizontalScrollState)
-                            .padding(start = 6.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        HeaderCell(
-                            text = if (isCredit) "Sender / Source" else "Merchant Name",
-                            width = ColMerchantWidth,
-                            textAlign = TextAlign.Start
-                        )
-                        HeaderCell(text = "UPI App", width = ColUpiAppWidth, textAlign = TextAlign.Center)
-                    }
-                }
-
-                if (ledger.rows.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0x880D0822))
-                            .padding(vertical = 24.dp, horizontal = 16.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                text = if (isCredit) "No received money for this day" else "Vault sheet is empty for this day",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MintTextPrimary
-                            )
-                            Text(
-                                text = if (isCredit) {
-                                    "Credits, refunds, cashbacks, and deposits between 12:00 AM – 11:59 PM appear here starting at SN #1."
-                                } else {
-                                    "Transactions logged between 12:00 AM – 11:59 PM appear here starting at SN #1."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MintTextSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = maxBodyHeight)
-                            .verticalScroll(bodyScrollState)
-                    ) {
-                        ledger.rows.forEachIndexed { idx, row ->
-                            val isHighValue = !isCredit && (
-                                row.amount >= 1000.0 ||
-                                    (ledger.rows.size > 1 && ledger.totalAmount > 0.0 && (row.amount / ledger.totalAmount) >= 0.35)
-                                )
-                            DailyLedgerDataRow(
-                                row = row,
-                                isStriped = idx % 2 == 1,
-                                isHighValue = isHighValue,
-                                isCredit = isCredit,
-                                horizontalScrollState = horizontalScrollState,
-                                seamColor = seamColor,
-                                onClick = { onTransactionClick(row.transaction) }
-                            )
-                            if (idx < ledger.rows.lastIndex) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(0.6.dp)
-                                        .background(Color(0x18FFFFFF))
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Luminous horizontal scroll indicator track when table overflows horizontally
-                if (horizontalScrollState.maxValue > 0) {
-                    val scrollFraction = (horizontalScrollState.value.toFloat() / horizontalScrollState.maxValue.toFloat()).coerceIn(0f, 1f)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0x88070416))
-                            .padding(horizontal = 14.dp, vertical = 5.dp)
-                    ) {
+                    Column(modifier = Modifier.width(tableWidth)) {
+                        // Exact 5-Column Header Row
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        listOf(Color(0xE8163A9C), Color(0xE80D2570))
+                                    )
+                                )
+                                .border(0.6.dp, BevelBorderMint.copy(alpha = 0.45f))
+                                .padding(horizontal = 10.dp, vertical = 9.dp)
+                                .testTag("daily_ledger_header_row"),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            HeaderCell(text = "SN", width = ColSnWidth, textAlign = TextAlign.Center)
+                            HeaderCell(text = "Date &\nTime", width = ColDateTimeWidth, textAlign = TextAlign.Start)
+                            HeaderCell(
+                                text = if (isCredit) "Amount\n(+₹)" else "Transaction\nAmount",
+                                width = ColAmountWidth,
+                                textAlign = TextAlign.End
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            HeaderCell(
+                                text = if (isCredit) "Sender / Source" else "Merchant Name",
+                                width = ColMerchantWidth,
+                                textAlign = TextAlign.Start
+                            )
+                            HeaderCell(text = "UPI App", width = ColUpiAppWidth, textAlign = TextAlign.Center)
+                        }
+
+                        if (ledger.rows.isEmpty()) {
                             Box(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(3.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0x33A855F7))
+                                    .fillMaxWidth()
+                                    .background(Color(0x99081B57))
+                                    .padding(vertical = 24.dp, horizontal = 16.dp),
+                                contentAlignment = Alignment.CenterStart
                             ) {
-                                androidx.compose.foundation.Canvas(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(3.dp)
-                                ) {
-                                    val thumbW = size.width * 0.42f
-                                    val startX = (size.width - thumbW) * scrollFraction
-                                    drawRoundRect(
-                                        brush = Brush.horizontalGradient(listOf(AuroraCyan, AuroraGold)),
-                                        topLeft = Offset(startX, 0f),
-                                        size = androidx.compose.ui.geometry.Size(thumbW, size.height),
-                                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(
+                                        text = if (isCredit) "No received money for this day" else "Vault sheet is empty for this day",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MintTextPrimary
+                                    )
+                                    Text(
+                                        text = if (isCredit) {
+                                            "Credits, refunds, cashbacks, and deposits between 12:00 AM – 11:59 PM appear here starting at SN #1."
+                                        } else {
+                                            "Transactions logged between 12:00 AM – 11:59 PM appear here starting at SN #1."
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MintTextSecondary,
+                                        fontSize = 11.sp
                                     )
                                 }
                             }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = maxBodyHeight)
+                                    .verticalScroll(bodyScrollState)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.SwipeRight,
-                                    contentDescription = null,
-                                    tint = AuroraCyan.copy(alpha = 0.85f),
-                                    modifier = Modifier.size(11.dp)
-                                )
-                                Text(
-                                    text = if (horizontalScrollState.canScrollForward) "Swipe cols" else "All cols",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontFamily = JetBrainsMonoFontFamily
-                                    ),
-                                    color = MintTextSecondary.copy(alpha = 0.82f),
-                                    fontSize = 8.5.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                                ledger.rows.forEachIndexed { idx, row ->
+                                    val isHighValue = !isCredit && (
+                                        row.amount >= 1000.0 ||
+                                            (ledger.rows.size > 1 && ledger.totalAmount > 0.0 && (row.amount / ledger.totalAmount) >= 0.35)
+                                        )
+                                    DailyLedgerDataRow(
+                                        row = row,
+                                        isStriped = idx % 2 == 1,
+                                        isHighValue = isHighValue,
+                                        isCredit = isCredit,
+                                        onClick = { onTransactionClick(row.transaction) }
+                                    )
+                                    if (idx < ledger.rows.lastIndex) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(0.6.dp)
+                                                .background(Color(0x18FFFFFF))
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -552,7 +477,7 @@ fun DailyLedgerTableCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF070416))
+                        .background(Color(0xFF040F36))
                         .padding(horizontal = 8.dp, vertical = 9.dp)
                         .testTag("daily_ledger_footer_row")
                 ) {
@@ -585,7 +510,7 @@ fun DailyLedgerTableCard(
                                 .clip(footerShape)
                                 .background(
                                     Brush.horizontalGradient(
-                                        listOf(Color(0xFF005C56), Color(0xFF2B1254), Color(0xFF6E4104))
+                                        listOf(Color(0xFF071C5C), Color(0xFF1D4ED8), Color(0xFF0D2B85))
                                     )
                                 )
                         )
@@ -596,9 +521,9 @@ fun DailyLedgerTableCard(
                                 .background(
                                     brush = Brush.horizontalGradient(
                                         listOf(
-                                            Color(0xF5084D56),
-                                            Color(0xF51D1147),
-                                            Color(0xF56B4005)
+                                            Color(0xF5113394),
+                                            Color(0xF51E46B8),
+                                            Color(0xF50E2A7D)
                                         )
                                     )
                                 )
@@ -737,8 +662,6 @@ private fun DailyLedgerDataRow(
     isStriped: Boolean,
     isHighValue: Boolean,
     isCredit: Boolean,
-    horizontalScrollState: androidx.compose.foundation.ScrollState,
-    seamColor: Color,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -748,9 +671,9 @@ private fun DailyLedgerDataRow(
 
     val rowBg by animateColorAsState(
         targetValue = when {
-            isActive -> Color(0xCC2A1E5A)
-            isStriped -> Color(0x99171035)
-            else -> Color(0x700E0922)
+            isActive -> Color(0xD81D45B5)
+            isStriped -> Color(0xAA0F2D82)
+            else -> Color(0x880A2166)
         },
         label = "ledger_row_bg"
     )
@@ -799,211 +722,191 @@ private fun DailyLedgerDataRow(
                 role = Role.Button,
                 onClick = onClick
             )
+            .padding(horizontal = 10.dp)
             .testTag("daily_ledger_row_${row.sn}"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Pinned Left Block: SN | Date & Time | Transaction Amount (NEVER clipped on mobile)
-        Row(
-            modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // 1. SN inside a recessed 3D circular pill (JetBrains Mono)
+        Box(
+            modifier = Modifier.width(ColSnWidth),
+            contentAlignment = Alignment.Center
         ) {
-            // 1. SN inside a recessed 3D circular pill (JetBrains Mono)
             Box(
-                modifier = Modifier.width(ColSnWidth),
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xFF06174A), Color(0xFF1D4ED8))
+                        )
+                    )
+                    .border(
+                        width = 0.9.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color(0x66000000), SpecularWhite, Emerald400.copy(alpha = 0.35f))
+                        ),
+                        shape = CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0xFF09051A), Color(0xFF1E1542))
-                            )
-                        )
-                        .border(
-                            width = 0.9.dp,
-                            brush = Brush.verticalGradient(
-                                listOf(Color(0x66000000), SpecularWhite, Emerald400.copy(alpha = 0.35f))
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = row.sn.toString(),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        fontWeight = FontWeight.Bold,
-                        color = Emerald300,
-                        fontSize = 10.5.sp
-                    )
-                }
-            }
-
-            // 2. Date & Time in crisp tabular monospace ("10:24 AM" prominent, "22 Dec" subtle caption)
-            Column(
-                modifier = Modifier
-                    .width(ColDateTimeWidth)
-                    .padding(horizontal = 3.dp),
-                verticalArrangement = Arrangement.spacedBy(1.dp)
-            ) {
                 Text(
-                    text = row.timeOnlyText,
-                    style = MaterialTheme.typography.bodySmall.copy(
+                    text = row.sn.toString(),
+                    style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = JetBrainsMonoFontFamily,
                         fontFeatureSettings = "tnum"
                     ),
                     fontWeight = FontWeight.Bold,
-                    color = MintTextPrimary,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (row.dateOnlyText.isNotBlank()) {
-                    Text(
-                        text = row.dateOnlyText,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MintTextSecondary.copy(alpha = 0.72f),
-                        fontSize = 8.5.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            // 3. Transaction Amount bolded in ₹ INR + always-visible compact UPI App badge underneath
-            Column(
-                modifier = Modifier
-                    .width(ColAmountWidth)
-                    .padding(horizontal = 3.dp),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = if (isCredit) {
-                        "+${DailyLedgerHelper.formatLedgerAmount(row.amount)}"
-                    } else {
-                        DailyLedgerHelper.formatLedgerAmount(row.amount)
-                    },
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontFeatureSettings = "tnum"
-                    ),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = when {
-                        isCredit -> AuroraCyan
-                        isHighValue -> Rose500
-                        else -> MintTextPrimary
-                    },
-                    fontSize = 12.5.sp,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                UpiApp3DPillBadge(
-                    label = row.upiApp,
-                    compact = true,
-                    modifier = Modifier.testTag("daily_ledger_pinned_upi_badge_${row.sn}")
+                    color = Emerald300,
+                    fontSize = 10.5.sp
                 )
             }
         }
 
-        // Crisp vertical divider seam
-        Box(
+        // 2. Date & Time in crisp tabular monospace ("10:24 AM" prominent, "22 Dec" subtle caption)
+        Column(
             modifier = Modifier
-                .width(1.dp)
-                .height(46.dp)
-                .background(seamColor)
-        )
+                .width(ColDateTimeWidth)
+                .padding(horizontal = 3.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = row.timeOnlyText,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontFeatureSettings = "tnum"
+                ),
+                fontWeight = FontWeight.Bold,
+                color = MintTextPrimary,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (row.dateOnlyText.isNotBlank()) {
+                Text(
+                    text = row.dateOnlyText,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = MintTextSecondary.copy(alpha = 0.72f),
+                    fontSize = 8.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
 
-        // Scrollable Right Block: Merchant Name | UPI App (synced with header via horizontalScrollState)
+        // 3. Transaction Amount bolded in ₹ INR + always-visible compact UPI App badge underneath
+        Column(
+            modifier = Modifier
+                .width(ColAmountWidth)
+                .padding(horizontal = 3.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = if (isCredit) {
+                    "+${DailyLedgerHelper.formatLedgerAmount(row.amount)}"
+                } else {
+                    DailyLedgerHelper.formatLedgerAmount(row.amount)
+                },
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontFeatureSettings = "tnum"
+                ),
+                fontWeight = FontWeight.ExtraBold,
+                color = when {
+                    isCredit -> AuroraCyan
+                    isHighValue -> Rose500
+                    else -> MintTextPrimary
+                },
+                fontSize = 12.5.sp,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            UpiApp3DPillBadge(
+                label = row.upiApp,
+                compact = true,
+                modifier = Modifier.testTag("daily_ledger_pinned_upi_badge_${row.sn}")
+            )
+        }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // 4. Merchant Name (or Sender / Source for credits) with auto-generated 3D icon badge — never clipped
+        val iconColor = if (isCredit) AuroraCyan else row.transaction.category.color
         Row(
             modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(horizontalScrollState)
-                .padding(start = 6.dp, end = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .width(ColMerchantWidth)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            // 4. Merchant Name (or Sender / Source for credits) with auto-generated 3D icon badge
-            val iconColor = if (isCredit) AuroraCyan else row.transaction.category.color
-            Row(
+            Box(
                 modifier = Modifier
-                    .width(ColMerchantWidth)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    iconColor.copy(alpha = 0.28f),
-                                    iconColor.copy(alpha = 0.12f)
-                                )
+                    .size(26.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                iconColor.copy(alpha = 0.28f),
+                                iconColor.copy(alpha = 0.12f)
                             )
                         )
-                        .border(
-                            width = 0.8.dp,
-                            brush = Brush.verticalGradient(
-                                listOf(SpecularWhite, iconColor.copy(alpha = 0.35f))
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isCredit) Icons.Default.ArrowDownward else row.transaction.category.icon,
-                        contentDescription = if (isCredit) "Received money" else row.transaction.category.displayName,
-                        tint = iconColor,
-                        modifier = Modifier.size(14.dp)
                     )
-                }
-                Column {
+                    .border(
+                        width = 0.8.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(SpecularWhite, iconColor.copy(alpha = 0.35f))
+                        ),
+                        shape = RoundedCornerShape(8.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isCredit) Icons.Default.ArrowDownward else row.transaction.category.icon,
+                    contentDescription = if (isCredit) "Received money" else row.transaction.category.displayName,
+                    tint = iconColor,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+            Column {
+                Text(
+                    text = row.merchantName,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MintTextPrimary,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (isCredit) {
+                    val subtype = remember(row.merchantName, row.transaction.notes) {
+                        UpiParserService.inferCreditSubtype(row.merchantName, row.transaction.notes)
+                    }
                     Text(
-                        text = row.merchantName,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = subtype,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MintTextPrimary,
-                        fontSize = 11.5.sp,
+                        color = AuroraCyan.copy(alpha = 0.85f),
+                        fontSize = 9.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (isCredit) {
-                        val subtype = remember(row.merchantName, row.transaction.notes) {
-                            UpiParserService.inferCreditSubtype(row.merchantName, row.transaction.notes)
-                        }
-                        Text(
-                            text = subtype,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AuroraCyan.copy(alpha = 0.85f),
-                            fontSize = 9.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
             }
+        }
 
-            // 5. UPI App — Glossy 3D brand-tinted badge
-            Box(
-                modifier = Modifier.width(ColUpiAppWidth),
-                contentAlignment = Alignment.Center
-            ) {
-                UpiApp3DPillBadge(
-                    label = row.upiApp,
-                    modifier = Modifier.testTag("daily_ledger_upi_badge_${row.sn}")
-                )
-            }
+        // 5. UPI App — Glossy 3D brand-tinted badge
+        Box(
+            modifier = Modifier.width(ColUpiAppWidth),
+            contentAlignment = Alignment.Center
+        ) {
+            UpiApp3DPillBadge(
+                label = row.upiApp,
+                modifier = Modifier.testTag("daily_ledger_upi_badge_${row.sn}")
+            )
         }
     }
 }
@@ -1158,6 +1061,35 @@ fun UpiApp3DPillBadge(
                 borderTop = Color(0xFFA7F3D0),
                 textColor = ObsidianDeep
             )
+            "payzapp" -> BadgePalette(
+                faceTop = Color(0xFF38BDF8),
+                faceBottom = Color(0xFF1D4ED8),
+                depthLip = Color(0xFF1E3A8A),
+                borderTop = Color(0xFFBAE6FD),
+                textColor = Color.White
+            )
+            "samsung pay" -> BadgePalette(
+                faceTop = Color(0xFF60A5FA),
+                faceBottom = Color(0xFF1E40AF),
+                depthLip = Color(0xFF172554),
+                borderTop = Color(0xFFBFDBFE),
+                textColor = Color.White
+            )
+            "bharatpe" -> BadgePalette(
+                faceTop = Color(0xFF2DD4BF),
+                faceBottom = Color(0xFF0F766E),
+                depthLip = Color(0xFF115E59),
+                borderTop = Color(0xFF99F6E4),
+                textColor = ObsidianDeep
+            )
+            "canara ai1", "vyom upi", "bob world", "pnb one", "bhim sbi pay", "idfc first",
+            "imobile pay", "hdfc bank", "yono sbi", "axis mobile", "kotak811" -> BadgePalette(
+                faceTop = Color(0xFF6366F1),
+                faceBottom = Color(0xFF4338CA),
+                depthLip = Color(0xFF312E81),
+                borderTop = Color(0xFFC7D2FE),
+                textColor = Color.White
+            )
             "cash" -> BadgePalette(
                 faceTop = Teal400,
                 faceBottom = Color(0xFF6D28D9),
@@ -1189,9 +1121,9 @@ fun UpiApp3DPillBadge(
             else -> BadgePalette(
                 faceTop = Emerald500,
                 faceBottom = Emerald700,
-                depthLip = Color(0xFF28165A),
+                depthLip = Color(0xFF0A2472),
                 borderTop = Emerald200,
-                textColor = ObsidianDeep
+                textColor = Color.White
             )
         }
     }

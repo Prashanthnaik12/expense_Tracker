@@ -248,10 +248,10 @@ fun TransactionsScreen(
                 onClick = { onCategorySelected("ALL") },
                 label = { Text("All Categories", fontSize = 12.sp) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = Color(0xAA181038),
+                    containerColor = Color(0xBB0F2D82),
                     labelColor = MintTextSecondary,
-                    selectedContainerColor = Emerald500,
-                    selectedLabelColor = ObsidianDeep
+                    selectedContainerColor = Color(0xFF2563EB),
+                    selectedLabelColor = Color.White
                 )
             )
 
@@ -265,15 +265,15 @@ fun TransactionsScreen(
                             imageVector = cat.icon,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp),
-                            tint = if (isSelected) ObsidianDeep else cat.color
+                            tint = if (isSelected) Color.White else cat.color
                         )
                     },
                     label = { Text(cat.displayName, fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Color(0xAA181038),
+                        containerColor = Color(0xBB0F2D82),
                         labelColor = MintTextSecondary,
                         selectedContainerColor = cat.color,
-                        selectedLabelColor = ObsidianDeep
+                        selectedLabelColor = Color.White
                     )
                 )
             }

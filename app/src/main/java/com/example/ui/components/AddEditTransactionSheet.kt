@@ -442,10 +442,10 @@ fun AddEditTransactionSheet(
                         onClick = { merchantText = m },
                         label = { Text(m, fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0x991A123B),
+                            containerColor = Color(0xBB0F2D82),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Emerald900,
-                            selectedLabelColor = Emerald300
+                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedLabelColor = Color.White
                         )
                     )
                 }
@@ -474,10 +474,10 @@ fun AddEditTransactionSheet(
                             onClick = { selectedCreditSubtype = subtype },
                             label = { Text(subtype, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0x991A123B),
+                                containerColor = Color(0xBB0F2D82),
                                 labelColor = MintTextSecondary,
-                                selectedContainerColor = AuroraCyan,
-                                selectedLabelColor = ObsidianDeep
+                                selectedContainerColor = Color(0xFF2563EB),
+                                selectedLabelColor = Color.White
                             )
                         )
                     }
@@ -506,15 +506,15 @@ fun AddEditTransactionSheet(
                                     imageVector = cat.icon,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = if (isSelected) ObsidianDeep else cat.color
+                                    tint = if (isSelected) Color.White else cat.color
                                 )
                             },
                             label = { Text(cat.displayName, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0x991A123B),
+                                containerColor = Color(0xBB0F2D82),
                                 labelColor = MintTextSecondary,
                                 selectedContainerColor = cat.color,
-                                selectedLabelColor = ObsidianDeep
+                                selectedLabelColor = Color.White
                             )
                         )
                     }
@@ -543,10 +543,10 @@ fun AddEditTransactionSheet(
                         onClick = { selectedPaymentMethod = method },
                         label = { Text(method.displayName, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0x991A123B),
+                            containerColor = Color(0xBB0F2D82),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Emerald500,
-                            selectedLabelColor = ObsidianDeep
+                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedLabelColor = Color.White
                         )
                     )
                 }
@@ -574,10 +574,10 @@ fun AddEditTransactionSheet(
                                 onClick = { selectedUpiApp = app },
                                 label = { Text(app, fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = Color(0x991A123B),
+                                    containerColor = Color(0xBB0F2D82),
                                     labelColor = MintTextSecondary,
-                                    selectedContainerColor = Emerald900,
-                                    selectedLabelColor = Emerald300
+                                    selectedContainerColor = Color(0xFF2563EB),
+                                    selectedLabelColor = Color.White
                                 ),
                                 modifier = Modifier.testTag("sheet_upi_app_$app")
                             )

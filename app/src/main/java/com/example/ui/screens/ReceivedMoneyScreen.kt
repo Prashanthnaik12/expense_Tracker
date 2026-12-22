@@ -168,16 +168,16 @@ fun ReceivedMoneyScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xAA171035),
+                            containerColor = Color(0xBB0F2D82),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = AuroraCyan,
-                            selectedLabelColor = ObsidianDeep
+                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedLabelColor = Color.White
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
                             borderColor = BevelBorderMint,
-                            selectedBorderColor = AuroraCyan
+                            selectedBorderColor = Color.White
                         ),
                         modifier = Modifier.testTag("received_chip_$key")
                     )

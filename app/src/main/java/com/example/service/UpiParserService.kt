@@ -53,7 +53,9 @@ object UpiParserService {
         Pattern.compile("""\bspent\b""", Pattern.CASE_INSENSITIVE),
         Pattern.compile("""\bwithdrawn\b""", Pattern.CASE_INSENSITIVE),
         Pattern.compile("""\bdr\s+to\b""", Pattern.CASE_INSENSITIVE),
-        Pattern.compile("""\bpayment\s+of\b""", Pattern.CASE_INSENSITIVE),
+        Pattern.compile("""\bpayment\s+(?:of|to|successful)\b""", Pattern.CASE_INSENSITIVE),
+        Pattern.compile("""\bmoney\s+sent\b""", Pattern.CASE_INSENSITIVE),
+        Pattern.compile("""\btransfer\s+of\b""", Pattern.CASE_INSENSITIVE),
         Pattern.compile("""\bpurchase\s+at\b""", Pattern.CASE_INSENSITIVE)
     )
 
@@ -567,9 +569,9 @@ object UpiParserService {
         // Google Pay (handles, names, sender IDs)
         Regex("""(?:@okhdfcbank|@okaxis|@oksbi|@okicici|@okbizaxis|@okbizicici|@okbizhdfc|@okbizsbi|\bgoogle[\s-]*pay\b|\bg[\s-]*pay\b|\bgpayin\b|\btez\b|\bokhdfc\b|\bokaxis\b|\boksbi\b|\bokicici\b)""", RegexOption.IGNORE_CASE) to "Google Pay",
         // PhonePe (handles, names, sender IDs)
-        Regex("""(?:@ybl|@ibl|@axl|\bphone[\s-]*pe\b|\bphonepay\b|\bphonpe\b)""", RegexOption.IGNORE_CASE) to "PhonePe",
+        Regex("""(?:@ybl|@ibl|@axl|\bphone[\s-]*pe\b|\bphonepay\b|\bphonpe\b|\bphnpe\b)""", RegexOption.IGNORE_CASE) to "PhonePe",
         // Paytm (handles, names, sender IDs)
-        Regex("""(?:@paytm|@pthdfc|@ptaxis|@ptsbi|@ptyes|@ptpay|\bpaytm(?:b|upi)?\b)""", RegexOption.IGNORE_CASE) to "Paytm UPI",
+        Regex("""(?:@paytm|@paytmqr|@pthdfc|@ptaxis|@ptsbi|@ptyes|@ptpay|\bpaytm(?:b|upi|qr)?\b)""", RegexOption.IGNORE_CASE) to "Paytm UPI",
         // Amazon Pay
         Regex("""(?:@apl|@yapl|@rapl|\bamazon[\s-]*pay\b|\bamazonpay\b|\bamzpay\b)""", RegexOption.IGNORE_CASE) to "Amazon Pay",
         // WhatsApp Pay
@@ -578,6 +580,12 @@ object UpiParserService {
         Regex("""(?:@axisb|\bcred[\s-]*pay\b|\bcredin\b|\bcred\.club\b|\bcred\s+upi\b|\bcred\b)""", RegexOption.IGNORE_CASE) to "CRED UPI",
         // BHIM
         Regex("""(?:\bbhim(?:up|upi)?\b)""", RegexOption.IGNORE_CASE) to "BHIM UPI",
+        // PayZapp
+        Regex("""(?:@payzapp|@pz\b|\bpayzapp\b|\bpzapp\b)""", RegexOption.IGNORE_CASE) to "PayZapp",
+        // Samsung Pay
+        Regex("""(?:@pingpay|\bsamsung[\s-]*pay\b)""", RegexOption.IGNORE_CASE) to "Samsung Pay",
+        // BharatPe
+        Regex("""(?:\bbharat[\s-]*pe\b)""", RegexOption.IGNORE_CASE) to "BharatPe",
         // MobiKwik
         Regex("""(?:@ikwik|\bmobikwik\b|\bmobikw\b)""", RegexOption.IGNORE_CASE) to "MobiKwik",
         // Slice
@@ -601,8 +609,32 @@ object UpiParserService {
         // Fi Money
         Regex("""(?:@fifederal|\bfi[\s-]*money\b)""", RegexOption.IGNORE_CASE) to "Fi Money",
         // POP UPI
-        Regex("""(?:@popyes|\bpop[\s-]*upi\b|\bpopclub\b)""", RegexOption.IGNORE_CASE) to "POP UPI"
+        Regex("""(?:@popyes|\bpop[\s-]*upi\b|\bpopclub\b)""", RegexOption.IGNORE_CASE) to "POP UPI",
+        // Groww Pay
+        Regex("""(?:\bgroww[\s-]*pay\b|\bgroww\b)""", RegexOption.IGNORE_CASE) to "Groww Pay"
     )
+
+    // Indian bank SMS narrations often strip the '@' symbol (e.g. "UPI/DR/123/SHOP/YBL" or "UPI-SHOP-OKHDFCBANK-123").
+    private val NARRATION_PSP_TOKEN_RULES: List<Pair<Regex, String>> = listOf(
+        Regex("""(?:^|[/@\-_\s])(okhdfcbank|okhdfc|okaxis|oksbi|okicici|okbizaxis|okbizicici|okbizhdfc|okbizsbi|gpay)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Google Pay",
+        Regex("""(?:^|[/@\-_\s])(ybl|ibl|axl|phpe|phonpe|phnpe)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "PhonePe",
+        Regex("""(?:^|[/@\-_\s])(paytm|pthdfc|ptaxis|ptsbi|ptyes|ptpay|pytm|paytmqr)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Paytm UPI",
+        Regex("""(?:^|[/@\-_\s])(apl|yapl|rapl|amzpay)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Amazon Pay",
+        Regex("""(?:^|[/@\-_\s])(waaxis|wahdfcbank|wasbi|waicici)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "WhatsApp Pay",
+        Regex("""(?:^|[/@\-_\s])(axisb)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "CRED UPI",
+        Regex("""(?:^|[/@\-_\s])(ikwik)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "MobiKwik",
+        Regex("""(?:^|[/@\-_\s])(sliceaxis)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Slice",
+        Regex("""(?:^|[/@\-_\s])(superyes)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "super.money",
+        Regex("""(?:^|[/@\-_\s])(naviaxis)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Navi UPI",
+        Regex("""(?:^|[/@\-_\s])(jupiteraxis)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Jupiter",
+        Regex("""(?:^|[/@\-_\s])(fifederal)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Fi Money",
+        Regex("""(?:^|[/@\-_\s])(popyes)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "POP UPI",
+        Regex("""(?:^|[/@\-_\s])(tapicici)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Tata Neu",
+        Regex("""(?:^|[/@\-_\s])(pingpay)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "Samsung Pay",
+        Regex("""(?:^|[/@\-_\s])(payzapp)(?:$|[/@\-_\s])""", RegexOption.IGNORE_CASE) to "PayZapp"
+    )
+
+    private val BHIM_AT_UPI_FALLBACK = Regex("""@upi\b""", RegexOption.IGNORE_CASE)
 
     /**
      * Returns a specific UPI app name if detected in [text] or [senderAddress], or null if generic/unknown.
@@ -615,6 +647,18 @@ object UpiParserService {
                 return label
             }
         }
+        // Check '@'-less PSP handle codes inside bank UPI slash/hyphen narrations
+        if (combined.contains("upi", ignoreCase = true) || combined.contains("/") || combined.contains("-")) {
+            for ((regex, label) in NARRATION_PSP_TOKEN_RULES) {
+                if (regex.containsMatchIn(combined)) {
+                    return label
+                }
+            }
+        }
+        // Lowest-priority handle check: NPCI BHIM "@upi"
+        if (BHIM_AT_UPI_FALLBACK.containsMatchIn(combined)) {
+            return "BHIM UPI"
+        }
         // Extra fallback: check common sender-ID substrings like "VM-GPAY", "AD-PHONPE", "JD-PAYTMB"
         if (!senderAddress.isNullOrBlank()) {
             val senderUpper = senderAddress.uppercase(Locale.ROOT)
@@ -625,12 +669,14 @@ object UpiParserService {
                 "BHIM" in senderUpper -> "BHIM UPI"
                 "AMZPAY" in senderUpper || "AMAZON" in senderUpper -> "Amazon Pay"
                 "WHATSP" in senderUpper || "WHTSAP" in senderUpper -> "WhatsApp Pay"
+                "PAYZAP" in senderUpper -> "PayZapp"
                 "MOBIKW" in senderUpper -> "MobiKwik"
                 "SLICE" in senderUpper -> "Slice"
                 "FAMPAY" in senderUpper -> "FamPay"
                 "SUPMNY" in senderUpper -> "super.money"
                 "NAVI" in senderUpper -> "Navi UPI"
                 "JUPITR" in senderUpper -> "Jupiter"
+                "BHARAT" in senderUpper -> "BharatPe"
                 else -> null
             }
         }

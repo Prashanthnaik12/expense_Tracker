@@ -63,7 +63,23 @@ object DailyLedgerHelper {
         "BHIM",
         "Amazon Pay",
         "CRED",
-        "WhatsApp Pay"
+        "WhatsApp Pay",
+        "PayZapp",
+        "MobiKwik",
+        "Slice",
+        "super.money",
+        "Navi",
+        "FamPay",
+        "Tata Neu",
+        "Airtel Pay",
+        "Freecharge",
+        "JioPay",
+        "Jupiter",
+        "Fi Money",
+        "POP UPI",
+        "Groww Pay",
+        "Samsung Pay",
+        "BharatPe"
     )
 
     /**
@@ -81,6 +97,9 @@ object DailyLedgerHelper {
             "CRED UPI" -> "CRED"
             "Amazon Pay" -> "Amazon Pay"
             "WhatsApp Pay" -> "WhatsApp"
+            "PayZapp" -> "PayZapp"
+            "Samsung Pay" -> "Samsung Pay"
+            "BharatPe" -> "BharatPe"
             "Navi UPI" -> "Navi"
             "MobiKwik" -> "MobiKwik"
             "Slice" -> "Slice"
@@ -117,13 +136,29 @@ object DailyLedgerHelper {
             "Amazon Pay" -> "Amazon Pay"
             "CRED" -> "CRED"
             "WhatsApp" -> "WhatsApp Pay"
+            "PayZapp" -> "PayZapp"
+            "Samsung Pay" -> "Samsung Pay"
+            "BharatPe" -> "BharatPe"
+            "MobiKwik" -> "MobiKwik"
+            "Slice" -> "Slice"
+            "super.money" -> "super.money"
+            "Navi" -> "Navi"
+            "FamPay" -> "FamPay"
+            "Tata Neu" -> "Tata Neu"
+            "Airtel Pay" -> "Airtel Pay"
+            "Freecharge" -> "Freecharge"
+            "JioPay" -> "JioPay"
+            "Jupiter" -> "Jupiter"
+            "Fi Money" -> "Fi Money"
+            "POP UPI" -> "POP UPI"
+            "Groww Pay" -> "Groww Pay"
             else -> "Google Pay"
         }
     }
 
     /**
      * Ensures the saved notes string retains the selected UPI app tag when payment method is UPI,
-     * without duplicating or overwriting existing references/user notes.
+     * replacing any prior auto-synced `(App)` or `UPI via App` tag while preserving references.
      */
     fun mergeUpiAppIntoNotes(
         paymentMethod: PaymentMethod,
@@ -137,16 +172,22 @@ object DailyLedgerHelper {
         if (trimmed.isBlank()) {
             return "UPI via $selectedUpiApp"
         }
+        val viaRegex = Regex("""(?i)(UPI\s+via\s+)([^•\n]+?)(\s*(?:•|\n|$))""")
+        if (viaRegex.containsMatchIn(trimmed)) {
+            return viaRegex.replaceFirst(trimmed, "$1$selectedUpiApp$3")
+        }
         val hasKnownApp = com.example.service.UpiParserService.detectSpecificUpiApp(trimmed) != null
-
+        val parenRegex = Regex("""\(([^)]+)\)""")
+        val parenMatch = parenRegex.findAll(trimmed).firstOrNull { match ->
+            val inside = match.groupValues[1]
+            inside.equals("UPI", ignoreCase = true) ||
+                com.example.service.UpiParserService.detectSpecificUpiApp(inside) != null
+        }
+        if (parenMatch != null) {
+            return trimmed.replaceRange(parenMatch.range, "($selectedUpiApp)")
+        }
         return if (hasKnownApp) {
-            // Replace only the app name inside "UPI via <OldApp>" if the user changed the chip
-            val viaRegex = Regex("""(?i)(UPI\s+via\s+)([^•\n]+?)(\s*(?:•|\n|$))""")
-            if (viaRegex.containsMatchIn(trimmed)) {
-                viaRegex.replaceFirst(trimmed, "$1$selectedUpiApp$3")
-            } else {
-                trimmed
-            }
+            trimmed
         } else {
             "UPI via $selectedUpiApp • $trimmed"
         }

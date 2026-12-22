@@ -268,12 +268,12 @@ fun Today3DSpendHero(
                         val orbR = size.minDimension * 0.365f
                         val angle = globeAngleRad
 
-                        // 1) Soft holographic cyan-magenta floor glow
+                        // 1) Soft warm amber-gold floor glow
                         drawOval(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    AuroraCyan.copy(alpha = 0.28f),
-                                    AuroraCoral.copy(alpha = 0.22f),
+                                    Color(0xFFFBBF24).copy(alpha = 0.34f),
+                                    Color(0xFFD97706).copy(alpha = 0.22f),
                                     Color.Transparent
                                 ),
                                 center = Offset(cx, cy + orbR * 0.98f),
@@ -283,13 +283,13 @@ fun Today3DSpendHero(
                             size = Size(orbR * 1.96f, 20.dp.toPx())
                         )
 
-                        // 2) Atmospheric cyan -> violet -> magenta halo bloom behind globe
+                        // 2) Atmospheric champagne -> amber-gold -> bronze halo bloom behind globe
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    AuroraCyan.copy(alpha = 0.30f),
-                                    AuroraViolet.copy(alpha = 0.24f),
-                                    AuroraCoral.copy(alpha = 0.14f),
+                                    Color(0xFFFEF08A).copy(alpha = 0.28f),
+                                    Color(0xFFF59E0B).copy(alpha = 0.32f),
+                                    Color(0xFFB45309).copy(alpha = 0.18f),
                                     Color.Transparent
                                 ),
                                 center = Offset(cx, cy),
@@ -299,7 +299,7 @@ fun Today3DSpendHero(
                             center = Offset(cx, cy)
                         )
 
-                        // 3) Back halves of the 3 intersecting glowing orbital rings (cyan, magenta, gold)
+                        // 3) Back halves of the 3 intersecting glowing orbital rings (champagne, gold, warm amber)
                         val cyanRingRot = -24f + sin(angle * 0.4f) * 4f
                         val magentaRingRot = 30f + cos(angle * 0.35f) * 3f
                         val goldRingRot = -6f - sin(angle * 0.3f) * 3f
@@ -308,40 +308,40 @@ fun Today3DSpendHero(
                             radiusX = orbR * 1.34f,
                             radiusY = orbR * 0.35f,
                             rotationDeg = cyanRingRot,
-                            color = AuroraCyan.copy(alpha = 0.50f),
+                            color = Color(0xFFFEF08A).copy(alpha = 0.56f),
                             strokeWidth = 1.6.dp.toPx(),
                             frontHalf = false,
-                            glowAlpha = 0.24f
+                            glowAlpha = 0.26f
                         )
                         drawOrbitalRing(
                             center = Offset(cx, cy),
                             radiusX = orbR * 1.26f,
                             radiusY = orbR * 0.38f,
                             rotationDeg = magentaRingRot,
-                            color = AuroraCoral.copy(alpha = 0.48f),
+                            color = Color(0xFFFBBF24).copy(alpha = 0.52f),
                             strokeWidth = 1.45.dp.toPx(),
                             frontHalf = false,
-                            glowAlpha = 0.22f
+                            glowAlpha = 0.24f
                         )
                         drawOrbitalRing(
                             center = Offset(cx, cy),
                             radiusX = orbR * 1.21f,
                             radiusY = orbR * 0.30f,
                             rotationDeg = goldRingRot,
-                            color = AuroraGold.copy(alpha = 0.45f),
+                            color = Color(0xFFF59E0B).copy(alpha = 0.48f),
                             strokeWidth = 1.2.dp.toPx(),
                             frontHalf = false,
                             glowAlpha = 0.20f
                         )
 
-                        // 4) Crystalline holographic Cyan -> Lavender-Violet -> Magenta glass sphere body
+                        // 4) Rich molten-gold -> amber -> bronze crystalline glass sphere body
                         drawCircle(
                             brush = Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xBB1E6B8A),
-                                    Color(0xCC2C3A6E),
-                                    Color(0xCC4C2978),
-                                    Color(0xCC7B2B85)
+                                    Color(0xDDFBBF24),
+                                    Color(0xE8D97706),
+                                    Color(0xEE92400E),
+                                    Color(0xF5451A03)
                                 ),
                                 start = Offset(cx - orbR, cy - orbR),
                                 end = Offset(cx + orbR, cy + orbR)
@@ -350,13 +350,13 @@ fun Today3DSpendHero(
                             center = Offset(cx, cy)
                         )
 
-                        // Soft inner iridescent sheen
+                        // Soft inner sunlit golden sheen
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    Color(0x557EF9FF),
-                                    Color(0x33A78BFA),
-                                    Color(0x44F472B6),
+                                    Color(0x66FEF9C3),
+                                    Color(0x44FCD34D),
+                                    Color(0x33F59E0B),
                                     Color.Transparent
                                 ),
                                 center = Offset(cx - orbR * 0.25f, cy - orbR * 0.28f),
@@ -366,7 +366,7 @@ fun Today3DSpendHero(
                             center = Offset(cx, cy)
                         )
 
-                        // 5) Crisp fine holographic Latitude wireframe mesh (7 rings)
+                        // 5) Crisp fine champagne/gold Latitude wireframe mesh (7 rings)
                         val latFactors = floatArrayOf(-0.80f, -0.56f, -0.28f, 0f, 0.28f, 0.56f, 0.80f)
                         val tiltRad = Math.toRadians(facePitchDeg.toDouble()).toFloat()
                         for (lat in latFactors) {
@@ -374,9 +374,9 @@ fun Today3DSpendHero(
                             val latY = cy + lat * orbR * 0.92f
                             val latHeight = (orbR * 0.24f * (0.46f + kotlin.math.abs(sin(tiltRad)) * 0.85f))
                             val latColor = when {
-                                lat < -0.2f -> Color(0xFF67E8F9).copy(alpha = 0.42f)
-                                lat > 0.2f -> Color(0xFFF5D0FE).copy(alpha = 0.40f)
-                                else -> Color(0xFFDDD6FE).copy(alpha = 0.56f)
+                                lat < -0.2f -> Color(0xFFFEF08A).copy(alpha = 0.50f)
+                                lat > 0.2f -> Color(0xFFFBBF24).copy(alpha = 0.42f)
+                                else -> Color(0xFFFEF9C3).copy(alpha = 0.68f)
                             }
                             drawOval(
                                 color = latColor,
@@ -386,18 +386,18 @@ fun Today3DSpendHero(
                             )
                         }
 
-                        // 6) Crisp fine rotating holographic Longitude meridian mesh (6 arcs)
+                        // 6) Crisp fine rotating gold/amber Longitude meridian mesh (6 arcs)
                         val meridianCount = 6
                         for (i in 0 until meridianCount) {
                             val phase = angle + i * (PI.toFloat() / meridianCount)
                             val meridianRx = kotlin.math.abs(cos(phase)) * orbR * 0.96f
                             if (meridianRx > 2f) {
-                                val edgeBrightness = (0.30f + 0.30f * kotlin.math.abs(sin(phase)))
+                                val edgeBrightness = (0.34f + 0.34f * kotlin.math.abs(sin(phase)))
                                 drawOval(
                                     color = when (i % 3) {
-                                        0 -> AuroraCyan.copy(alpha = edgeBrightness)
-                                        1 -> Color(0xFFC4B5FD).copy(alpha = edgeBrightness)
-                                        else -> AuroraCoral.copy(alpha = edgeBrightness * 0.9f)
+                                        0 -> Color(0xFFFEF9C3).copy(alpha = edgeBrightness)
+                                        1 -> Color(0xFFFDE047).copy(alpha = edgeBrightness)
+                                        else -> Color(0xFFF59E0B).copy(alpha = edgeBrightness * 0.95f)
                                     },
                                     topLeft = Offset(cx - meridianRx, cy - orbR * 0.96f),
                                     size = Size(meridianRx * 2f, orbR * 1.92f),
@@ -406,12 +406,12 @@ fun Today3DSpendHero(
                             }
                         }
 
-                        // Soft warm amber-gold core glow behind center ₹ amount so gold pops crisply
+                        // Soft warm golden core glow behind center ₹ amount
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    AuroraGold.copy(alpha = 0.32f),
-                                    Color(0xFFF59E0B).copy(alpha = 0.14f),
+                                    Color(0xFFFEF9C3).copy(alpha = 0.38f),
+                                    Color(0xFFFBBF24).copy(alpha = 0.22f),
                                     Color.Transparent
                                 ),
                                 center = Offset(cx, cy),
@@ -421,7 +421,7 @@ fun Today3DSpendHero(
                             center = Offset(cx, cy)
                         )
 
-                        // Delicate glittering node sparkles & 4-point star flares along the wireframe sphere
+                        // Delicate glittering golden-white node sparkles along the wireframe sphere
                         val sparkleCount = 16
                         for (s in 0 until sparkleCount) {
                             val sTheta = angle + s * ((2f * PI.toFloat()) / sparkleCount)
@@ -431,11 +431,11 @@ fun Today3DSpendHero(
                                 val ringR = kotlin.math.sqrt((1f - sLat * sLat).coerceAtLeast(0f)) * orbR * 0.95f
                                 val sx = cx + sin(sTheta) * ringR
                                 val sy = cy + sLat * orbR * 0.90f
-                                val dotAlpha = ((zDepth + 0.1f) / 1.1f).coerceIn(0f, 1f) * 0.90f
+                                val dotAlpha = ((zDepth + 0.1f) / 1.1f).coerceIn(0f, 1f) * 0.94f
                                 val dotColor = when (s % 3) {
-                                    0 -> Color(0xFFECFEFF)
-                                    1 -> Color(0xFFFCE7F3)
-                                    else -> Color(0xFFFEF3C7)
+                                    0 -> Color(0xFFFFFFFF)
+                                    1 -> Color(0xFFFEF9C3)
+                                    else -> Color(0xFFFCD34D)
                                 }
                                 if (s % 4 == 0 && dotAlpha > 0.45f) {
                                     drawFourPointSparkle(
@@ -453,14 +453,14 @@ fun Today3DSpendHero(
                             }
                         }
 
-                        // 7) Luminous iridescent cyan -> violet -> magenta Fresnel rim highlight
+                        // 7) Luminous champagne-white -> amber-gold -> rich gold Fresnel rim highlight
                         drawCircle(
                             brush = Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xEEECFEFF),
-                                    AuroraCyan.copy(alpha = 0.90f),
-                                    AuroraViolet.copy(alpha = 0.82f),
-                                    AuroraCoral.copy(alpha = 0.90f)
+                                    Color(0xFFFFFBEB),
+                                    Color(0xFFFDE047).copy(alpha = 0.95f),
+                                    Color(0xFFF59E0B).copy(alpha = 0.90f),
+                                    Color(0xFFFEF08A).copy(alpha = 0.92f)
                                 ),
                                 start = Offset(cx - orbR, cy - orbR),
                                 end = Offset(cx + orbR, cy + orbR)
@@ -474,7 +474,7 @@ fun Today3DSpendHero(
                         drawOval(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.White.copy(alpha = 0.42f),
+                                    Color(0xFFFFFBEB).copy(alpha = 0.52f),
                                     Color.Transparent
                                 )
                             ),
@@ -482,26 +482,26 @@ fun Today3DSpendHero(
                             size = Size(orbR * 0.86f, orbR * 0.36f)
                         )
 
-                        // 9) Front halves of the 3 intersecting glowing orbital rings wrapping around the sphere
+                        // 9) Front halves of the 3 intersecting glowing golden orbital rings wrapping around the sphere
                         drawOrbitalRing(
                             center = Offset(cx, cy),
                             radiusX = orbR * 1.34f,
                             radiusY = orbR * 0.35f,
                             rotationDeg = cyanRingRot,
-                            color = AuroraCyan.copy(alpha = 0.96f),
+                            color = Color(0xFFFEF9C3).copy(alpha = 0.96f),
                             strokeWidth = 1.75.dp.toPx(),
                             frontHalf = true,
-                            glowAlpha = 0.42f
+                            glowAlpha = 0.44f
                         )
                         drawOrbitalRing(
                             center = Offset(cx, cy),
                             radiusX = orbR * 1.26f,
                             radiusY = orbR * 0.38f,
                             rotationDeg = magentaRingRot,
-                            color = AuroraCoral.copy(alpha = 0.92f),
+                            color = Color(0xFFFBBF24).copy(alpha = 0.94f),
                             strokeWidth = 1.55.dp.toPx(),
                             frontHalf = true,
-                            glowAlpha = 0.38f
+                            glowAlpha = 0.40f
                         )
                         drawOrbitalRing(
                             center = Offset(cx, cy),
@@ -511,27 +511,27 @@ fun Today3DSpendHero(
                             color = Color(0xFFFDE68A).copy(alpha = 0.92f),
                             strokeWidth = 1.25.dp.toPx(),
                             frontHalf = true,
-                            glowAlpha = 0.34f
+                            glowAlpha = 0.36f
                         )
 
-                        // Travelling luminous sparkle nodes along the cyan, magenta, and gold orbital rings
+                        // Travelling luminous golden-white sparkle nodes along the orbital rings
                         val cyanNode = orbitalRingPoint(
                             Offset(cx, cy), orbR * 1.34f, orbR * 0.35f, cyanRingRot, angle * 1.15f
                         )
-                        drawFourPointSparkle(cyanNode, 5.8.dp.toPx(), Color(0xFFECFEFF))
+                        drawFourPointSparkle(cyanNode, 5.8.dp.toPx(), Color(0xFFFFFFFF))
 
                         val magentaNode = orbitalRingPoint(
                             Offset(cx, cy), orbR * 1.26f, orbR * 0.38f, magentaRingRot, -angle * 0.9f + 2.1f
                         )
-                        drawFourPointSparkle(magentaNode, 5.0.dp.toPx(), Color(0xFFFCE7F3))
+                        drawFourPointSparkle(magentaNode, 5.0.dp.toPx(), Color(0xFFFEF3C7))
 
                         val goldNode = orbitalRingPoint(
                             Offset(cx, cy), orbR * 1.21f, orbR * 0.30f, goldRingRot, angle * 0.75f + 4.0f
                         )
-                        drawFourPointSparkle(goldNode, 4.6.dp.toPx(), Color(0xFFFEF3C7))
+                        drawFourPointSparkle(goldNode, 4.6.dp.toPx(), Color(0xFFFDE047))
                     }
 
-                    // 3D Luminous Golden-White Sent Amount rotating smoothly along with the globe
+                    // 3D Sculpted Luminous Golden-White Sent Amount rotating smoothly along with the globe
                     val curveShiftX = sin(faceYawRad) * 18f
                     val depthStepDir = -sin(faceYawRad).coerceIn(-1f, 1f)
                     val scaleOnSphere = 0.86f + 0.14f * faceVisibility
@@ -550,18 +550,20 @@ fun Today3DSpendHero(
                         },
                         contentAlignment = Alignment.Center
                     ) {
-                        // Subtle warm amber 3D backing for crisp contrast over holographic mesh
-                        for (layer in 3 downTo 1) {
+                        // Deep bronze -> amber -> gold 3D extrusion stack behind bright golden-white face
+                        for (layer in 4 downTo 1) {
                             val layerColor = when (layer) {
-                                3 -> Color(0xFF451A03).copy(alpha = 0.72f)
-                                2 -> Color(0xFFB45309).copy(alpha = 0.82f)
-                                else -> Color(0xFFF59E0B).copy(alpha = 0.90f)
+                                4 -> Color(0xFF2D1202).copy(alpha = 0.86f)
+                                3 -> Color(0xFF78350F).copy(alpha = 0.90f)
+                                2 -> Color(0xFFB45309).copy(alpha = 0.92f)
+                                else -> Color(0xFFF59E0B).copy(alpha = 0.95f)
                             }
                             Text(
                                 text = spentDisplayText,
                                 style = MaterialTheme.typography.headlineSmall.copy(
                                     fontFamily = JetBrainsMonoFontFamily,
-                                    fontFeatureSettings = "tnum"
+                                    fontFeatureSettings = "tnum",
+                                    shadow = null
                                 ),
                                 fontWeight = FontWeight.Black,
                                 color = layerColor,
@@ -571,23 +573,24 @@ fun Today3DSpendHero(
                                 overflow = TextOverflow.Clip,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.graphicsLayer {
-                                    translationX = layer * (0.45f + depthStepDir * 0.25f) * density
-                                    translationY = layer * 0.45f * density
+                                    translationX = layer * (0.55f + depthStepDir * 0.25f) * density
+                                    translationY = layer * 0.55f * density
                                 }
                             )
                         }
 
-                        // Front luminous golden-white specular face displaying only the spent amount
+                        // Front luminous golden-white specular 3D face displaying only the spent amount
                         Text(
                             text = spentDisplayText,
                             style = MaterialTheme.typography.headlineSmall.copy(
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontFeatureSettings = "tnum",
+                                shadow = null,
                                 brush = Brush.verticalGradient(
                                     colors = listOf(
                                         Color(0xFFFFFFFF),
-                                        Color(0xFFFEF3C7),
-                                        AuroraGold
+                                        Color(0xFFFEF9C3),
+                                        Color(0xFFFCD34D)
                                     )
                                 )
                             ),
@@ -689,22 +692,22 @@ fun Today3DSpendHero(
 
                                         val (topColor, frontTop, frontBot, sideColor) = when {
                                             isToday || isSelected -> listOf(
-                                                Emerald100,
-                                                AuroraCyan,
-                                                AuroraViolet,
-                                                Color(0xFF3B1A78)
+                                                Color.White,
+                                                Color(0xFFDBEAFE),
+                                                Color(0xFF3B82F6),
+                                                Color(0xFF1E3A8A)
                                             )
                                             item.isZeroSpend -> listOf(
-                                                Color(0xFF2D2156),
-                                                Color(0xFF1D153B),
-                                                Color(0xFF130D29),
-                                                Color(0xFF0A0618)
+                                                Color(0xFF2349B5),
+                                                Color(0xFF15348F),
+                                                Color(0xFF0C2266),
+                                                Color(0xFF061547)
                                             )
                                             else -> listOf(
-                                                AuroraCoral.copy(alpha = 0.82f),
-                                                AuroraViolet.copy(alpha = 0.82f),
-                                                Color(0xFF4C1D95),
-                                                Color(0xFF27114D)
+                                                Color(0xFF93C5FD),
+                                                Color(0xFF3B82F6),
+                                                Color(0xFF1D4ED8),
+                                                Color(0xFF0F2A70)
                                             )
                                         }
 

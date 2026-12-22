@@ -51,6 +51,9 @@ object UpiDeduplicationHelper {
         "via fampay",
         "via navi",
         "via jupiter",
+        "via payzapp",
+        "via samsung",
+        "via bharatpe",
         "ref:",
         "utr:"
     )
@@ -127,6 +130,29 @@ object UpiDeduplicationHelper {
                 abs(tx.timestamp - timestamp) <= TIME_MATCH_WINDOW_MS &&
                 abs(tx.amount - parsed.amount) < 0.01
         }
+    }
+
+    /**
+     * Locates an existing transaction whose stored UPI app is still generic ("UPI") and matches
+     * the exact same amount within a wider window (default 10 minutes), so delayed bank SMS
+     * alerts can still be enriched with the exact UPI app from a payment notification without
+     * creating duplicates.
+     */
+    fun findGenericAppEntityToEnrich(
+        existingList: List<TransactionEntity>,
+        amount: Double,
+        type: TransactionType,
+        timestamp: Long,
+        windowMs: Long = 600_000L
+    ): TransactionEntity? {
+        return existingList
+            .filter { tx ->
+                tx.transactionType == type.name &&
+                    abs(tx.amount - amount) < 0.01 &&
+                    abs(tx.timestamp - timestamp) <= windowMs &&
+                    extractSpecificAppLabel(tx.notes) == null
+            }
+            .minByOrNull { abs(it.timestamp - timestamp) }
     }
 
     private fun upgradeAppTagInNotes(existingNotes: String, preferredAppLabel: String): Pair<String, Boolean> {

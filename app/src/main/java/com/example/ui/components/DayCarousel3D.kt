@@ -200,7 +200,7 @@ fun DayCarousel3D(
                         spotColor = if (isViewingToday) AuroraCyan.copy(alpha = 0.4f) else AuroraGold.copy(alpha = 0.35f)
                     )
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF0B1224))
+                    .background(Color(0xFF041038))
                     .padding(bottom = 2.dp)
             ) {
                 Row(
@@ -211,19 +211,19 @@ fun DayCarousel3D(
                         .background(
                             brush = Brush.horizontalGradient(
                                 if (isViewingToday) {
-                                    listOf(Color(0xCC1A334E), Color(0xCC1C2642), Color(0xCC282047))
+                                    listOf(Color(0xE0163B9E), Color(0xE01D4ED8), Color(0xE012318C))
                                 } else {
-                                    listOf(Color(0xEE2B1B4B), Color(0xEE1E122E))
+                                    listOf(Color(0xEE173791), Color(0xEE0D2266))
                                 }
                             )
                         )
                         .border(
-                            width = 1.1.dp,
+                            width = 1.15.dp,
                             brush = Brush.linearGradient(
                                 if (isViewingToday) {
-                                    listOf(AuroraCyan.copy(alpha = 0.85f), AuroraViolet.copy(alpha = 0.55f), AuroraCoral.copy(alpha = 0.72f))
+                                    listOf(Color.White.copy(alpha = 0.85f), Color(0xFF60A5FA).copy(alpha = 0.70f), Color(0xFFDBEAFE).copy(alpha = 0.75f))
                                 } else {
-                                    listOf(AuroraGold.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.45f))
+                                    listOf(Color(0xFFBFDBFE).copy(alpha = 0.72f), Color(0xFF60A5FA).copy(alpha = 0.55f))
                                 }
                             ),
                             shape = RoundedCornerShape(16.dp)
@@ -386,13 +386,13 @@ fun DayCarousel3D(
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xCC24174E), Color(0xCC130C2B))
+                            listOf(Color(0xDD15399C), Color(0xDD0B2163))
                         )
                     )
                     .border(
                         width = 0.8.dp,
                         brush = Brush.horizontalGradient(
-                            listOf(AuroraGold.copy(alpha = 0.55f), AuroraViolet.copy(alpha = 0.35f))
+                            listOf(Color.White.copy(alpha = 0.60f), Color(0xFF60A5FA).copy(alpha = 0.45f))
                         ),
                         shape = RoundedCornerShape(12.dp)
                     )
@@ -442,14 +442,14 @@ fun DayCarousel3D(
                     Icon(
                         imageVector = Icons.Default.Today,
                         contentDescription = null,
-                        tint = ObsidianDeep,
+                        tint = Color.White,
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
                         text = "Today",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = ObsidianDeep,
+                        color = Color.White,
                         fontSize = 10.sp
                     )
                 }
@@ -478,7 +478,7 @@ private fun DayTile3D(
         label = "day_tile_depress"
     )
     val baseColor by animateColorAsState(
-        targetValue = if (isSelected) Color(0xFF581C87) else Color(0xFF0B1222),
+        targetValue = if (isSelected) Color(0xFF1E3A8A) else Color(0xFF041038),
         label = "day_tile_base"
     )
 
@@ -540,29 +540,29 @@ private fun DayTile3D(
                     brush = when {
                         isSelected -> Brush.linearGradient(
                             listOf(
-                                Color(0xFF42F5FF),
-                                Color(0xFF38BDF8),
-                                Color(0xFF8B5CF6),
-                                Color(0xFFF472B6)
+                                Color(0xFF60A5FA),
+                                Color(0xFF3B82F6),
+                                Color(0xFF1D4ED8),
+                                Color(0xFF1E3A8A)
                             )
                         )
                         hasSpend -> Brush.verticalGradient(
-                            listOf(Color(0xDD1A2948), Color(0xDD111B33), Color(0xDD0C1426))
+                            listOf(Color(0xDD173B9E), Color(0xDD0F2B7D), Color(0xDD0A1E5E))
                         )
                         else -> Brush.verticalGradient(
-                            listOf(Color(0xCC16233E), Color(0xCC0F172C))
+                            listOf(Color(0xCC13328A), Color(0xCC0C2268))
                         )
                     }
                 )
                 .border(
                     border = BorderStroke(
-                        width = if (isSelected) 1.6.dp else 0.9.dp,
+                        width = if (isSelected) 1.7.dp else 0.9.dp,
                         brush = Brush.linearGradient(
                             when {
-                                isSelected -> listOf(Color(0xFFECFEFF), AuroraCyan, AuroraViolet, AuroraCoral)
-                                isToday -> listOf(AuroraCyan.copy(alpha = 0.85f), AuroraCoral.copy(alpha = 0.55f))
-                                hasSpend -> listOf(AuroraCyan.copy(alpha = 0.48f), AuroraViolet.copy(alpha = 0.40f))
-                                else -> listOf(Color(0x3894A3B8), Color(0x2864748B))
+                                isSelected -> listOf(Color.White, Color(0xFFDBEAFE), Color(0xFF60A5FA), Color.White)
+                                isToday -> listOf(Color.White.copy(alpha = 0.85f), Color(0xFF60A5FA).copy(alpha = 0.65f))
+                                hasSpend -> listOf(Color(0xFFBFDBFE).copy(alpha = 0.58f), Color(0xFF3B82F6).copy(alpha = 0.48f))
+                                else -> listOf(Color(0x5593C5FD), Color(0x333B82F6))
                             }
                         )
                     ),
@@ -602,8 +602,8 @@ private fun DayTile3D(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = when {
-                        isSelected -> ObsidianDeep.copy(alpha = 0.85f)
-                        isToday -> Emerald300
+                        isSelected -> Color.White
+                        isToday -> Color.White
                         else -> MintTextSecondary
                     },
                     fontSize = 9.sp,
@@ -612,13 +612,13 @@ private fun DayTile3D(
                 )
             }
 
-            // Crisp Day Number + Month
+            // Crisp White 3D Day Number + Month
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = dayNumber,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (isSelected) ObsidianDeep else MintTextPrimary,
+                    color = Color.White,
                     fontSize = 18.sp,
                     lineHeight = 19.sp
                 )
@@ -626,7 +626,7 @@ private fun DayTile3D(
                     text = monthShort,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isSelected) ObsidianDeep.copy(alpha = 0.72f) else MintTextSecondary.copy(alpha = 0.75f),
+                    color = if (isSelected) Color.White.copy(alpha = 0.90f) else MintTextSecondary.copy(alpha = 0.85f),
                     fontSize = 8.sp,
                     letterSpacing = 0.5.sp
                 )
@@ -641,7 +641,7 @@ private fun DayTile3D(
                         fontFeatureSettings = "tnum"
                     ),
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (isSelected) ObsidianDeep else Amber300,
+                    color = Color.White,
                     fontSize = 8.5.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -652,8 +652,8 @@ private fun DayTile3D(
                         .size(width = 14.dp, height = 3.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isSelected) ObsidianDeep.copy(alpha = 0.35f)
-                            else Emerald100.copy(alpha = 0.16f)
+                            if (isSelected) Color.White.copy(alpha = 0.65f)
+                            else Color.White.copy(alpha = 0.22f)
                         )
                 )
             }
@@ -686,7 +686,7 @@ private fun CalendarJumpButton3D(
                 spotColor = Emerald500.copy(alpha = 0.3f)
             )
             .clip(shape)
-            .background(Color(0xFF0B1222))
+            .background(Color(0xFF041038))
     ) {
         Column(
             modifier = Modifier
@@ -696,13 +696,13 @@ private fun CalendarJumpButton3D(
                 .clip(shape)
                 .background(
                     brush = Brush.verticalGradient(
-                        listOf(Color(0xCC1E2B46), Color(0xCC141C31))
+                        listOf(Color(0xDD173BA0), Color(0xDD0D246E))
                     )
                 )
                 .border(
                     border = BorderStroke(
                         width = 1.dp,
-                        brush = Brush.linearGradient(listOf(AuroraCyan.copy(alpha = 0.48f), AuroraCoral.copy(alpha = 0.42f)))
+                        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.65f), Color(0xFF60A5FA).copy(alpha = 0.55f)))
                     ),
                     shape = shape
                 )
@@ -755,7 +755,7 @@ private fun NavArrowButton3D(
         modifier = modifier
             .size(48.dp)
             .clip(shape)
-            .background(Color(0xFF0B1222))
+            .background(Color(0xFF041038))
             .padding(bottom = 2.dp)
     ) {
         Box(
@@ -765,16 +765,16 @@ private fun NavArrowButton3D(
                 .clip(shape)
                 .background(
                     brush = Brush.verticalGradient(
-                        if (enabled) listOf(Color(0xCC1F2D49), Color(0xCC151E33))
-                        else listOf(Color(0x88151D30), Color(0x880E1424))
+                        if (enabled) listOf(Color(0xDD183DA6), Color(0xDD0E2672))
+                        else listOf(Color(0x88102A70), Color(0x88091B52))
                     )
                 )
                 .border(
                     border = BorderStroke(
                         width = 1.dp,
                         brush = Brush.linearGradient(
-                            if (enabled) listOf(AuroraCyan.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.45f))
-                            else listOf(Color(0x2894A3B8), Color.Transparent)
+                            if (enabled) listOf(Color.White.copy(alpha = 0.72f), Color(0xFF60A5FA).copy(alpha = 0.52f))
+                            else listOf(Color(0x3393C5FD), Color.Transparent)
                         )
                     ),
                     shape = shape
@@ -822,7 +822,7 @@ private fun CarouselExportCsvButton3D(
                 spotColor = AuroraCoral.copy(alpha = 0.38f)
             )
             .clip(shape)
-            .background(Color(0xFF0B1222))
+            .background(Color(0xFF041038))
             .padding(bottom = 2.dp)
     ) {
         Row(
@@ -832,13 +832,13 @@ private fun CarouselExportCsvButton3D(
                 .clip(shape)
                 .background(
                     brush = Brush.horizontalGradient(
-                        listOf(Color(0xCC1E3452), Color(0xCC242549), Color(0xCC2E204B))
+                        listOf(Color(0xE01A43B5), Color(0xE01D4ED8), Color(0xE011308A))
                     )
                 )
                 .border(
                     width = 1.2.dp,
                     brush = Brush.linearGradient(
-                        listOf(AuroraCyan.copy(alpha = 0.85f), AuroraViolet.copy(alpha = 0.65f), AuroraCoral.copy(alpha = 0.82f))
+                        listOf(Color.White.copy(alpha = 0.90f), Color(0xFF60A5FA).copy(alpha = 0.72f), Color(0xFFDBEAFE).copy(alpha = 0.85f))
                     ),
                     shape = shape
                 )

@@ -352,10 +352,10 @@ fun SaveFirstUpiTransactionCard(
                             label = { Text(app, fontSize = 12.sp) },
                             shape = RoundedCornerShape(10.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0x991A123B),
+                                containerColor = Color(0xBB0F2D82),
                                 labelColor = MintTextSecondary,
-                                selectedContainerColor = Emerald900,
-                                selectedLabelColor = Emerald300
+                                selectedContainerColor = Color(0xFF2563EB),
+                                selectedLabelColor = Color.White
                             )
                         )
                     }
@@ -387,10 +387,10 @@ fun SaveFirstUpiTransactionCard(
                             label = { Text(cat.displayName, fontSize = 12.sp) },
                             shape = RoundedCornerShape(10.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0x991A123B),
+                                containerColor = Color(0xBB0F2D82),
                                 labelColor = MintTextSecondary,
                                 selectedContainerColor = cat.color,
-                                selectedLabelColor = ObsidianDeep
+                                selectedLabelColor = Color.White
                             )
                         )
                     }

@@ -153,10 +153,10 @@ fun DateRangeBottomSheet(
                         },
                         label = { Text(preset.label, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0x991A123B),
+                            containerColor = Color(0xBB0F2D82),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Emerald500,
-                            selectedLabelColor = ObsidianDeep
+                            selectedContainerColor = Color(0xFF2563EB),
+                            selectedLabelColor = Color.White
                         ),
                         modifier = Modifier.testTag("preset_chip_${preset.name}")
                     )

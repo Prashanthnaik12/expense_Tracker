@@ -616,13 +616,13 @@ private fun Floating3DTabBar(
                     elevation = 8.dp,
                     shape = dockShape,
                     ambientColor = Color.Black,
-                    spotColor = AuroraCoral.copy(alpha = 0.25f)
+                    spotColor = Color(0xFF60A5FA).copy(alpha = 0.35f)
                 )
                 .clip(dockShape)
-                .background(Color(0xFF0A1020))
+                .background(Color(0xFF030D2E))
         )
 
-        // Frosted translucent slate-navy dock body
+        // Frosted translucent deep royal blue dock body
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -631,9 +631,9 @@ private fun Floating3DTabBar(
                 .background(
                     brush = Brush.horizontalGradient(
                         listOf(
-                            Color(0xE60D1A33),
-                            Color(0xEB0E162B),
-                            Color(0xE6181233)
+                            Color(0xF00B226E),
+                            Color(0xF5113094),
+                            Color(0xF0091E63)
                         )
                     )
                 )
@@ -641,11 +641,11 @@ private fun Floating3DTabBar(
                     drawLine(
                         brush = Brush.horizontalGradient(
                             listOf(
-                                Color(0x0038F2FF),
-                                Color(0xEE38F2FF),
-                                Color(0xBBFFFFFF),
-                                Color(0xCCF472B6),
-                                Color(0x00F472B6)
+                                Color(0x00FFFFFF),
+                                Color(0xCCBFDBFE),
+                                Color(0xEEFFFFFF),
+                                Color(0xCC93C5FD),
+                                Color(0x00FFFFFF)
                             )
                         ),
                         start = Offset(24.dp.toPx(), 1.dp.toPx()),
@@ -655,12 +655,12 @@ private fun Floating3DTabBar(
                 }
                 .border(
                     border = BorderStroke(
-                        width = 1.1.dp,
+                        width = 1.15.dp,
                         brush = Brush.linearGradient(
                             listOf(
-                                Color(0xAA38F2FF),
-                                Color(0x888B5CF6),
-                                Color(0x99F472B6)
+                                Color(0xCCFFFFFF),
+                                Color(0x9960A5FA),
+                                Color(0xBBDBEAFE)
                             )
                         )
                     ),
@@ -730,7 +730,7 @@ private fun Floating3DTabItem(
         label = "tab_offset"
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) Emerald300 else MintTextSecondary,
+        targetValue = if (selected) Color.White else MintTextSecondary.copy(alpha = 0.85f),
         label = "tab_color"
     )
     Box(
@@ -744,10 +744,10 @@ private fun Floating3DTabItem(
                             elevation = 6.dp,
                             shape = RoundedCornerShape(22.dp),
                             ambientColor = Color.Black,
-                            spotColor = AuroraCyan.copy(alpha = 0.60f)
+                            spotColor = Color(0xFF60A5FA).copy(alpha = 0.65f)
                         )
                         .clip(RoundedCornerShape(22.dp))
-                        .background(Color(0xFF0E1A33))
+                        .background(Color(0xFF0A226E))
                         .padding(bottom = 1.5.dp)
                 } else {
                     Modifier
@@ -764,9 +764,9 @@ private fun Floating3DTabItem(
                             .background(
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        AuroraCyan.copy(alpha = 0.34f),
-                                        AuroraViolet.copy(alpha = 0.30f),
-                                        AuroraCoral.copy(alpha = 0.22f)
+                                        Color(0xFF3B82F6).copy(alpha = 0.70f),
+                                        Color(0xFF1D4ED8).copy(alpha = 0.80f),
+                                        Color(0xFF1E3A8A).copy(alpha = 0.75f)
                                     )
                                 )
                             )
@@ -774,9 +774,9 @@ private fun Floating3DTabItem(
                                 width = 1.25.dp,
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        AuroraCyan.copy(alpha = 0.95f),
-                                        AuroraViolet.copy(alpha = 0.78f),
-                                        AuroraCoral.copy(alpha = 0.72f)
+                                        Color.White.copy(alpha = 0.95f),
+                                        Color(0xFF93C5FD).copy(alpha = 0.82f),
+                                        Color.White.copy(alpha = 0.75f)
                                     )
                                 ),
                                 shape = RoundedCornerShape(22.dp)
@@ -819,7 +819,7 @@ private fun Floating3DTabItem(
                             .size(width = 14.dp, height = 2.5.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .background(
-                                Brush.horizontalGradient(listOf(Emerald400, AuroraGold))
+                                Brush.horizontalGradient(listOf(Color(0xFF93C5FD), Color.White, Color(0xFF93C5FD)))
                             )
                     )
                 }

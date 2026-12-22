@@ -406,6 +406,47 @@ class UpiParserServiceTest {
         assertNull(UpiParserService.detectSpecificUpiApp("Credited to account via bank transfer"))
         assertEquals("CRED UPI", UpiParserService.detectSpecificUpiApp("Paid via CRED Ref 998877665544"))
     }
+
+    @Test
+    fun testDetectsSlashNarrationPspTokensAndDelayedEnrichment() {
+        // Indian bank SMS narrations with '@' stripped
+        assertEquals("PhonePe", UpiParserService.parseUpiMessage("Rs.100.00 debited from A/c XX1234 Info: UPI/DR/635612345678/REDDY/YESB/reddy/YBL")?.upiApp)
+        assertEquals("PhonePe", UpiParserService.parseUpiMessage("Rs.200.00 debited Info: UPI/P2M/635612345678/SHOP/AXL")?.upiApp)
+        assertEquals("Google Pay", UpiParserService.parseUpiMessage("Rs.150.00 debited Info: UPI-REDDY-OKHDFCBANK-635612345678")?.upiApp)
+        assertEquals("Paytm UPI", UpiParserService.parseUpiMessage("Rs.250.00 debited Info: UPI/DR/123456/MART/PYTM")?.upiApp)
+        assertEquals("BHIM UPI", UpiParserService.parseUpiMessage("Rs.50.00 debited to ramesh@upi Ref 112233445566")?.upiApp)
+        assertEquals("PayZapp", UpiParserService.parseUpiMessage("Rs.300.00 paid via PayZapp to Zomato")?.upiApp)
+        assertEquals("Samsung Pay", UpiParserService.parseUpiMessage("Rs.180.00 paid to cafe@pingpay")?.upiApp)
+        assertEquals("BharatPe", UpiParserService.parseUpiMessage("Payment successful Rs.75.00 to Store via BharatPe")?.upiApp)
+
+        // Delayed notification enrichment matches generic "UPI" row within 10 minutes
+        val ts = 1_766_300_000_000L
+        val genericSms = TransactionEntity(
+            id = "sms-100",
+            amount = 100.0,
+            currency = "INR",
+            timestamp = ts,
+            merchantName = "REDDY",
+            category = TransactionCategory.Other.name,
+            paymentMethod = PaymentMethod.UPI.name,
+            notes = "Auto-synced from SMS (UPI) • Ref: 635612345678",
+            isRecurring = false,
+            createdAt = ts,
+            transactionType = TransactionType.DEBIT.name
+        )
+        val alreadyTagged = genericSms.copy(
+            id = "sms-100-tagged",
+            timestamp = ts + 10_000L,
+            notes = "Auto-synced from SMS (Google Pay) • Ref: 635612345699"
+        )
+
+        val match = UpiDeduplicationHelper.findGenericAppEntityToEnrich(
+            existingList = listOf(alreadyTagged, genericSms),
+            amount = 100.0,
+            type = TransactionType.DEBIT,
+            timestamp = ts + 420_000L // 7 minutes later
+        )
+        assertNotNull(match)
+        assertEquals("sms-100", match!!.id)
+    }
 }
-
-

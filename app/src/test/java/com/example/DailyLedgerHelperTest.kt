@@ -110,6 +110,22 @@ class DailyLedgerHelperTest {
                 "Paid cash at counter"
             )
         )
+        assertEquals(
+            "Auto-synced from SMS (PhonePe) • Ref: 99887766",
+            DailyLedgerHelper.mergeUpiAppIntoNotes(
+                PaymentMethod.UPI,
+                "PhonePe",
+                "Auto-synced from SMS (UPI) • Ref: 99887766"
+            )
+        )
+        assertEquals(
+            "Auto-captured (Paytm) • Ref: 11223344",
+            DailyLedgerHelper.mergeUpiAppIntoNotes(
+                PaymentMethod.UPI,
+                "Paytm",
+                "Auto-captured (Google Pay) • Ref: 11223344"
+            )
+        )
     }
 
     @Test

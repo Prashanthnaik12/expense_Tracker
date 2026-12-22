@@ -135,7 +135,7 @@ fun DateRangeSelectorBar(
                 .background(
                     brush = Brush.verticalGradient(
                         listOf(
-                            Color(0xD8152340),
+                            Color(0xE6163B9E),
                             ObsidianGlass
                         )
                     )
@@ -145,9 +145,9 @@ fun DateRangeSelectorBar(
                         1.2.dp,
                         Brush.linearGradient(
                             listOf(
-                                AuroraCyan.copy(alpha = 0.78f),
-                                AuroraViolet.copy(alpha = 0.62f),
-                                AuroraCoral.copy(alpha = 0.68f)
+                                Color.White.copy(alpha = 0.85f),
+                                Color(0xFF60A5FA).copy(alpha = 0.72f),
+                                Color(0xFFDBEAFE).copy(alpha = 0.78f)
                             )
                         )
                     ),
