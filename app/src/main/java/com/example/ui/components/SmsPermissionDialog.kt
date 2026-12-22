@@ -108,8 +108,8 @@ fun SmsRestrictedSettingsDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0x99100A26))
-                        .border(0.9.dp, BevelBorderMint, RoundedCornerShape(16.dp))
+                        .background(Color(0x1E080F24))
+                        .border(1.dp, Color(0x77FFFFFF), RoundedCornerShape(16.dp))
                         .padding(12.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

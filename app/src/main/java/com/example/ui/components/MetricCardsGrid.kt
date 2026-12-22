@@ -177,8 +177,8 @@ fun MetricCardsGrid(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0x88100A26))
-                            .border(0.8.dp, Emerald400.copy(alpha = 0.2f), RoundedCornerShape(10.dp))
+                            .background(Color(0x14FFFFFF))
+                            .border(0.8.dp, Color(0x55FFFFFF), RoundedCornerShape(10.dp))
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                     ) {
                         Text(
@@ -400,9 +400,9 @@ fun MetricCardsGrid(
                     elevation = 8.dp,
                     accentGlow = Rose500,
                     glowIntensity = 0.16f,
-                    borderColor = Rose400.copy(alpha = 0.45f),
-                    containerColor = Color(0xD9241115),
-                    elevatedColor = Color(0xE633161C),
+                    borderColor = Rose400.copy(alpha = 0.65f),
+                    containerColor = Color(0x2E3A0D1C),
+                    elevatedColor = Color(0x3D4C1224),
                     contentPadding = PaddingValues(12.dp)
                 ) {
                     Row(

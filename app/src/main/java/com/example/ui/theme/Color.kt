@@ -13,9 +13,9 @@ val ObsidianDeep = VelvetDeep
 val ObsidianBg = VelvetIndigo
 val ObsidianSurface = Color(0xFF0E1420)
 val ObsidianSurfaceElevated = VelvetSurface
-val ObsidianGlass = Color(0x36DCE8FF)       // Clear frosted translucent acrylic fill
-val ObsidianGlassBright = Color(0x4AE6F0FF) // Illuminated upper crystal facet
-val ObsidianGlassModal = Color(0xE8101624)  // Frosted dark obsidian modal sheet
+val ObsidianGlass = Color(0x16DCE8FF)       // Ultra-sheer crystal clear glass
+val ObsidianGlassBright = Color(0x26E6F0FF) // Illuminated clear acrylic facet
+val ObsidianGlassModal = Color(0xCC0A0E18)  // Translucent dark crystal modal sheet
 
 // Iridescent Edge Refraction Accents (Cyan, Electric Violet, Soft Magenta, Warm Amber)
 val AuroraCyan = Color(0xFF67E8F9)          // Iridescent crystal cyan

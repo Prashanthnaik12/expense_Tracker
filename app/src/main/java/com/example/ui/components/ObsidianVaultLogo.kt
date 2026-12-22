@@ -118,18 +118,18 @@ fun ActiveLogStatusPill(
             .background(
                 brush = Brush.horizontalGradient(
                     listOf(
-                        Color(0xE61C1240),
-                        Color(0xD9100B24)
+                        Color(0x1CFFFFFF),
+                        Color(0x0EFFFFFF)
                     )
                 )
             )
             .border(
-                width = 1.dp,
+                width = 1.1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        if (isLiveToday) AuroraCyan.copy(alpha = 0.72f) else AuroraGold.copy(alpha = 0.65f),
-                        AuroraViolet.copy(alpha = 0.45f),
-                        dotColor.copy(alpha = 0.35f)
+                        Color.White.copy(alpha = 0.78f),
+                        if (isLiveToday) AuroraCyan.copy(alpha = 0.72f) else AuroraGold.copy(alpha = 0.70f),
+                        AuroraViolet.copy(alpha = 0.55f)
                     )
                 ),
                 shape = RoundedCornerShape(999.dp)

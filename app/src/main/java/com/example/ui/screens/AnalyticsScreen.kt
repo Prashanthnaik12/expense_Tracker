@@ -44,6 +44,7 @@ import com.example.model.TodaySpendSummary
 import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
 import com.example.ui.components.CategoryDonutChart
+import com.example.ui.components.Crystal3DGlassHeroBanner
 import com.example.ui.components.DailyLedgerTableCard
 import com.example.ui.components.DailySpendingChart
 import com.example.ui.components.Glass3DCard
@@ -89,6 +90,15 @@ fun AnalyticsScreen(
             .testTag("analytics_screen_content"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // 3D Transparent Glass Typography Hero Banner with floating geometric brackets
+        Crystal3DGlassHeroBanner(
+            title = "EXPENSE TRACKER",
+            subtitle = "3D Crystal Analytics",
+            fontSize = 20.sp,
+            compact = true,
+            modifier = Modifier.testTag("analytics_3d_glass_hero_banner")
+        )
+
         // 3D Animated Summary Orb + 3D Floating 7-Day Bar Chart showing Today's Total Spend
         Today3DSpendHero(summary = todaySummary)
 

@@ -344,7 +344,7 @@ fun DailySpendingChart(
             ) {
                 ChartLegendItem(color = Emerald400, label = "Daily")
                 ChartLegendItem(color = Rose400, label = "Peak Day")
-                ChartLegendItem(color = Color(0xFF2D2156), label = "Zero-Spend")
+                ChartLegendItem(color = Color(0x6694A3B8), label = "Zero-Spend")
             }
         }
     }

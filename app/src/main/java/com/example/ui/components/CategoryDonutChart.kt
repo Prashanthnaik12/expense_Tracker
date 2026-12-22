@@ -234,8 +234,8 @@ fun CategoryDonutChart(
                     modifier = Modifier
                         .size(106.dp)
                         .clip(CircleShape)
-                        .background(Color(0xE6140E2F))
-                        .border(1.dp, Emerald400.copy(alpha = 0.28f), CircleShape),
+                        .background(Color(0x1AFFFFFF))
+                        .border(1.1.dp, Color(0x88FFFFFF), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(

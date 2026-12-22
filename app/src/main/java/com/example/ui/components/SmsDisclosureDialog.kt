@@ -32,8 +32,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -57,7 +62,6 @@ import com.example.ui.theme.MintTextPrimary
 import com.example.ui.theme.MintTextSecondary
 import com.example.ui.theme.ObsidianDeep
 import com.example.ui.theme.ObsidianGlassModal
-import com.example.ui.theme.VelvetSurface
 
 @Composable
 fun SmsAutoTrackingDisclosureDialog(
@@ -80,20 +84,38 @@ fun SmsAutoTrackingDisclosureDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .shadow(
-                    elevation = 8.dp,
-                    shape = cardShape,
-                    ambientColor = ObsidianDeep,
-                    spotColor = AuroraCyan.copy(alpha = 0.28f)
-                )
+                .drawWithCache {
+                    val r = 28.dp.toPx()
+                    val lipOffset = 3.5.dp.toPx()
+                    val lipBrush = Brush.verticalGradient(
+                        listOf(Color(0x3667E8F9), Color(0x44A78BFA))
+                    )
+                    val lipStroke = Stroke(width = 1.2.dp.toPx())
+                    onDrawBehind {
+                        drawRoundRect(
+                            color = Color(0x38040816),
+                            topLeft = Offset(2.dp.toPx(), lipOffset),
+                            size = Size(size.width, size.height),
+                            cornerRadius = CornerRadius(r, r)
+                        )
+                        drawRoundRect(
+                            brush = lipBrush,
+                            topLeft = Offset(2.dp.toPx(), lipOffset),
+                            size = Size(size.width, size.height),
+                            cornerRadius = CornerRadius(r, r),
+                            style = lipStroke
+                        )
+                    }
+                }
                 .border(
                     border = BorderStroke(
-                        width = 1.2.dp,
+                        width = 1.35.dp,
                         brush = Brush.linearGradient(
                             listOf(
-                                AuroraCyan.copy(alpha = 0.65f),
-                                AuroraViolet.copy(alpha = 0.50f),
-                                AuroraGold.copy(alpha = 0.35f)
+                                Color.White.copy(alpha = 0.92f),
+                                AuroraCyan.copy(alpha = 0.85f),
+                                AuroraViolet.copy(alpha = 0.72f),
+                                AuroraGold.copy(alpha = 0.65f)
                             )
                         )
                     ),
@@ -101,7 +123,7 @@ fun SmsAutoTrackingDisclosureDialog(
                 )
                 .testTag("sms_disclosure_dialog"),
             shape = cardShape,
-            color = ObsidianGlassModal,
+            color = Color.Transparent,
             tonalElevation = 0.dp
         ) {
             Column(
@@ -110,8 +132,8 @@ fun SmsAutoTrackingDisclosureDialog(
                     .background(
                         brush = Brush.verticalGradient(
                             listOf(
-                                VelvetSurface.copy(alpha = 0.94f),
-                                ObsidianGlassModal
+                                Color(0xD80A1228),
+                                Color(0xE0050A18)
                             )
                         )
                     )

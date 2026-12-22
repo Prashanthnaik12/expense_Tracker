@@ -626,17 +626,13 @@ fun Today3DSpendHero(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
+                        Crystal3DGlassText(
                             text = AnalyticsEngine.formatRupees(activeDay?.total ?: summary.todayTotal),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontFeatureSettings = "tnum"
-                            ),
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (safeIdx == bars.lastIndex) AuroraGold else MintTextPrimary,
-                            fontSize = 20.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            fontSize = 18.sp,
+                            letterSpacing = 0.6.sp,
+                            extrusionLayers = 3,
+                            upperCase = false,
+                            shimmerPhase = (orbitAngle / (2f * PI.toFloat()))
                         )
                     }
 

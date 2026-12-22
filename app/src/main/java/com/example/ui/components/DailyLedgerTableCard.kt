@@ -205,16 +205,6 @@ fun DailyLedgerTableCard(
     }
 
     Box(modifier = modifier.fillMaxWidth()) {
-        // Physical extruded 3D slab wall beneath the card
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(y = 4.dp)
-                .clip(slabShape)
-                .background(Color(0x6604060C))
-                .border(0.8.dp, Color(0xFF67E8F9).copy(alpha = 0.35f), slabShape)
-        )
-
         Glass3DCard(
             modifier = Modifier
                 .fillMaxWidth()
@@ -222,7 +212,7 @@ fun DailyLedgerTableCard(
             shape = slabShape,
             elevation = 14.dp,
             accentGlow = if (isCredit) AuroraCyan else Color(0xFFA78BFA),
-            glowIntensity = 0.18f,
+            glowIntensity = 0.14f,
             enableTilt = true,
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -234,9 +224,9 @@ fun DailyLedgerTableCard(
                         .background(
                             brush = Brush.horizontalGradient(
                                 listOf(
-                                    Color(0x30A78BFA),
-                                    Color(0x2067E8F9),
-                                    Color(0x24151B2B)
+                                    Color(0x1EA78BFA),
+                                    Color(0x1267E8F9),
+                                    Color(0x0DFFFFFF)
                                 )
                             )
                         )
@@ -323,15 +313,7 @@ fun DailyLedgerTableCard(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .shadow(
-                                        elevation = 6.dp,
-                                        shape = btnShape,
-                                        ambientColor = Color.Black,
-                                        spotColor = Emerald500.copy(alpha = 0.55f)
-                                    )
                                     .clip(btnShape)
-                                    .background(Color(0x66060911))
-                                    .padding(bottom = 2.dp)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -408,10 +390,10 @@ fun DailyLedgerTableCard(
                             .fillMaxWidth()
                             .background(
                                 brush = Brush.horizontalGradient(
-                                    listOf(Color(0x36FBBF24), Color(0x28A78BFA), Color(0x2C22D3EE))
+                                    listOf(Color(0x22FBBF24), Color(0x16A78BFA), Color(0x1822D3EE))
                                 )
                             )
-                            .border(0.6.dp, Color(0x66FFFFFF))
+                            .border(0.6.dp, Color(0x55FFFFFF))
                             .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
                             .testTag("ledger_notif_capture_tip_banner"),
                         verticalAlignment = Alignment.CenterVertically,
@@ -487,10 +469,10 @@ fun DailyLedgerTableCard(
                                 .fillMaxWidth()
                                 .background(
                                     brush = Brush.horizontalGradient(
-                                        listOf(Color(0x36FFFFFF), Color(0x28A78BFA), Color(0x2C22D3EE))
+                                        listOf(Color(0x20FFFFFF), Color(0x16A78BFA), Color(0x1822D3EE))
                                     )
                                 )
-                                .border(0.6.dp, Color(0x55FFFFFF))
+                                .border(0.6.dp, Color(0x44FFFFFF))
                                 .padding(horizontal = 10.dp, vertical = 9.dp)
                                 .testTag("daily_ledger_header_row"),
                             verticalAlignment = Alignment.CenterVertically
@@ -519,7 +501,7 @@ fun DailyLedgerTableCard(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(Color(0x33080C16))
+                                    .background(Color.Transparent)
                                     .padding(vertical = 24.dp, horizontal = 16.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {
@@ -579,7 +561,7 @@ fun DailyLedgerTableCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0x66060911))
+                        .background(Color.Transparent)
                         .padding(horizontal = 8.dp, vertical = 9.dp)
                         .testTag("daily_ledger_footer_row")
                 ) {
@@ -592,30 +574,17 @@ fun DailyLedgerTableCard(
                                 scaleY = totalPulseScale.value
                             }
                             .drawBehind {
-                                // Luminous molten-gold & neon-turquoise outer halo
                                 drawRoundRect(
                                     brush = Brush.horizontalGradient(
                                         listOf(
-                                            AuroraCyan.copy(alpha = totalPulseGlow.value * 0.95f),
-                                            AuroraGold.copy(alpha = totalPulseGlow.value * 0.90f)
+                                            AuroraCyan.copy(alpha = totalPulseGlow.value * 0.55f),
+                                            AuroraGold.copy(alpha = totalPulseGlow.value * 0.45f)
                                         )
                                     ),
                                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(17.dp.toPx())
                                 )
                             }
                     ) {
-                        // Deep embossed 3D bottom lip
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .offset(y = 3.5.dp)
-                                .clip(footerShape)
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(Color(0x88312E81), Color(0x884C1D95), Color(0x880E7490))
-                                    )
-                                )
-                        )
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -623,9 +592,9 @@ fun DailyLedgerTableCard(
                                 .background(
                                     brush = Brush.horizontalGradient(
                                         listOf(
-                                            Color(0x4867E8F9),
-                                            Color(0x48A78BFA),
-                                            Color(0x48FBBF24)
+                                            Color(0x2467E8F9),
+                                            Color(0x22A78BFA),
+                                            Color(0x24FBBF24)
                                         )
                                     )
                                 )
@@ -773,9 +742,9 @@ private fun DailyLedgerDataRow(
 
     val rowBg by animateColorAsState(
         targetValue = when {
-            isActive -> Color(0x40A78BFA)
-            isStriped -> Color(0x1CFFFFFF)
-            else -> Color(0x10FFFFFF)
+            isActive -> Color(0x2EA78BFA)
+            isStriped -> Color(0x0EFFFFFF)
+            else -> Color.Transparent
         },
         label = "ledger_row_bg"
     )

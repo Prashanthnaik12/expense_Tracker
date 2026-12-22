@@ -60,6 +60,8 @@ import com.example.model.DateRange
 import com.example.model.TransactionItem
 import com.example.model.TransactionType
 import com.example.service.UpiParserService
+import com.example.ui.components.Crystal3DGlassHeroBanner
+import com.example.ui.components.Crystal3DGlassText
 import com.example.ui.components.DailyLedgerTableCard
 import com.example.ui.components.Glass3DCard
 import com.example.ui.components.GlassBevelBadge
@@ -130,6 +132,17 @@ fun ReceivedMoneyScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // 0. 3D Transparent Glass Typography Header Banner
+        item(key = "received_glass_banner") {
+            Crystal3DGlassHeroBanner(
+                title = "RECEIVED MONEY",
+                subtitle = "3D Crystal Income Vault",
+                fontSize = 19.sp,
+                compact = true,
+                modifier = Modifier.testTag("received_3d_glass_hero_banner")
+            )
+        }
+
         // 1. 3D Received Money Hero Summary Card
         item(key = "received_hero") {
             ReceivedHero3DCard(
@@ -168,9 +181,9 @@ fun ReceivedMoneyScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0x26FFFFFF),
+                            containerColor = Color(0x12FFFFFF),
                             labelColor = MintTextSecondary,
-                            selectedContainerColor = Color(0xCC8B5CF6),
+                            selectedContainerColor = Color(0x998B5CF6),
                             selectedLabelColor = Color.White
                         ),
                         border = FilterChipDefaults.filterChipBorder(
@@ -384,14 +397,12 @@ private fun ReceivedHero3DCard(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
+                    Crystal3DGlassText(
                         text = "+${DailyLedgerHelper.formatLedgerAmount(selectedDayTotal)}",
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        fontWeight = FontWeight.ExtraBold,
-                        color = AuroraCyan,
+                        fontSize = 24.sp,
+                        letterSpacing = 0.8.sp,
+                        extrusionLayers = 4,
+                        upperCase = false,
                         modifier = Modifier.testTag("received_selected_day_total")
                     )
                     Text(
@@ -435,8 +446,8 @@ private fun ReceivedHero3DCard(
                         .fillMaxWidth()
                         .height(52.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0x880B061E))
-                        .border(0.7.dp, SpecularWhite, RoundedCornerShape(14.dp))
+                        .background(Color(0x14FFFFFF))
+                        .border(0.8.dp, Color(0x66FFFFFF), RoundedCornerShape(14.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Bottom
@@ -525,8 +536,8 @@ private fun ReceivedMiniStat(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0x99120B2B))
-            .border(0.7.dp, BevelBorderMint.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+            .background(Color(0x16FFFFFF))
+            .border(0.8.dp, Color(0x66FFFFFF), RoundedCornerShape(12.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {

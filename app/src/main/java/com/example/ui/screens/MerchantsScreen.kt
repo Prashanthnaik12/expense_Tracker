@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.example.engine.AnalyticsEngine
 import com.example.model.ExpenseFilterState
 import com.example.model.MerchantSummary
+import com.example.ui.components.Crystal3DGlassHeroBanner
 import com.example.ui.components.Glass3DCard
 import com.example.ui.components.GlassBevelBadge
 import com.example.ui.theme.Emerald300
@@ -64,25 +65,20 @@ fun MerchantsScreen(
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .testTag("merchants_screen_content")
     ) {
-        // Header
+        // 3D Transparent Glass Header Banner
+        Crystal3DGlassHeroBanner(
+            title = "MERCHANTS",
+            subtitle = "${merchants.size} active in this period",
+            fontSize = 19.sp,
+            compact = true,
+            modifier = Modifier.testTag("merchants_3d_glass_hero_banner")
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = "Merchant Analytics",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MintTextPrimary
-                )
-                Text(
-                    text = "${merchants.size} merchants active in this period",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MintTextSecondary
-                )
-            }
 
             if (isFiltered) {
                 GlassBevelBadge(
@@ -252,7 +248,7 @@ fun MerchantsScreen(
                                     .fillMaxWidth()
                                     .height(7.dp)
                                     .clip(RoundedCornerShape(4.dp))
-                                    .background(Color(0x88100A26))
+                                    .background(Color(0x16FFFFFF))
                             ) {
                                 Box(
                                     modifier = Modifier

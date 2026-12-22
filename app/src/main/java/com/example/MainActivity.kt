@@ -13,10 +13,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,10 +75,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -383,99 +396,116 @@ fun ExpenseTrackerApp(viewModel: ExpenseViewModel) {
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                when (currentTab) {
-                    AppTab.ANALYTICS -> {
-                        AnalyticsScreen(
-                            metrics = periodMetrics,
-                            comparison = comparisonMetrics,
-                            todaySummary = todaySpendSummary,
-                            selectedDay = selectedDay,
-                            currentDay = currentDay,
-                            selectedDayTransactions = selectedDayTransactions,
-                            onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
-                            onExportDayLedger = { date, txs -> viewModel.exportDailyLedgerCsv(context, date, txs) },
-                            filterState = filterState,
-                            onCategoryFilterClick = { catName ->
-                                viewModel.setCategoryFilter(catName)
-                                viewModel.selectTab(AppTab.TRANSACTIONS)
-                            },
-                            onNavigateToMerchants = {
-                                viewModel.selectTab(AppTab.MERCHANTS)
-                            },
-                            onOpenExport = { viewModel.openExportSheet(true) },
-                            onSaveFirstUpiTransaction = { amt, merch, cat, app, ref ->
-                                viewModel.saveFirstUpiTransaction(amt, merch, cat, app, ref)
-                            },
-                            onAddExamples = {
-                                viewModel.addExampleTransactions()
-                            },
-                            onSyncSms = triggerSmsSyncOrPrompt,
-                            isSyncingSms = isSyncingSms
-                        )
-                    }
-                    AppTab.TRANSACTIONS -> {
-                        TransactionsScreen(
-                            transactions = filteredTransactions,
-                            filterState = filterState,
-                            searchQuery = searchQuery,
-                            parsedFeedback = parsedFeedback,
-                            anomalyFlags = anomalyFlags,
-                            selectedDay = selectedDay,
-                            currentDay = currentDay,
-                            onExportDayLedger = { date, txs -> viewModel.exportDailyLedgerCsv(context, date, txs) },
-                            onSearchQueryChanged = { viewModel.onSearchQueryChanged(it) },
-                            onCategorySelected = { viewModel.setCategoryFilter(it) },
-                            onClearFilters = { viewModel.clearAllFilters() },
-                            onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
-                            onTransactionDelete = { id -> viewModel.deleteTransaction(id) },
-                            onOpenExport = { viewModel.openExportSheet(true) },
-                            onSaveFirstUpiTransaction = { amt, merch, cat, app, ref ->
-                                viewModel.saveFirstUpiTransaction(amt, merch, cat, app, ref)
-                            },
-                            onAddExamples = {
-                                viewModel.addExampleTransactions()
-                            },
-                            onSyncSms = triggerSmsSyncOrPrompt,
-                            isSyncingSms = isSyncingSms
-                        )
-                    }
-                    AppTab.RECEIVED -> {
-                        ReceivedMoneyScreen(
-                            selectedDay = selectedDay,
-                            currentDay = currentDay,
-                            range = filterState.range,
-                            selectedDayReceived = selectedDayReceived,
-                            filteredReceived = filteredReceived,
-                            selectedDayTotal = receivedSelectedDayTotal,
-                            periodReceivedTotal = receivedPeriodTotal,
-                            periodSpentTotal = periodMetrics.totalSpent,
-                            last7Days = receivedLast7Days,
-                            activeSubtypeFilter = receivedSubtypeFilter,
-                            isSyncingSms = isSyncingSms,
-                            onSubtypeSelected = { viewModel.setReceivedSubtypeFilter(it) },
-                            onAddReceivedClick = { viewModel.openAddSheet(true) },
-                            onSyncSms = triggerSmsSyncOrPrompt,
-                            onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
-                            onTransactionDelete = { id -> viewModel.deleteTransaction(id) },
-                            onExportDayCsv = { date, txs ->
-                                viewModel.exportDailyLedgerCsv(context, date, txs, isCreditLedger = true)
-                            },
-                            onExportPeriodCsv = { txs, label ->
-                                viewModel.exportReceivedCsv(context, txs, label)
-                            }
-                        )
-                    }
-                    AppTab.MERCHANTS -> {
-                        MerchantsScreen(
-                            merchants = periodMetrics.merchantBreakdown,
-                            totalSpent = periodMetrics.totalSpent,
-                            filterState = filterState,
-                            onMerchantSelected = { merchantName ->
-                                viewModel.setMerchantFilter(merchantName)
-                                viewModel.selectTab(AppTab.TRANSACTIONS)
-                            },
-                            onClearMerchantFilter = { viewModel.setMerchantFilter("ALL") }
-                        )
+                AnimatedContent(
+                    targetState = currentTab,
+                    transitionSpec = {
+                        val goingForward = targetState.ordinal >= initialState.ordinal
+                        val slideOffset = if (goingForward) 48 else -48
+                        (fadeIn(animationSpec = tween(220)) +
+                            scaleIn(initialScale = 0.96f, animationSpec = tween(220)) +
+                            slideInHorizontally(animationSpec = tween(220)) { slideOffset })
+                            .togetherWith(
+                                fadeOut(animationSpec = tween(160)) +
+                                    scaleOut(targetScale = 0.97f, animationSpec = tween(160)) +
+                                    slideOutHorizontally(animationSpec = tween(160)) { -slideOffset / 2 }
+                            )
+                    },
+                    label = "tab_3d_transition"
+                ) { tab ->
+                    when (tab) {
+                        AppTab.ANALYTICS -> {
+                            AnalyticsScreen(
+                                metrics = periodMetrics,
+                                comparison = comparisonMetrics,
+                                todaySummary = todaySpendSummary,
+                                selectedDay = selectedDay,
+                                currentDay = currentDay,
+                                selectedDayTransactions = selectedDayTransactions,
+                                onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
+                                onExportDayLedger = { date, txs -> viewModel.exportDailyLedgerCsv(context, date, txs) },
+                                filterState = filterState,
+                                onCategoryFilterClick = { catName ->
+                                    viewModel.setCategoryFilter(catName)
+                                    viewModel.selectTab(AppTab.TRANSACTIONS)
+                                },
+                                onNavigateToMerchants = {
+                                    viewModel.selectTab(AppTab.MERCHANTS)
+                                },
+                                onOpenExport = { viewModel.openExportSheet(true) },
+                                onSaveFirstUpiTransaction = { amt, merch, cat, app, ref ->
+                                    viewModel.saveFirstUpiTransaction(amt, merch, cat, app, ref)
+                                },
+                                onAddExamples = {
+                                    viewModel.addExampleTransactions()
+                                },
+                                onSyncSms = triggerSmsSyncOrPrompt,
+                                isSyncingSms = isSyncingSms
+                            )
+                        }
+                        AppTab.TRANSACTIONS -> {
+                            TransactionsScreen(
+                                transactions = filteredTransactions,
+                                filterState = filterState,
+                                searchQuery = searchQuery,
+                                parsedFeedback = parsedFeedback,
+                                anomalyFlags = anomalyFlags,
+                                selectedDay = selectedDay,
+                                currentDay = currentDay,
+                                onExportDayLedger = { date, txs -> viewModel.exportDailyLedgerCsv(context, date, txs) },
+                                onSearchQueryChanged = { viewModel.onSearchQueryChanged(it) },
+                                onCategorySelected = { viewModel.setCategoryFilter(it) },
+                                onClearFilters = { viewModel.clearAllFilters() },
+                                onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
+                                onTransactionDelete = { id -> viewModel.deleteTransaction(id) },
+                                onOpenExport = { viewModel.openExportSheet(true) },
+                                onSaveFirstUpiTransaction = { amt, merch, cat, app, ref ->
+                                    viewModel.saveFirstUpiTransaction(amt, merch, cat, app, ref)
+                                },
+                                onAddExamples = {
+                                    viewModel.addExampleTransactions()
+                                },
+                                onSyncSms = triggerSmsSyncOrPrompt,
+                                isSyncingSms = isSyncingSms
+                            )
+                        }
+                        AppTab.RECEIVED -> {
+                            ReceivedMoneyScreen(
+                                selectedDay = selectedDay,
+                                currentDay = currentDay,
+                                range = filterState.range,
+                                selectedDayReceived = selectedDayReceived,
+                                filteredReceived = filteredReceived,
+                                selectedDayTotal = receivedSelectedDayTotal,
+                                periodReceivedTotal = receivedPeriodTotal,
+                                periodSpentTotal = periodMetrics.totalSpent,
+                                last7Days = receivedLast7Days,
+                                activeSubtypeFilter = receivedSubtypeFilter,
+                                isSyncingSms = isSyncingSms,
+                                onSubtypeSelected = { viewModel.setReceivedSubtypeFilter(it) },
+                                onAddReceivedClick = { viewModel.openAddSheet(true) },
+                                onSyncSms = triggerSmsSyncOrPrompt,
+                                onTransactionClick = { tx -> viewModel.openAddSheet(true, tx) },
+                                onTransactionDelete = { id -> viewModel.deleteTransaction(id) },
+                                onExportDayCsv = { date, txs ->
+                                    viewModel.exportDailyLedgerCsv(context, date, txs, isCreditLedger = true)
+                                },
+                                onExportPeriodCsv = { txs, label ->
+                                    viewModel.exportReceivedCsv(context, txs, label)
+                                }
+                            )
+                        }
+                        AppTab.MERCHANTS -> {
+                            MerchantsScreen(
+                                merchants = periodMetrics.merchantBreakdown,
+                                totalSpent = periodMetrics.totalSpent,
+                                filterState = filterState,
+                                onMerchantSelected = { merchantName ->
+                                    viewModel.setMerchantFilter(merchantName)
+                                    viewModel.selectTab(AppTab.TRANSACTIONS)
+                                },
+                                onClearMerchantFilter = { viewModel.setMerchantFilter("ALL") }
+                            )
+                        }
                     }
                 }
             }
@@ -604,36 +634,70 @@ private fun Floating3DTabBar(
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(horizontal = 12.dp, vertical = 10.dp)
+            .drawWithCache {
+                val glowBrush = Brush.horizontalGradient(
+                    listOf(
+                        Color.Transparent,
+                        Color(0x5522D3EE),
+                        Color(0x66A855F7),
+                        Color(0x55F0ABFC),
+                        Color.Transparent
+                    )
+                )
+                val lipStrokeBrush = Brush.horizontalGradient(
+                    listOf(
+                        Color(0x5567E8F9),
+                        Color(0x77A78BFA),
+                        Color(0x66F0ABFC),
+                        Color(0x5567E8F9)
+                    )
+                )
+                val lipFillBrush = Brush.verticalGradient(
+                    listOf(
+                        Color(0x280D1B3D),
+                        Color(0x45050918)
+                    )
+                )
+                val r = 30.dp.toPx()
+                val lipY = 3.5.dp.toPx()
+                val lipStroke = Stroke(width = 1.2.dp.toPx())
+                onDrawBehind {
+                    // Ambient cyan/magenta floor reflection pool beneath floating 3D dock
+                    drawOval(
+                        brush = glowBrush,
+                        topLeft = Offset(size.width * 0.08f, size.height - 8.dp.toPx()),
+                        size = Size(size.width * 0.84f, 14.dp.toPx())
+                    )
+                    // Extruded rear 3D acrylic glass thickness lip
+                    drawRoundRect(
+                        brush = lipFillBrush,
+                        topLeft = Offset(0f, lipY),
+                        size = Size(size.width, size.height),
+                        cornerRadius = CornerRadius(r, r)
+                    )
+                    drawRoundRect(
+                        brush = lipStrokeBrush,
+                        topLeft = Offset(0f, lipY),
+                        size = Size(size.width, size.height),
+                        cornerRadius = CornerRadius(r, r),
+                        style = lipStroke
+                    )
+                }
+            }
             .testTag("main_navigation_bar")
     ) {
-        // Subtle extruded shadow lip beneath frosted dock
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(66.dp)
-                .offset(y = 3.dp)
-                .shadow(
-                    elevation = 10.dp,
-                    shape = dockShape,
-                    ambientColor = Color.Black,
-                    spotColor = Color(0xFF67E8F9).copy(alpha = 0.28f)
-                )
-                .clip(dockShape)
-                .background(Color(0x6604060C))
-        )
-
-        // Floating frosted translucent crystal capsule dock
+        // Floating completely transparent crystal capsule dock
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(66.dp)
                 .clip(dockShape)
                 .background(
-                    brush = Brush.horizontalGradient(
+                    brush = Brush.verticalGradient(
                         listOf(
-                            Color(0x46F0F6FF),
-                            Color(0x2EA6B8D6),
-                            Color(0x3C1A2134)
+                            Color(0x2EFFFFFF),
+                            Color(0x14E6F2FF),
+                            Color(0x20A78BFA)
                         )
                     )
                 )
@@ -642,26 +706,26 @@ private fun Floating3DTabBar(
                         brush = Brush.horizontalGradient(
                             listOf(
                                 Color(0x00FFFFFF),
-                                Color(0xCCF0ABFC),
-                                Color(0xF0FFFFFF),
-                                Color(0xCC67E8F9),
+                                Color(0xEEF0ABFC),
+                                Color(0xFFFFFFFF),
+                                Color(0xEE67E8F9),
                                 Color(0x00FFFFFF)
                             )
                         ),
                         start = Offset(24.dp.toPx(), 1.dp.toPx()),
                         end = Offset(size.width - 24.dp.toPx(), 1.dp.toPx()),
-                        strokeWidth = 1.4.dp.toPx()
+                        strokeWidth = 1.6.dp.toPx()
                     )
                 }
                 .border(
                     border = BorderStroke(
-                        width = 1.2.dp,
+                        width = 1.3.dp,
                         brush = Brush.linearGradient(
                             listOf(
-                                Color(0xDDFFFFFF),
-                                Color(0x99A78BFA),
-                                Color(0x9967E8F9),
-                                Color(0x88F0ABFC)
+                                Color(0xF5FFFFFF),
+                                Color(0xCCA78BFA),
+                                Color(0xCC67E8F9),
+                                Color(0xBBF0ABFC)
                             )
                         )
                     ),
@@ -724,10 +788,10 @@ private fun Floating3DTabItem(
     val pressOffset by animateDpAsState(
         targetValue = when {
             isPressed -> 2.dp
-            selected -> (-4).dp
+            selected -> (-7).dp
             else -> 0.dp
         },
-        animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 0.56f, stiffness = Spring.StiffnessMedium),
         label = "tab_offset"
     )
     val contentColor by animateColorAsState(
@@ -738,22 +802,26 @@ private fun Floating3DTabItem(
         modifier = modifier
             .height(54.dp)
             .offset(y = pressOffset)
-            .then(
-                if (selected) {
-                    Modifier
-                        .shadow(
-                            elevation = 8.dp,
-                            shape = RoundedCornerShape(24.dp),
-                            ambientColor = Color(0xFFA78BFA),
-                            spotColor = Color(0xFF67E8F9).copy(alpha = 0.65f)
+            .drawWithCache {
+                val activeGlow = Brush.horizontalGradient(
+                    listOf(
+                        Color.Transparent,
+                        Color(0x9967E8F9),
+                        Color(0xAAF0ABFC),
+                        Color.Transparent
+                    )
+                )
+                onDrawBehind {
+                    if (selected) {
+                        // Neon under-lighting pool beneath raised active pedestal
+                        drawOval(
+                            brush = activeGlow,
+                            topLeft = Offset(size.width * 0.10f, size.height - 4.dp.toPx()),
+                            size = Size(size.width * 0.80f, 10.dp.toPx())
                         )
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0x440B0F1A))
-                        .padding(bottom = 1.5.dp)
-                } else {
-                    Modifier
+                    }
                 }
-            )
+            }
     ) {
         Box(
             modifier = Modifier
@@ -765,19 +833,30 @@ private fun Floating3DTabItem(
                             .background(
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        Color(0xB8E0F2FE),
-                                        Color(0x99C4B5FD),
-                                        Color(0x8867E8F9)
+                                        Color(0x7AE0F2FE),
+                                        Color(0x5CC4B5FD),
+                                        Color(0x5267E8F9)
                                     )
                                 )
                             )
+                            .drawBehind {
+                                // White top specular dome highlight for raised 3D glass cap
+                                drawLine(
+                                    brush = Brush.horizontalGradient(
+                                        listOf(Color.Transparent, Color.White.copy(alpha = 0.92f), Color.Transparent)
+                                    ),
+                                    start = Offset(12.dp.toPx(), 1.2.dp.toPx()),
+                                    end = Offset(size.width - 12.dp.toPx(), 1.2.dp.toPx()),
+                                    strokeWidth = 1.6.dp.toPx()
+                                )
+                            }
                             .border(
-                                width = 1.25.dp,
+                                width = 1.4.dp,
                                 brush = Brush.linearGradient(
                                     listOf(
-                                        Color.White.copy(alpha = 0.96f),
-                                        Color(0xFFF0ABFC).copy(alpha = 0.80f),
-                                        Color(0xFF67E8F9).copy(alpha = 0.88f)
+                                        Color.White,
+                                        Color(0xFFF0ABFC).copy(alpha = 0.92f),
+                                        Color(0xFF67E8F9).copy(alpha = 0.96f)
                                     )
                                 ),
                                 shape = RoundedCornerShape(24.dp)
@@ -802,7 +881,7 @@ private fun Floating3DTabItem(
                     imageVector = icon,
                     contentDescription = label,
                     tint = contentColor,
-                    modifier = Modifier.size(if (selected) 23.dp else 21.dp)
+                    modifier = Modifier.size(if (selected) 24.dp else 21.dp)
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
@@ -817,7 +896,7 @@ private fun Floating3DTabItem(
                     Spacer(modifier = Modifier.height(2.dp))
                     Box(
                         modifier = Modifier
-                            .size(width = 14.dp, height = 2.5.dp)
+                            .size(width = 18.dp, height = 2.8.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .background(
                                 Brush.horizontalGradient(listOf(Color(0xFFF0ABFC), Color.White, Color(0xFF67E8F9)))

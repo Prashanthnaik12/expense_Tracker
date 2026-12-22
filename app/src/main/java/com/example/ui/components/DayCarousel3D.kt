@@ -48,9 +48,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -193,37 +197,29 @@ fun DayCarousel3D(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .shadow(
-                        elevation = 8.dp,
-                        shape = RoundedCornerShape(16.dp),
-                        ambientColor = Color.Black,
-                        spotColor = if (isViewingToday) AuroraCyan.copy(alpha = 0.4f) else AuroraGold.copy(alpha = 0.35f)
-                    )
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0x66060911))
-                    .padding(bottom = 2.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 45.dp)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(18.dp))
                         .background(
                             brush = Brush.horizontalGradient(
                                 if (isViewingToday) {
-                                    listOf(Color(0xCCEC4899), Color(0xBB8B5CF6), Color(0xCC22D3EE))
+                                    listOf(Color(0x99EC4899), Color(0x668B5CF6), Color(0x8822D3EE))
                                 } else {
-                                    listOf(Color(0x66FBBF24), Color(0x44A78BFA), Color(0x5522D3EE))
+                                    listOf(Color(0x55FBBF24), Color(0x33A78BFA), Color(0x4422D3EE))
                                 }
                             )
                         )
                         .border(
-                            width = 1.2.dp,
+                            width = 1.25.dp,
                             brush = Brush.linearGradient(
                                 if (isViewingToday) {
-                                    listOf(Color.White.copy(alpha = 0.90f), Color(0xFFF0ABFC).copy(alpha = 0.85f), Color(0xFF67E8F9).copy(alpha = 0.92f))
+                                    listOf(Color.White.copy(alpha = 0.95f), Color(0xFFF0ABFC).copy(alpha = 0.90f), Color(0xFF67E8F9).copy(alpha = 0.95f))
                                 } else {
-                                    listOf(Color.White.copy(alpha = 0.78f), Color(0xFFFCD34D).copy(alpha = 0.68f), Color(0xFF67E8F9).copy(alpha = 0.65f))
+                                    listOf(Color.White.copy(alpha = 0.86f), Color(0xFFFCD34D).copy(alpha = 0.78f), Color(0xFF67E8F9).copy(alpha = 0.75f))
                                 }
                             ),
                             shape = RoundedCornerShape(18.dp)
@@ -386,13 +382,13 @@ fun DayCarousel3D(
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xDD15399C), Color(0xDD0B2163))
+                            listOf(Color(0x2EFBBF24), Color(0x1EA78BFA), Color(0x2667E8F9))
                         )
                     )
                     .border(
-                        width = 0.8.dp,
+                        width = 1.0.dp,
                         brush = Brush.horizontalGradient(
-                            listOf(Color.White.copy(alpha = 0.60f), Color(0xFF60A5FA).copy(alpha = 0.45f))
+                            listOf(Color.White.copy(alpha = 0.78f), Color(0xFFFCD34D).copy(alpha = 0.65f), Color(0xFF67E8F9).copy(alpha = 0.65f))
                         ),
                         shape = RoundedCornerShape(12.dp)
                     )
@@ -478,7 +474,7 @@ private fun DayTile3D(
         label = "day_tile_depress"
     )
     val baseColor by animateColorAsState(
-        targetValue = if (isSelected) Color(0xAA4C1D95) else Color(0x55060911),
+        targetValue = if (isSelected) Color(0x338B5CF6) else Color.Transparent,
         label = "day_tile_base"
     )
 
@@ -506,22 +502,57 @@ private fun DayTile3D(
         if (isSelected) append(", selected")
     }
 
+    val floatY by animateDpAsState(
+        targetValue = if (isSelected) (-3).dp else 0.dp,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium),
+        label = "day_tile_float"
+    )
+
     Box(
         modifier = Modifier
             .width(62.dp)
             .height(78.dp)
+            .offset(y = floatY)
             .graphicsLayer {
                 rotationY = rotY
-                scaleX = if (isSelected) 1.02f else scale
-                scaleY = if (isSelected) 1.02f else scale
+                scaleX = if (isSelected) 1.06f else scale
+                scaleY = if (isSelected) 1.06f else scale
                 cameraDistance = 12f * densityValue
             }
-            .shadow(
-                elevation = if (isSelected) 10.dp else 4.dp,
-                shape = tileShape,
-                ambientColor = if (isSelected) Color(0xFF67E8F9) else Color.Black,
-                spotColor = if (isSelected) Color(0xFFA78BFA) else Color.Black
-            )
+            .drawWithCache {
+                val r = 16.dp.toPx()
+                val glowBrush = Brush.horizontalGradient(
+                    listOf(Color.Transparent, Color(0xAA67E8F9), Color(0xBBF0ABFC), Color.Transparent)
+                )
+                val lipStroke = Stroke(width = 1.1.dp.toPx())
+                val lipBrush = Brush.verticalGradient(
+                    listOf(Color(0x6667E8F9), Color(0x888B5CF6))
+                )
+                onDrawBehind {
+                    if (isSelected) {
+                        // Soft ambient neon floor reflection under floating selected day tile
+                        drawOval(
+                            brush = glowBrush,
+                            topLeft = Offset(size.width * 0.08f, size.height - 5.dp.toPx()),
+                            size = Size(size.width * 0.84f, 10.dp.toPx())
+                        )
+                        // Extruded rear 3D neon acrylic thickness lip
+                        drawRoundRect(
+                            color = Color(0x553B1D80),
+                            topLeft = Offset(1.5.dp.toPx(), 3.dp.toPx()),
+                            size = Size(size.width, size.height - 3.dp.toPx()),
+                            cornerRadius = CornerRadius(r, r)
+                        )
+                        drawRoundRect(
+                            brush = lipBrush,
+                            topLeft = Offset(1.5.dp.toPx(), 3.dp.toPx()),
+                            size = Size(size.width, size.height - 3.dp.toPx()),
+                            cornerRadius = CornerRadius(r, r),
+                            style = lipStroke
+                        )
+                    }
+                }
+            }
             .clip(tileShape)
             .background(baseColor)
             .semantics { contentDescription = accessibilityLabel }
@@ -537,29 +568,29 @@ private fun DayTile3D(
                     brush = when {
                         isSelected -> Brush.linearGradient(
                             listOf(
-                                Color(0xF067E8F9),
-                                Color(0xE060A5FA),
-                                Color(0xE08B5CF6),
-                                Color(0xE0E879F9)
+                                Color(0xB867E8F9),
+                                Color(0x9960A5FA),
+                                Color(0x998B5CF6),
+                                Color(0x99E879F9)
                             )
                         )
                         hasSpend -> Brush.verticalGradient(
-                            listOf(Color(0x40F0F6FF), Color(0x2894A3B8), Color(0x341E2438))
+                            listOf(Color(0x1EFFFFFF), Color(0x0DE6F2FF), Color(0x12A78BFA))
                         )
                         else -> Brush.verticalGradient(
-                            listOf(Color(0x36FFFFFF), Color(0x1E8FA2C2), Color(0x28181F30))
+                            listOf(Color(0x18FFFFFF), Color(0x09E6F2FF), Color(0x0EFFFFFF))
                         )
                     }
                 )
                 .border(
                     border = BorderStroke(
-                        width = if (isSelected) 1.6.dp else 1.0.dp,
+                        width = if (isSelected) 1.65.dp else 1.1.dp,
                         brush = Brush.linearGradient(
                             when {
                                 isSelected -> listOf(Color.White, Color(0xFF67E8F9), Color(0xFFF0ABFC), Color.White)
-                                isToday -> listOf(Color.White.copy(alpha = 0.88f), Color(0xFF67E8F9).copy(alpha = 0.72f), Color(0xFFA78BFA).copy(alpha = 0.65f))
-                                hasSpend -> listOf(Color.White.copy(alpha = 0.72f), Color(0xFFA78BFA).copy(alpha = 0.50f), Color(0xFF67E8F9).copy(alpha = 0.45f))
-                                else -> listOf(Color.White.copy(alpha = 0.58f), Color(0x55A78BFA), Color(0x4467E8F9))
+                                isToday -> listOf(Color.White.copy(alpha = 0.92f), Color(0xFF67E8F9).copy(alpha = 0.80f), Color(0xFFA78BFA).copy(alpha = 0.72f))
+                                hasSpend -> listOf(Color.White.copy(alpha = 0.82f), Color(0xFFA78BFA).copy(alpha = 0.58f), Color(0xFF67E8F9).copy(alpha = 0.55f))
+                                else -> listOf(Color.White.copy(alpha = 0.72f), Color(0x66A78BFA), Color(0x5567E8F9))
                             }
                         )
                     ),
@@ -676,14 +707,7 @@ private fun CalendarJumpButton3D(
         modifier = modifier
             .width(48.dp)
             .height(74.dp)
-            .shadow(
-                elevation = 6.dp,
-                shape = shape,
-                ambientColor = Color.Black,
-                spotColor = Emerald500.copy(alpha = 0.3f)
-            )
             .clip(shape)
-            .background(Color(0x66060911))
     ) {
         Column(
             modifier = Modifier
@@ -693,13 +717,13 @@ private fun CalendarJumpButton3D(
                 .clip(shape)
                 .background(
                     brush = Brush.verticalGradient(
-                        listOf(Color(0x3CF0F6FF), Color(0x281A2236))
+                        listOf(Color(0x1CFFFFFF), Color(0x0BFFFFFF))
                     )
                 )
                 .border(
                     border = BorderStroke(
-                        width = 1.dp,
-                        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.78f), Color(0xFF67E8F9).copy(alpha = 0.58f), Color(0xFFA78BFA).copy(alpha = 0.52f)))
+                        width = 1.1.dp,
+                        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color(0xFF67E8F9).copy(alpha = 0.68f), Color(0xFFA78BFA).copy(alpha = 0.60f)))
                     ),
                     shape = shape
                 )
@@ -752,25 +776,23 @@ private fun NavArrowButton3D(
         modifier = modifier
             .size(48.dp)
             .clip(shape)
-            .background(Color(0x66060911))
-            .padding(bottom = 2.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(width = 48.dp, height = 46.dp)
+                .size(width = 48.dp, height = 48.dp)
                 .offset(y = depressY)
                 .clip(shape)
                 .background(
                     brush = Brush.verticalGradient(
-                        if (enabled) listOf(Color(0x3CF0F6FF), Color(0x241E263A))
-                        else listOf(Color(0x1EFFFFFF), Color(0x18141A29))
+                        if (enabled) listOf(Color(0x1EFFFFFF), Color(0x0BFFFFFF))
+                        else listOf(Color(0x0EFFFFFF), Color(0x06FFFFFF))
                     )
                 )
                 .border(
                     border = BorderStroke(
-                        width = 1.dp,
+                        width = 1.1.dp,
                         brush = Brush.linearGradient(
-                            if (enabled) listOf(Color.White.copy(alpha = 0.78f), Color(0xFF67E8F9).copy(alpha = 0.52f), Color(0xFFA78BFA).copy(alpha = 0.50f))
+                            if (enabled) listOf(Color.White.copy(alpha = 0.85f), Color(0xFF67E8F9).copy(alpha = 0.65f), Color(0xFFA78BFA).copy(alpha = 0.58f))
                             else listOf(Color(0x33FFFFFF), Color.Transparent)
                         )
                     ),
@@ -812,30 +834,22 @@ private fun CarouselExportCsvButton3D(
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .shadow(
-                elevation = 8.dp,
-                shape = shape,
-                ambientColor = Color.Black,
-                spotColor = AuroraCoral.copy(alpha = 0.38f)
-            )
             .clip(shape)
-            .background(Color(0x66060911))
-            .padding(bottom = 2.dp)
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = 46.dp)
+                .heightIn(min = 48.dp)
                 .offset(y = depressY)
                 .clip(shape)
                 .background(
                     brush = Brush.horizontalGradient(
-                        listOf(Color(0x4467E8F9), Color(0x3893C5FD), Color(0x30A78BFA))
+                        listOf(Color(0x2A67E8F9), Color(0x1AFFFFFF), Color(0x22A78BFA))
                     )
                 )
                 .border(
-                    width = 1.2.dp,
+                    width = 1.25.dp,
                     brush = Brush.linearGradient(
-                        listOf(Color.White.copy(alpha = 0.90f), Color(0xFF67E8F9).copy(alpha = 0.80f), Color(0xFFF0ABFC).copy(alpha = 0.72f))
+                        listOf(Color.White.copy(alpha = 0.92f), Color(0xFF67E8F9).copy(alpha = 0.85f), Color(0xFFF0ABFC).copy(alpha = 0.78f))
                     ),
                     shape = shape
                 )

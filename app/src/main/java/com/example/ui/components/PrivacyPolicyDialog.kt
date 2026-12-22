@@ -46,9 +46,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -72,7 +76,6 @@ import com.example.ui.theme.MintTextPrimary
 import com.example.ui.theme.MintTextSecondary
 import com.example.ui.theme.ObsidianDeep
 import com.example.ui.theme.ObsidianGlassModal
-import com.example.ui.theme.VelvetSurface
 
 @Composable
 fun PrivacyPolicyDialog(
@@ -97,20 +100,38 @@ fun PrivacyPolicyDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 28.dp)
-                .shadow(
-                    elevation = 8.dp,
-                    shape = cardShape,
-                    ambientColor = ObsidianDeep,
-                    spotColor = AuroraViolet.copy(alpha = 0.28f)
-                )
+                .drawWithCache {
+                    val r = 28.dp.toPx()
+                    val lipOffset = 3.5.dp.toPx()
+                    val lipBrush = Brush.verticalGradient(
+                        listOf(Color(0x3667E8F9), Color(0x44A78BFA))
+                    )
+                    val lipStroke = Stroke(width = 1.2.dp.toPx())
+                    onDrawBehind {
+                        drawRoundRect(
+                            color = Color(0x38040816),
+                            topLeft = Offset(2.dp.toPx(), lipOffset),
+                            size = Size(size.width, size.height),
+                            cornerRadius = CornerRadius(r, r)
+                        )
+                        drawRoundRect(
+                            brush = lipBrush,
+                            topLeft = Offset(2.dp.toPx(), lipOffset),
+                            size = Size(size.width, size.height),
+                            cornerRadius = CornerRadius(r, r),
+                            style = lipStroke
+                        )
+                    }
+                }
                 .border(
                     border = BorderStroke(
-                        width = 1.2.dp,
+                        width = 1.35.dp,
                         brush = Brush.linearGradient(
                             listOf(
-                                AuroraCyan.copy(alpha = 0.6f),
-                                AuroraViolet.copy(alpha = 0.5f),
-                                AuroraCoral.copy(alpha = 0.35f)
+                                Color.White.copy(alpha = 0.92f),
+                                AuroraCyan.copy(alpha = 0.82f),
+                                AuroraViolet.copy(alpha = 0.72f),
+                                AuroraCoral.copy(alpha = 0.58f)
                             )
                         )
                     ),
@@ -118,7 +139,7 @@ fun PrivacyPolicyDialog(
                 )
                 .testTag("privacy_policy_dialog"),
             shape = cardShape,
-            color = ObsidianGlassModal,
+            color = Color.Transparent,
             tonalElevation = 0.dp
         ) {
             Column(
@@ -127,8 +148,8 @@ fun PrivacyPolicyDialog(
                     .background(
                         brush = Brush.verticalGradient(
                             listOf(
-                                VelvetSurface.copy(alpha = 0.94f),
-                                ObsidianGlassModal
+                                Color(0xD80A1228),
+                                Color(0xE0050A18)
                             )
                         )
                     )
@@ -433,8 +454,8 @@ private fun PolicySectionCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(ObsidianDeep.copy(alpha = 0.58f))
-            .border(1.dp, BevelBorderMint, RoundedCornerShape(18.dp))
+            .background(Color(0x1E0A1430))
+            .border(1.dp, Color(0x66FFFFFF), RoundedCornerShape(18.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

@@ -138,17 +138,7 @@ fun SaveFirstUpiTransactionCard(
         Triple("🚕 Uber", 180.0, "Uber")
     )
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = Color(0x36FFFFFF),
-        unfocusedContainerColor = Color(0x22FFFFFF),
-        focusedBorderColor = Color(0xFF67E8F9),
-        unfocusedBorderColor = Color(0x88FFFFFF),
-        focusedTextColor = MintTextPrimary,
-        unfocusedTextColor = MintTextPrimary,
-        focusedLabelColor = Color.White,
-        unfocusedLabelColor = MintTextSecondary,
-        cursorColor = Color(0xFF67E8F9)
-    )
+    val textFieldColors = glass3DTextFieldColors()
 
     Glass3DCard(
         modifier = modifier
@@ -230,8 +220,8 @@ fun SaveFirstUpiTransactionCard(
                             modifier = Modifier
                                 .heightIn(min = 38.dp)
                                 .clip(CircleShape)
-                                .background(Color(0x2AFFFFFF))
-                                .border(1.dp, Color(0x77FFFFFF), CircleShape)
+                                .background(Color(0x16FFFFFF))
+                                .border(1.05.dp, Color(0x88FFFFFF), CircleShape)
                                 .clickable {
                                     amountText = amt.toInt().toString()
                                     merchantText = merch
@@ -313,6 +303,7 @@ fun SaveFirstUpiTransactionCard(
                 colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (!isAmountError) Modifier.recessed3DGlassField(14.dp) else Modifier)
                     .testTag("first_upi_amount_input"),
                 shape = RoundedCornerShape(14.dp)
             )
@@ -329,6 +320,7 @@ fun SaveFirstUpiTransactionCard(
                 colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .recessed3DGlassField(14.dp)
                     .testTag("first_upi_merchant_input"),
                 shape = RoundedCornerShape(14.dp)
             )
@@ -352,18 +344,18 @@ fun SaveFirstUpiTransactionCard(
                             label = { Text(app, fontSize = 12.sp) },
                             shape = RoundedCornerShape(999.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0x28FFFFFF),
+                                containerColor = Color(0x14FFFFFF),
                                 labelColor = MintTextSecondary,
-                                selectedContainerColor = Color(0xCC8B5CF6),
+                                selectedContainerColor = Color(0x998B5CF6),
                                 selectedLabelColor = Color.White
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = selectedUpiApp == app,
-                                borderColor = Color(0x66FFFFFF),
-                                selectedBorderColor = Color(0xEEFFFFFF),
+                                borderColor = Color(0x77FFFFFF),
+                                selectedBorderColor = Color(0xF5FFFFFF),
                                 borderWidth = 1.dp,
-                                selectedBorderWidth = 1.25.dp
+                                selectedBorderWidth = 1.35.dp
                             )
                         )
                     }
@@ -395,18 +387,18 @@ fun SaveFirstUpiTransactionCard(
                             label = { Text(cat.displayName, fontSize = 12.sp) },
                             shape = RoundedCornerShape(999.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Color(0x26FFFFFF),
+                                containerColor = Color(0x12FFFFFF),
                                 labelColor = MintTextSecondary,
-                                selectedContainerColor = cat.color.copy(alpha = 0.78f),
+                                selectedContainerColor = cat.color.copy(alpha = 0.62f),
                                 selectedLabelColor = Color.White
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = selectedCategory == cat,
-                                borderColor = Color(0x55FFFFFF),
-                                selectedBorderColor = Color.White.copy(alpha = 0.85f),
-                                borderWidth = 0.9.dp,
-                                selectedBorderWidth = 1.2.dp
+                                borderColor = Color(0x66FFFFFF),
+                                selectedBorderColor = Color.White.copy(alpha = 0.90f),
+                                borderWidth = 0.95.dp,
+                                selectedBorderWidth = 1.25.dp
                             )
                         )
                     }

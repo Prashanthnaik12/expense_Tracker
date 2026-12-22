@@ -132,17 +132,7 @@ fun AddEditTransactionSheet(
     )
     val creditSubtypes = listOf("Received", "Refund", "Cashback", "Salary", "Deposit", "Added")
 
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = Color(0x36FFFFFF),
-        unfocusedContainerColor = Color(0x22FFFFFF),
-        focusedBorderColor = Color(0xFF67E8F9),
-        unfocusedBorderColor = Color(0x88FFFFFF),
-        focusedTextColor = MintTextPrimary,
-        unfocusedTextColor = MintTextPrimary,
-        focusedLabelColor = Color.White,
-        unfocusedLabelColor = MintTextSecondary,
-        cursorColor = Color(0xFF67E8F9)
-    )
+    val fieldColors = glass3DTextFieldColors()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -197,8 +187,8 @@ fun AddEditTransactionSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xBB100A26))
-                        .border(0.9.dp, BevelBorderMint, RoundedCornerShape(14.dp))
+                        .background(Color(0x14FFFFFF))
+                        .border(0.95.dp, Color(0x77FFFFFF), RoundedCornerShape(14.dp))
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -309,8 +299,8 @@ fun AddEditTransactionSheet(
                         .fillMaxWidth()
                         .padding(bottom = 12.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0x99100A26))
-                        .border(0.9.dp, BevelBorderMint, RoundedCornerShape(14.dp))
+                        .background(Color(0x14FFFFFF))
+                        .border(0.95.dp, Color(0x77FFFFFF), RoundedCornerShape(14.dp))
                         .padding(12.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -354,6 +344,7 @@ fun AddEditTransactionSheet(
                             colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .recessed3DGlassField(10.dp)
                                 .testTag("sheet_sms_input"),
                             shape = RoundedCornerShape(10.dp),
                             minLines = 2,
@@ -405,6 +396,7 @@ fun AddEditTransactionSheet(
                 colors = fieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (!amountError) Modifier.recessed3DGlassField(14.dp) else Modifier)
                     .testTag("amount_input_field"),
                 shape = RoundedCornerShape(14.dp)
             )
@@ -424,6 +416,7 @@ fun AddEditTransactionSheet(
                 colors = fieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (!merchantError) Modifier.recessed3DGlassField(14.dp) else Modifier)
                     .testTag("merchant_input_field"),
                 shape = RoundedCornerShape(14.dp)
             )
@@ -625,7 +618,9 @@ fun AddEditTransactionSheet(
                 onValueChange = { notesText = it },
                 label = { Text("Notes (Optional)") },
                 colors = fieldColors,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .recessed3DGlassField(14.dp),
                 shape = RoundedCornerShape(14.dp),
                 maxLines = 2
             )

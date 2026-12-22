@@ -125,31 +125,25 @@ fun DateRangeSelectorBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
-                    elevation = 12.dp,
-                    shape = barShape,
-                    ambientColor = Color.Black,
-                    spotColor = Emerald500.copy(alpha = 0.25f)
-                )
                 .clip(barShape)
                 .background(
                     brush = Brush.linearGradient(
                         listOf(
-                            Color(0x40F2F7FF),
-                            Color(0x229BB0D4),
-                            Color(0x32181F30)
+                            Color(0x1EFFFFFF),
+                            Color(0x0DE6F2FF),
+                            Color(0x12A78BFA)
                         )
                     )
                 )
                 .border(
                     border = BorderStroke(
-                        1.2.dp,
+                        1.25.dp,
                         Brush.linearGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.85f),
-                                Color(0xFF67E8F9).copy(alpha = 0.70f),
-                                Color(0xFFA78BFA).copy(alpha = 0.65f),
-                                Color(0xFFFCD34D).copy(alpha = 0.55f)
+                                Color.White.copy(alpha = 0.90f),
+                                Color(0xFF67E8F9).copy(alpha = 0.78f),
+                                Color(0xFFA78BFA).copy(alpha = 0.70f),
+                                Color(0xFFFCD34D).copy(alpha = 0.60f)
                             )
                         )
                     ),
@@ -172,16 +166,16 @@ fun DateRangeSelectorBar(
                     .background(
                         brush = Brush.horizontalGradient(
                             listOf(
-                                Color(0x38F472B6),
-                                Color(0x2AA78BFA),
-                                Color(0x2822D3EE)
+                                Color(0x26F472B6),
+                                Color(0x16A78BFA),
+                                Color(0x1822D3EE)
                             )
                         )
                     )
                     .border(
-                        width = 1.dp,
+                        width = 1.05.dp,
                         brush = Brush.linearGradient(
-                            listOf(Color.White.copy(alpha = 0.75f), Color(0xFFF0ABFC).copy(alpha = 0.45f), Color(0xFF67E8F9).copy(alpha = 0.50f))
+                            listOf(Color.White.copy(alpha = 0.85f), Color(0xFFF0ABFC).copy(alpha = 0.55f), Color(0xFF67E8F9).copy(alpha = 0.60f))
                         ),
                         shape = pillShape
                     )
@@ -253,13 +247,13 @@ fun DateRangeSelectorBar(
                     .clip(exportShape)
                     .background(
                         brush = Brush.horizontalGradient(
-                            listOf(Color(0xCCF59E0B), Color(0x99FBBF24), Color(0xB838BDF8))
+                            listOf(Color(0x88F59E0B), Color(0x55FBBF24), Color(0x6638BDF8))
                         )
                     )
                     .border(
-                        width = 1.25.dp,
+                        width = 1.3.dp,
                         brush = Brush.linearGradient(
-                            listOf(Color.White.copy(alpha = 0.90f), Color(0xFFFDE68A).copy(alpha = 0.85f), AuroraCyan.copy(alpha = 0.90f))
+                            listOf(Color.White.copy(alpha = 0.95f), Color(0xFFFDE68A).copy(alpha = 0.90f), AuroraCyan.copy(alpha = 0.92f))
                         ),
                         shape = exportShape
                     )

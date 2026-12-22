@@ -11,6 +11,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
+/** Bold futuristic geometric sans-serif display font for 3D crystal glass headlines. */
+val OrbitronFontFamily = FontFamily(
+    Font(R.font.orbitron, FontWeight.Normal),
+    Font(R.font.orbitron, FontWeight.Medium),
+    Font(R.font.orbitron, FontWeight.SemiBold),
+    Font(R.font.orbitron, FontWeight.Bold),
+    Font(R.font.orbitron, FontWeight.ExtraBold),
+    Font(R.font.orbitron, FontWeight.Black)
+)
+
 val PlusJakartaSansFontFamily = FontFamily(
     Font(R.font.plus_jakarta_sans, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans, FontWeight.Medium),
@@ -27,17 +37,17 @@ val JetBrainsMonoFontFamily = FontFamily(
     Font(R.font.jetbrains_mono, FontWeight.ExtraBold)
 )
 
-// Crisp white sans-serif shadows tuned for frosted transparent crystal glass over obsidian
+// Crisp iridescent glass depth shadows tuned for frosted acrylic typography over obsidian
 val White3DDisplayShadow = Shadow(
-    color = Color(0xCC000208),
-    offset = Offset(0f, 3.0f),
-    blurRadius = 6.5f
+    color = Color(0xCC061830),
+    offset = Offset(0f, 3.5f),
+    blurRadius = 8.0f
 )
 
 val White3DTitleShadow = Shadow(
     color = Color(0xB8000208),
-    offset = Offset(0f, 2.0f),
-    blurRadius = 4.5f
+    offset = Offset(0f, 2.2f),
+    blurRadius = 5.0f
 )
 
 val White3DBodyShadow = Shadow(
@@ -62,41 +72,41 @@ val VaultMonoStyle = TextStyle(
 
 val Typography = Typography(
     displaySmall = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.8).sp,
+        fontFamily = OrbitronFontFamily,
+        fontWeight = FontWeight.Black,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = 1.4.sp,
         fontFeatureSettings = "tnum",
         color = Color.White,
         shadow = White3DDisplayShadow
     ),
     headlineMedium = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.8.sp,
         fontFeatureSettings = "tnum",
         color = Color.White,
         shadow = White3DDisplayShadow
     ),
     headlineSmall = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = (-0.3).sp,
+        fontSize = 19.sp,
+        lineHeight = 25.sp,
+        letterSpacing = 0.6.sp,
         fontFeatureSettings = "tnum",
         color = Color.White,
         shadow = White3DDisplayShadow
     ),
     titleLarge = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        letterSpacing = (-0.3).sp,
+        fontSize = 17.sp,
+        lineHeight = 23.sp,
+        letterSpacing = 0.5.sp,
         color = Color.White,
         shadow = White3DTitleShadow
     ),
@@ -105,7 +115,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        letterSpacing = (-0.1).sp,
+        letterSpacing = 0.sp,
         fontFeatureSettings = "tnum",
         color = Color.White,
         shadow = White3DTitleShadow
@@ -115,7 +125,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = 0.1.sp,
         color = Color.White,
         shadow = White3DTitleShadow
     ),
@@ -148,7 +158,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        letterSpacing = 0.2.sp,
+        letterSpacing = 0.25.sp,
         shadow = White3DLabelShadow
     ),
     labelMedium = TextStyle(
@@ -156,7 +166,7 @@ val Typography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.35.sp,
         shadow = White3DLabelShadow
     ),
     labelSmall = TextStyle(
@@ -164,7 +174,7 @@ val Typography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.4.sp,
         shadow = White3DLabelShadow
     )
 )

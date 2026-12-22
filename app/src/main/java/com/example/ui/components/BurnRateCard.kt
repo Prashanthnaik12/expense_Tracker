@@ -156,8 +156,8 @@ fun BurnRateCard(
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(Color(0x88100A26))
-                        .border(0.6.dp, accent.copy(alpha = 0.25f), RoundedCornerShape(4.dp))
+                        .background(Color(0x16FFFFFF))
+                        .border(0.7.dp, Color(0x55FFFFFF), RoundedCornerShape(4.dp))
                 ) {
                     Box(
                         modifier = Modifier

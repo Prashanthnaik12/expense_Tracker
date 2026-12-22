@@ -60,11 +60,14 @@ import com.example.model.TransactionCategory
 import com.example.model.TransactionItem
 import com.example.service.AnomalyFlag
 import com.example.service.SmartAnomalyService
+import com.example.ui.components.Crystal3DGlassHeroBanner
 import com.example.ui.components.DailyLedgerTableCard
 import com.example.ui.components.Glass3DCard
 import com.example.ui.components.SaveFirstUpiTransactionCard
 import com.example.ui.components.SmsTrackingPermissionCard
 import com.example.ui.components.TransactionCard
+import com.example.ui.components.glass3DTextFieldColors
+import com.example.ui.components.recessed3DGlassField
 import com.example.ui.theme.BevelBorderMint
 import com.example.ui.theme.Emerald300
 import com.example.ui.theme.Emerald400
@@ -136,6 +139,17 @@ fun TransactionsScreen(
             .fillMaxSize()
             .testTag("transactions_screen_content")
     ) {
+        // --- 3D Transparent Glass Header Banner ---
+        Crystal3DGlassHeroBanner(
+            title = "EXPENSES",
+            subtitle = "Smart Search & Vault Ledger",
+            fontSize = 19.sp,
+            compact = true,
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .testTag("transactions_3d_glass_hero_banner")
+        )
+
         // --- Glass Search Bar ---
         Column(
             modifier = Modifier
@@ -169,17 +183,10 @@ fun TransactionsScreen(
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color(0x36FFFFFF),
-                    unfocusedContainerColor = Color(0x22FFFFFF),
-                    focusedBorderColor = Color(0xFF67E8F9),
-                    unfocusedBorderColor = Color(0x88FFFFFF),
-                    focusedTextColor = MintTextPrimary,
-                    unfocusedTextColor = MintTextPrimary,
-                    cursorColor = Color(0xFF67E8F9)
-                ),
+                colors = glass3DTextFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .recessed3DGlassField(18.dp)
                     .testTag("natural_language_search_input")
             )
 
@@ -217,8 +224,8 @@ fun TransactionsScreen(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0x26FFFFFF))
-                                .border(0.7.dp, Color(0x66FFFFFF), RoundedCornerShape(12.dp))
+                                .background(Color(0x12FFFFFF))
+                                .border(0.8.dp, Color(0x77FFFFFF), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 9.dp, vertical = 5.dp)
                         ) {
                             Text(
@@ -248,9 +255,9 @@ fun TransactionsScreen(
                 onClick = { onCategorySelected("ALL") },
                 label = { Text("All Categories", fontSize = 12.sp) },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = Color(0x26FFFFFF),
+                    containerColor = Color(0x12FFFFFF),
                     labelColor = MintTextSecondary,
-                    selectedContainerColor = Color(0xCC8B5CF6),
+                    selectedContainerColor = Color(0x998B5CF6),
                     selectedLabelColor = Color.White
                 )
             )
@@ -270,9 +277,9 @@ fun TransactionsScreen(
                     },
                     label = { Text(cat.displayName, fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Color(0x26FFFFFF),
+                        containerColor = Color(0x12FFFFFF),
                         labelColor = MintTextSecondary,
-                        selectedContainerColor = cat.color.copy(alpha = 0.80f),
+                        selectedContainerColor = cat.color.copy(alpha = 0.62f),
                         selectedLabelColor = Color.White
                     )
                 )
@@ -523,12 +530,20 @@ fun TransactionsScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(
-                                        Brush.verticalGradient(
-                                            listOf(ObsidianBg.copy(alpha = 0.96f), ObsidianBg.copy(alpha = 0.85f))
+                                        Brush.horizontalGradient(
+                                            listOf(Color(0xA60B1733), Color(0x70070D20))
                                         )
                                     )
-                                    .padding(vertical = 8.dp)
+                                    .border(
+                                        0.8.dp,
+                                        Brush.horizontalGradient(
+                                            listOf(Color.White.copy(alpha = 0.25f), Color(0x4467E8F9))
+                                        ),
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
